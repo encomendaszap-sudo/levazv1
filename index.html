@@ -1184,11 +1184,11 @@
         }
       ],
       "release": {
-        "version": "1.0.57",
+        "version": "1.0.58",
         "changes": [
-          "Correção visual: animação modal somente na abertura, sem reinício em atualizações internas",
-          "Remoção de reflow forçado na abertura",
-          "Limpeza da animação ao fechar"
+          "Zoom regional e nacional com escala multiplicativa e níveis de tiles 4–19",
+          "Correção da escala de renderização e reaproveitamento de tiles ancestrais",
+          "Limites consistentes para botões, gestos e restauração da câmera"
         ]
       },
       "componentStyles": [
@@ -2354,6 +2354,8 @@
       const GOIANIA_CENTER = CITIES.goiania.coords;
       const TILE_SIZE = 256;
       const MAP_ZOOM = 16;
+      const MIN_MAP_SCALE = 1 / 4096;
+      const MAX_MAP_SCALE = 8;
 
       const VEHICLES = {
         moto: { id: 'moto', name: 'Moto Expressa', desc: 'Rápida nas avenidas de Goiânia', price: 12.9, kind: 'moto' },
@@ -2876,26 +2878,20 @@
       // LEVAZ MODULE: JS.CAMERA | BEGIN
       // ---------------- CÂMERA E CONTROLES ----------------
       function pickTileZoom(safeZoom) {
-        if (safeZoom >= 0.7) return MAP_ZOOM;
-        if (safeZoom >= 0.35) return 15;
-        if (safeZoom >= 0.18) return 14;
-        if (safeZoom >= 0.09) return 13;
-        if (safeZoom >= 0.045) return 12;
-        return 11;
+        return Math.max(4, Math.min(19, Math.round(MAP_ZOOM + Math.log2(safeZoom))));
       }
 
       // Os tiles são solicitados apenas pela área visível em drawTileLayer.
       function scheduleTileZoomUpdate() {
         clearTimeout(state.zoomSettleTimer);
         state.zoomSettleTimer = setTimeout(() => {
-          state.activeTileZoom = pickTileZoom(Math.max(0.025, state.targetZoom));
+          state.activeTileZoom = pickTileZoom(Math.max(MIN_MAP_SCALE, state.targetZoom));
         }, 180);
       }
 
       function zoom(delta) {
         pauseGpsFollow();
-        const step = delta * (state.targetZoom < 0.25 ? 0.35 : 1);
-        state.targetZoom = Math.max(0.25, Math.min(2.2, state.targetZoom + step));
+        state.targetZoom = Math.max(MIN_MAP_SCALE, Math.min(MAX_MAP_SCALE, state.targetZoom * Math.pow(2, delta * 4)));
         scheduleTileZoomUpdate();
       }
 
@@ -4502,9 +4498,8 @@
       function drawTileLayer(targetCtx, w, h, tz) {
         const scaleFactor = Math.pow(2, MAP_ZOOM - tz);
         const worldTilePx = TILE_SIZE * scaleFactor;
-        const effectiveScale = state.zoom / scaleFactor;
-
-        if (effectiveScale <= 0.01) return;
+        const effectiveScale = state.zoom * scaleFactor;
+        if (!Number.isFinite(effectiveScale) || effectiveScale <= 0) return;
 
         const cLat = (state.anchorLatLng[0] * Math.PI) / 180;
         const cTileX = ((state.anchorLatLng[1] + 180) / 360) * Math.pow(2, tz);
@@ -4536,8 +4531,27 @@
             if (tile && tile.loaded) {
               targetCtx.drawImage(tile.img, sx, sy, sw, sh);
             } else {
-              // Fundo de mapa em grade caso o tile ainda esteja carregando ou bloqueado
-              targetCtx.fillStyle = '#070d1d';
+              // Reutiliza o ancestral carregado enquanto o novo nível chega.
+              let fallback = false;
+              for (let depth = 1; depth <= tz - 4; depth++) {
+                const factor = 2 ** depth;
+                const parentZ = tz - depth;
+                const parentX = Math.floor(tx / factor);
+                const parentY = Math.floor(ty / factor);
+                const count = 2 ** parentZ;
+                if (parentY < 0 || parentY >= count) continue;
+                const wrapped = ((parentX % count) + count) % count;
+                const parent = state.tiles[`${parentZ}_${wrapped}_${parentY}`];
+                if (!parent || !parent.loaded) continue;
+                const size = TILE_SIZE / factor;
+                parent.lastUsed = performance.now();
+                targetCtx.drawImage(parent.img, (tx - parentX * factor) * size, (ty - parentY * factor) * size, size, size, sx, sy, sw, sh);
+                fallback = true;
+                break;
+              }
+              if (fallback) continue;
+              // Grade discreta quando ainda não há imagem disponível.
+              targetCtx.fillStyle = '#172435';
               targetCtx.fillRect(sx, sy, sw, sh);
               targetCtx.strokeStyle = 'rgba(56, 189, 248, 0.10)';
               targetCtx.lineWidth = 1;
@@ -4564,7 +4578,7 @@
         bCtx.fillStyle = '#050814';
         bCtx.fillRect(0, 0, w, h);
 
-        const desiredTz = pickTileZoom(Math.max(0.025, state.zoom));
+        const desiredTz = pickTileZoom(Math.max(MIN_MAP_SCALE, state.zoom));
         drawTileLayer(bCtx, w, h, desiredTz);
 
         ctx.drawImage(state.mapBufferCanvas, 0, 0, w, h);
@@ -5118,7 +5132,7 @@
               const dist = Math.hypot(dx, dy);
               pauseGpsFollow();
               const factor = dist / state.pinchStartDist;
-              state.targetZoom = Math.max(0.25, Math.min(2.2, state.pinchStartZoom * factor));
+              state.targetZoom = Math.max(MIN_MAP_SCALE, Math.min(MAX_MAP_SCALE, state.pinchStartZoom * factor));
               scheduleTileZoomUpdate();
             }
           },
@@ -5267,7 +5281,7 @@
         try {
           const saved = JSON.parse(localStorage.getItem('levaz.map.position.v1') || 'null');
           if (!saved || !validCoordinates(saved.center) || Math.abs(saved.center[0]) > 85.05112878 ||
-              !Number.isFinite(saved.zoom) || saved.zoom < 0.25 || saved.zoom > 2.2) return false;
+              !Number.isFinite(saved.zoom) || saved.zoom < MIN_MAP_SCALE || saved.zoom > MAX_MAP_SCALE) return false;
           state.anchorLatLng = [...saved.center];
           state.camX = state.camY = state.targetCamX = state.targetCamY = 0;
           state.zoom = state.targetZoom = saved.zoom;
