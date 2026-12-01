@@ -1184,11 +1184,11 @@
         }
       ],
       "release": {
-        "version": "1.0.59",
+        "version": "1.0.60",
         "changes": [
-          "Transição de zoom preserva o quadro anterior e carrega uma base de baixa resolução",
-          "Tiles pendentes não apagam imagens já renderizadas; fundo neutro para áreas inéditas",
-          "Buffer anterior reprojetado conforme a câmera, com invalidação ao redimensionar"
+          "Primeiro passo com três botões coloridos e explicativos",
+          "Seleção do serviço avança diretamente para endereços",
+          "Descrição opcional do item transferida para o segundo passo"
         ]
       },
       "componentStyles": [
@@ -2141,6 +2141,10 @@
                 </div>
               </div>
               {{slot3}}
+              <div>
+                <label class="block text-xs font-semibold text-slate-300 mb-1 levaz-field-label">O que será transportado? (opcional)</label>
+                <input id="flowItemInput" type="text" value="{{slot4}}" oninput="RotaApp._setFlowField('item', this.value)" placeholder="Ex.: Encomenda, chaves, sacola..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-[13px] text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
+              </div>
             </div>
           </template>
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_ADDRESSES | END -->
@@ -2157,11 +2161,12 @@
 
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_TYPE_CARD | BEGIN -->
   <template id="tpl-transport-type-card">
-                      <button type="button" onclick="RotaApp.setFlowType('{{slot0}}')" class="rpg-btn py-2.5 px-2 text-xs flex flex-col items-center justify-center gap-1.5 {{slot1}}">
-                        <span class="w-7 h-7 rounded-xl flex items-center justify-center {{slot2}}">{{slot3}}</span>
-                        <span>{{slot4}}</span>
-                      </button>
-                    </template>
+    <button type="button" onclick="RotaApp.setFlowType('{{slot0}}')" class="w-full rounded-2xl p-4 border text-left flex items-center gap-3 transition active:scale-[0.98] focus-visible:outline focus-visible:outline-2 focus-visible:outline-white {{slot1}}">
+      <span class="w-12 h-12 rounded-xl flex items-center justify-center shrink-0 {{slot2}}">{{slot3}}</span>
+      <span class="flex-1 min-w-0"><span class="block text-base font-bold uppercase text-white">{{slot4}}</span><span class="block text-xs leading-relaxed text-white/90 mt-1">{{slot5}}</span></span>
+      <span aria-hidden="true" class="text-white text-xl">›</span>
+    </button>
+  </template>
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_TYPE_CARD | END -->
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_VEHICLE_CARD | BEGIN -->
   <template id="tpl-transport-vehicle-card">
@@ -2179,23 +2184,8 @@
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_VEHICLE_CARD | END -->
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_TYPE_BODY | BEGIN -->
   <template id="tpl-transport-type-body">
-            <div class="space-y-3">
-              <div class="grid grid-cols-3 gap-2">
-                {{slot0}}
-              </div>
-              <div class="bg-slate-800/80 border border-slate-700/80 rounded-2xl p-3 space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="inline-flex items-center gap-1.5 text-xs font-bold text-sky-300">{{slot1}} {{slot2}}</span>
-                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-900 text-slate-300 border border-slate-700">{{slot3}}</span>
-                </div>
-                <p class="text-xs text-slate-200 leading-relaxed">{{slot4}}</p>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1 levaz-field-label">O que será transportado?</label>
-                <input id="flowItemInput" type="text" value="{{slot5}}" oninput="RotaApp._setFlowField('item', this.value)" placeholder="Ex.: Encomenda, chaves, sacola..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-[13px] text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
-              </div>
-            </div>
-          </template>
+    <div class="space-y-3">{{slot0}}</div>
+  </template>
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_TYPE_BODY | END -->
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_VEHICLE_BODY | BEGIN -->
   <template id="tpl-transport-vehicle-body">
@@ -3803,7 +3793,7 @@
         f.pixModal = false;
 
         const stepTitles = {
-          1: 'Coleta e Entrega • Passo 1 de 3',
+          1: 'Escolha o serviço',
           2: 'Coleta e Entrega • Passo 2 de 3',
           3: 'Coleta e Entrega • Passo 3 de 3'
         };
@@ -3812,19 +3802,20 @@
         let footerHtml = '';
 
         if (f.step === 1) {
-          const meta = MISSION_META[f.type] || MISSION_META.Coleta;
-          bodyHtml = renderTemplate('tpl-transport-type-body', {slot0: ['Coleta', 'Entrega', 'Troca']
-                  .map((t) => {
-                    const m = MISSION_META[t];
-                    const active = f.type === t;
-                    return renderTemplate('tpl-transport-type-card', {slot0: t, slot1: active ? 'rpg-btn-cyan ring-1 ring-sky-400/50' : 'rpg-btn-dark', slot2: active ? 'bg-sky-400/15 text-sky-300' : 'bg-slate-900/80 text-slate-300', slot3: svgIcon(m.icon, 'w-4 h-4'), slot4: t});
-                  }).join(''), slot1: svgIcon(meta.icon, 'w-3.5 h-3.5'), slot2: f.type, slot3: meta.badge, slot4: MISSION_INFO[f.type], slot5: escapeHtml(f.item)});
-          footerHtml = renderTemplate('tpl-transport-footer-1', {});
+          const cards = {
+            Coleta: ['bg-sky-800 border-sky-500/60', 'bg-sky-950/40 text-sky-100', 'Buscar uma encomenda e trazer até você.'],
+            Entrega: ['bg-emerald-800 border-emerald-500/60', 'bg-emerald-950/40 text-emerald-100', 'Enviar uma encomenda para outro local.'],
+            Troca: ['bg-amber-800 border-amber-500/60', 'bg-amber-950/40 text-amber-100', 'Levar uma encomenda e trazer outra de volta.']
+          };
+          bodyHtml = renderTemplate('tpl-transport-type-body', {slot0: Object.keys(cards).map(t => {
+            const [color, iconColor, description] = cards[t];
+            return renderTemplate('tpl-transport-type-card', {slot0: t, slot1: color, slot2: iconColor, slot3: svgIcon(MISSION_META[t].icon, 'w-7 h-7'), slot4: t, slot5: description});
+          }).join('')});
         } else if (f.step === 2) {
           const thirdHtml = f.type === 'Troca'
                   ? renderTemplate('tpl-transport-third', {slot0: escapeHtml(f.thirdText), slot1: svgIcon('search', 'w-4 h-4')})
                   : '';
-          bodyHtml = renderTemplate('tpl-transport-addresses', {slot0: escapeHtml(f.originText), slot1: escapeHtml(f.destText), slot2: svgIcon('search', 'w-4 h-4'), slot3: thirdHtml});
+          bodyHtml = renderTemplate('tpl-transport-addresses', {slot0: escapeHtml(f.originText), slot1: escapeHtml(f.destText), slot2: svgIcon('search', 'w-4 h-4'), slot3: thirdHtml, slot4: escapeHtml(f.item)});
           footerHtml = renderTemplate('tpl-transport-footer-2', {});
         } else {
           const chosen = VEHICLES[f.vehicle] || VEHICLES.moto;
@@ -3856,7 +3847,7 @@
       function setFlowType(type) {
         if (!['Coleta', 'Entrega', 'Troca'].includes(type)) return;
         state.flow.type = type;
-        openDeliveryFlow();
+        goFlowStep(2);
       }
 
       function validateFlowAddresses() {
