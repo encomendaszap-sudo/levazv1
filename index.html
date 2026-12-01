@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.151",
+        "version": "1.0.152",
         "changes": [
+          "Diálogo de aceitação proporcional à tela, sem barra de rolagem visível",
           "Múltiplos pedidos simultâneos e marcadores independentes de coleta e entrega",
           "Separação da solicitação Tocar e das ações do pedido aceito",
           "Atualização compartilhada de distância e chegada nos diálogos do motorista",
@@ -2171,6 +2172,10 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 .driver-role-active #driverOfferCard{padding:16px;gap:10px;max-height:64dvh}
 .driver-role-active #driverOfferCard.offer-accepted{max-height:calc(100dvh - 84px - env(safe-area-inset-bottom,0px));gap:9px;scrollbar-width:none}
 #driverOfferCard.offer-accepted::-webkit-scrollbar{display:none}
+.driver-role-active #driverOfferCard.offer-pending{max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));width:min(480px,calc(100% - 20px));padding:clamp(10px,2dvh,16px);gap:clamp(5px,1.1dvh,10px);scrollbar-width:none;overscroll-behavior:contain}
+#driverOfferCard.offer-pending::-webkit-scrollbar{display:none}
+@media(max-height:740px){.driver-role-active #driverOfferCard.offer-pending .offer-price{font-size:30px}.driver-role-active #driverOfferCard.offer-pending [data-interest]{min-height:48px;padding:10px;font-size:20px}.offer-pending .offer-stop{padding-top:4px}.offer-pending #offerMetrics>div{padding:5px 8px}.offer-pending #offerMetrics>div strong{font-size:23px}.offer-pending .offer-closing{margin-top:1px}.offer-pending .offer-head button{padding:6px}}
+@media(max-height:520px){.driver-role-active #driverOfferCard.offer-pending{gap:4px;padding:8px}.offer-pending .offer-price{font-size:25px}.offer-pending .offer-stop small,.offer-pending .offer-closing{font-size:11px}.offer-pending .offer-customer{padding:4px}.driver-role-active #driverOfferCard.offer-pending [data-interest]{min-height:42px;padding:7px}.offer-pending #offerMetrics>div strong{font-size:20px}}
 #pickupDwell{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px;background:#064e3b;border:1px solid #34d399;border-radius:10px;color:#d1fae5}#pickupDwell[hidden]{display:none}#pickupDwell small{display:block;font-size:11px}#pickupDwell strong{font-size:24px;font-variant-numeric:tabular-nums}
 @media(max-height:650px){.driver-role-active #driverOfferCard.offer-accepted{padding:12px;gap:6px}.offer-accepted .offer-price{font-size:30px}.offer-accepted .offer-stop{padding-top:5px}.driver-role-active #driverOfferCard.offer-accepted [data-interest]{min-height:48px;padding:9px}}
 .driver-role-active .offer-head span{font-size:17px;font-weight:700}
