@@ -1184,8 +1184,9 @@
         }
       ],
       "release": {
-        "version": "1.0.82",
+        "version": "1.0.83",
         "changes": [
+          "Novo pedido inicia formulário limpo e reinicia estado visual da janela",
           "Badge de pedidos ativos e filtros de andamento e conclusão",
           "Componente Pix com valor, estado pago, horário e simulação local",
           "Correção da rolagem dos formulários e ajuste ao teclado móvel",
@@ -1993,7 +1994,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-list"></use></svg><span id="ordersNavBadge" class="orders-nav-badge" hidden></span>
         </button>
 
-        <button type="button" onclick="RotaApp.openDeliveryFlow()" title="Novo pedido" aria-label="Nova coleta ou entrega" class="flex items-center justify-center group">
+        <button type="button" onclick="RotaApp.startNewOrder()" title="Novo pedido" aria-label="Nova coleta ou entrega" class="flex items-center justify-center group">
           <span class="nav-center-plus relative">
             <svg class="w-6 h-6 transition-transform duration-200 group-hover:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-plus"></use></svg>
             <span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-slate-950 border border-sky-400/60 text-sky-300 flex items-center justify-center shadow">
@@ -2226,7 +2227,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_ADDRESSES | END -->
   <!-- LEVAZ MODULE: HTML.TEMPLATE.ORDERS_FOOTER | BEGIN -->
   <template id="tpl-orders-footer">
-            <button type="button" onclick="RotaApp.openDeliveryFlow()" class="rpg-btn rpg-btn-cyan w-full py-2.5 text-[13px]">
+            <button type="button" onclick="RotaApp.startNewOrder()" class="rpg-btn rpg-btn-cyan w-full py-2.5 text-[13px]">
               + Novo Pedido de Coleta / Entrega
             </button>
           </template>
@@ -3306,7 +3307,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         }
         try { localStorage.setItem('levaz.orders.v1',JSON.stringify(copies.slice(0,200))); }
         catch (_) { return false; }
-        state.orders = copies;
+        state.orders = copies;updateOrdersBadge();
         return true;
       }
 
@@ -3391,7 +3392,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         if (!changed) return;
         try { localStorage.setItem('levaz.orders.v1',JSON.stringify(copies.slice(0,200))); }
         catch (_) { return; }
-        state.orders = copies;
+        state.orders = copies;updateOrdersBadge();
       }
 
       function registerOrderOccurrence(order, kind, reason, actor) {
@@ -3955,6 +3956,11 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         grip.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();setTrackingLevel(panel,Number(panel.dataset.level||0)+(e.key==='ArrowUp'?1:-1));}});
       }
 
+      function startNewOrder(){
+        flowSearchSequence++;flowSearchResults=[];flowAddressTarget="dest";
+        Object.assign(state.flow,{step:1,type:"Coleta",item:"",responsible:"",responsiblePhone:"",driverNotes:"",originText:"",originLatLng:null,destText:"",destLatLng:null,thirdText:"",thirdLatLng:null,vehicle:"moto",pixModal:false});
+        document.activeElement?.blur();openDeliveryFlow();
+      }
       function openDeliveryFlow() {
         const f = state.flow;
         f.pixModal = false;
@@ -4272,7 +4278,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         configureOrderFinance(order,'antecipado',Math.round(v.price*100));
         transitionOrder(order,'Aguardando aprovação','Pedido local aguardando Pix');
         const previous=state.orders;state.orders=[order,...previous];if(!saveOrders()){state.orders=previous;return;}
-        f.step=1;f.item='';f.responsible='';f.responsiblePhone='';f.driverNotes='';
+        f.step=1;f.item='';f.responsible='';f.responsiblePhone='';f.driverNotes='';f.originText='';f.originLatLng=null;f.destText='';f.destLatLng=null;f.thirdText='';f.thirdLatLng=null;
         openOrdersList();toast('Pedido adicionado · aguardando Pix');
       }
 
@@ -4736,6 +4742,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 
         const box = document.getElementById('modalBox');
         const overlay = document.getElementById('modalOverlay');
+        overlay.dispatchEvent(new Event("levaz-modal-reset"));
         overlay.classList.toggle('levaz-fullscreen', fullscreen);
         const viewport=window.visualViewport;
         if(viewport)overlay.style.setProperty('--levaz-visible-height',viewport.height+'px');
@@ -5730,6 +5737,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         locateUser,
         // JS.TRANSPORT
         openDeliveryFlow,
+        startNewOrder,
         setFlowType,
         goFlowStep,
         searchFlowField,
