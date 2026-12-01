@@ -1182,11 +1182,12 @@
         }
       ],
       "release": {
-        "version": "1.0.54",
+        "version": "1.0.55",
         "changes": [
-          "Gateway comum de comandos oficiais",
-          "Separação explícita entre confirmação e fila local",
-          "Proteção contra envio sem sessão"
+          "Fundação SQLite do servidor",
+          "Identidade lógica persistente",
+          "Migração aditiva de comandos, eventos e projeções",
+          "Rotas Core bloqueadas até autenticação"
         ]
       },
       "componentStyles": [
@@ -1493,6 +1494,23 @@
             "domain reducers",
             "optimistic projections",
             "UI integration"
+          ]
+        },
+        "server": {
+          "migration": 2,
+          "status": "schema foundation only; fail closed",
+          "health": "initializing until authenticated handlers implemented",
+          "tables": [
+            "core_metadata",
+            "core_commands",
+            "core_events",
+            "core_projections"
+          ],
+          "pending": [
+            "authentication",
+            "transactional push/pull handlers",
+            "domain validation",
+            "runtime migration tests"
           ]
         }
       }
