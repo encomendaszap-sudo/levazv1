@@ -128,12 +128,7 @@
         {
           "id": "HTML.HUD",
           "domIds": [
-            "hudLevel",
-            "hudCoins",
-            "hudXp",
-            "hudXpBar",
-            "hudCityLabel",
-            "levazVersion"
+
           ]
         },
         {
@@ -1184,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.118",
+        "version": "1.0.119",
         "changes": [
+          "Barra superior simplificada com avatar de acesso ao perfil",
           "Filtro instantâneo de favoritos e locais recentes durante digitação",
           "Campos de endereço compactos com ações integradas e cores por etapa",
           "Listagem compacta com nome do local e cidade separados",
@@ -2071,29 +2067,9 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
   <div class="game-viewport">
   <!-- LEVAZ MODULE: HTML.HUD | BEGIN -->
     <!-- HUD SUPERIOR (BARRA DE APLICATIVO) -->
-    <header class="fixed top-0 left-0 right-0 z-30 bg-slate-950/70 backdrop-blur-md border-b border-slate-400/20 px-3.5 py-2 flex items-center justify-between gap-2.5 shadow-sm">
-      <div class="flex items-center gap-2.5 min-w-0 flex-1">
-        <div class="w-8 h-8 rounded-lg bg-slate-900 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-compass"></use></svg>
-        </div>
-        <div class="min-w-0 flex-1 max-w-[245px]">
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <span class="inline-flex items-center gap-1"><span class="font-bold text-sky-300 tracking-tight">Nv. <span id="hudLevel" class="text-white">4</span></span><button id="levazVersion" type="button" onclick="RotaApp.openVersion()" title="Sobre esta versão" aria-label="Consultar versão do Levaz" class="text-[9px] text-slate-300 font-medium whitespace-nowrap px-1 py-0.5 rounded border border-slate-500/40">v…</button></span>
-            <span class="inline-flex items-center gap-1 font-bold text-amber-300">
-              <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-coin"></use></svg>
-              <span id="hudCoins">240</span>
-            </span>
-            <span class="font-semibold text-emerald-300 tabular-nums"><span id="hudXp">65</span>% <span class="text-slate-400 font-medium">XP</span></span>
-          </div>
-          <div class="xp-bar-bg mt-1">
-            <div id="hudXpBar" class="xp-bar-fill" style="width: 65%;"></div>
-          </div>
-        </div>
-      </div>
-
-      <button type="button" onclick="RotaApp.recenterGoiania()" title="Trocar ou centralizar cidade" class="rpg-btn rpg-btn-amber px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5 shrink-0">
-        <svg class="w-3.5 h-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-pin"></use></svg>
-        <span id="hudCityLabel" class="text-slate-100">Goiânia</span>
+    <header class="fixed top-0 left-0 right-0 z-30 px-3.5 py-2 flex justify-end pointer-events-none">
+      <button id="hudProfileAvatar" type="button" onclick="RotaApp.openProfile()" aria-label="Abrir meu perfil" title="Meu perfil" class="pointer-events-auto w-11 h-11 rounded-full border-2 border-sky-400/70 bg-slate-900 shadow-lg overflow-hidden flex items-center justify-center text-sky-300">
+        <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="#levaz-icon-user"></use></svg>
       </button>
     </header>
 
@@ -2826,10 +2802,10 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       }
 
       function updateHud() {
-        document.getElementById('hudLevel').textContent = state.level;
-        document.getElementById('hudCoins').textContent = state.coins;
-        document.getElementById('hudXp').textContent = state.xp;
-        document.getElementById('hudXpBar').style.width = `${state.xp}%`;
+
+
+
+
         const cityLabel = document.getElementById('hudCityLabel');
         if (cityLabel && CITIES[state.currentCityId]) {
           cityLabel.textContent = CITIES[state.currentCityId].name;
@@ -5962,7 +5938,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         reviewPendingFinalizations();
         restoreCenters();
         restoreRoutePolicies();
-        document.getElementById('levazVersion').textContent = 'v' + JSON.parse(document.getElementById('levaz-manifest').textContent).release.version;
+        const avatar=document.getElementById('hudProfileAvatar');if(avatar){const url=validatedImageUrl(state.userAvatarUrl);if(url){const img=document.createElement('img');img.alt='';img.className='w-full h-full object-cover';img.onload=()=>avatar.replaceChildren(img);img.src=url;}}
         resize();
         updateHud();
         bindCanvasEvents();
