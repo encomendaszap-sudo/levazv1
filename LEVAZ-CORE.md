@@ -36,3 +36,16 @@ Testar offline/reinício/reconexão, duplicação, timeout após commit, concorr
 
 ## Ordem de implementação
 Identidade local → adaptadores → IndexedDB → motor de eventos → outbox → push/pull → conflitos → conexão → autenticação e permissões → integração dos módulos → adaptador servidor e testes. O servidor legado não é ainda compatível com este contrato.
+
+## Auditoria estrutural v1.0.56
+As 14 fundações planejadas existem, mas não constituem um runtime operacional. Revisão estática e testes simulados corrigiram comparação de duplicidades por JSON canônico, vínculo entre sessão/fila/sincronizador e fechamento de abertura IndexedDB bloqueada. Não houve teste nativo de IndexedDB nem execução da migração SQLite nesta auditoria.
+
+### Próxima sequência obrigatória
+1. Testes reais de adaptadores e migrações, incluindo reinício e falhas.
+2. Identidade IndexedDB atômica, isolamento de projeções por usuário autorizado e servidor lógico, bloqueio entre abas e cancelamento de ciclos no logout.
+3. Autenticação real, concessões offline verificáveis, expiração e revogação; nunca usar token administrativo no cliente.
+4. Implementar push/pull autenticados com deduplicação e validação transacional, cursor e confirmações coerentes, limites de lote e recuperação de snapshot.
+5. Redutores e regras de domínio, projeções provisórias e resolução de conflitos; integrar primeiro um fluxo piloto de pedidos.
+6. Agendamento de sincronização e abertura offline (service worker), testes ponta a ponta, depois demais módulos.
+
+As rotas Core do servidor permanecem bloqueadas até existirem autenticação e handlers seguros. Não ativar comunicação oficial nem migrar pedidos simulados automaticamente. A verificação de identidade no gateway não cancela requisições já iniciadas. O isolamento atual de eventos por empresa não é suficiente para permissões distintas entre usuários da mesma empresa.
