@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.158",
+        "version": "1.0.159",
         "changes": [
+          "Velocidade GPS em km/h acima do marcador de localização",
           "Rótulos compactos Google Maps e Waze na navegação",
           "Detalhes de pedido aceito compactos, ações lado a lado e miniatura com galeria",
           "Lista compacta com uma miniatura por pedido e galeria de comprovantes",
@@ -2818,6 +2819,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         hasRealLocation: false,
         gpsWatchId: null,
         gpsAccuracy: null,
+        gpsSpeedKmh: null,
         gpsTimestamp: 0,
         gpsFollowEnabled: false,
         gpsFollowPausedUntil: 0,
@@ -4275,6 +4277,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         updateGpsHeading(coords,pos);
         state.gpsTimestamp = Number.isFinite(pos.timestamp) ? pos.timestamp : Date.now();
         state.gpsAccuracy = pos.coords.accuracy;
+        state.gpsSpeedKmh = Number.isFinite(pos.coords.speed)&&pos.coords.speed>=0 ? pos.coords.speed*3.6 : null;
         state.userLatLng = coords;
         state.hasRealLocation = true;
         centerInitialGps();
@@ -5832,11 +5835,11 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         ctx.font = 'bold 10px sans-serif';
         ctx.textAlign = 'center';
         ctx.fillStyle = '#0f172a';
-        const label = quality === 'stale' ? 'GPS desatualizado' : (quality === 'weak' ? 'Sinal fraco · ' : '') + '±' + Math.round(state.gpsAccuracy) + ' m';
+        const label = quality === 'stale' || quality === 'weak' || !Number.isFinite(state.gpsSpeedKmh) ? '— km/h' : Math.round(state.gpsSpeedKmh) + ' km/h';
         const labelWidth = ctx.measureText(label).width + 12;
-        ctx.fillRect(sx - labelWidth / 2, sy + 23, labelWidth, 17);
+        ctx.fillRect(sx - labelWidth / 2, sy - 40, labelWidth, 17);
         ctx.fillStyle = color;
-        ctx.fillText(label, sx, sy + 35);
+        ctx.fillText(label, sx, sy - 28);
         ctx.restore();
       }
 
