@@ -1179,7 +1179,7 @@
         }
       ],
       "release": {
-        "version": "1.0.216",
+        "version": "1.0.217",
         "changes": [
           "Avatar e setas dos marcadores agrupados padronizados com os individuais",
           "Ponta do balão agrupado alinhada à esquerda no padrão dos marcadores individuais",
@@ -3440,23 +3440,35 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
         updateFollowButton();
       }
 
-      function syncGpsFollow() {
-        if (!state.gpsFollowEnabled || ['unavailable', 'stale'].includes(gpsQuality()) || state.isPanning || state.pinchStartDist !== null || Date.now() < state.gpsFollowPausedUntil) return;
-        const pt = latLngToWorld(visualGpsPosition());
-        const offset=navRotationActive()?Math.max(0,Math.min(innerHeight*.30,innerHeight*.5-105))/Math.max(.02,state.targetZoom):0;
-        state.targetCamX = pt.x-Math.sin(navAngle)*offset;
-        state.targetCamY = pt.y-Math.cos(navAngle)*offset;
+      function gpsCameraMode(){
+        if(driverOffer&&driverMapActive())return 'offer';
+        if(driverNav?.overview)return 'overview';
+        if(!state.gpsFollowEnabled||state.isPanning||state.pinchStartDist!==null||Date.now()<state.gpsFollowPausedUntil)return 'manual';
+        if(!state.hasRealLocation||['unavailable','stale'].includes(gpsQuality()))return 'waiting';
+        return driverNav&&driverMapActive()?'navigation':'follow';
+      }
+      let cameraGpsFrame=null;
+      function syncGpsFollow(){updateFollowButton();}
+      function updateGpsCameraFrame(){
+        const mode=gpsCameraMode(),heading=visualGpsHeading(),target=mode==='navigation'?(heading??navAngle):0;
+        navAngle+=Math.atan2(Math.sin(target-navAngle),Math.cos(target-navAngle))*(1-Math.pow(.86,state.frameScale));
+        if(mode!=='navigation'&&Math.abs(navAngle)<.005)navAngle=0;
+        state.zoom=settleCameraValue(state.zoom,state.targetZoom,.00001);
+        cameraGpsFrame=state.hasRealLocation?latLngToWorld(visualGpsPosition()):null;
+        if(cameraGpsFrame&&(mode==='navigation'||mode==='follow')){
+          let offset=0;
+          if(mode==='navigation'){const bar=document.getElementById('driverBottomNav'),rect=bar?.getBoundingClientRect();const bottom=rect?.height?rect.top:innerHeight-75;offset=(Math.max(innerHeight*.5,Math.min(innerHeight*.80,bottom-48))-innerHeight/2)/Math.max(.02,state.zoom);}
+          state.targetCamX=cameraGpsFrame.x-Math.sin(navAngle)*offset;state.targetCamY=cameraGpsFrame.y-Math.cos(navAngle)*offset;
+          if(mode==='navigation'){state.camX=state.targetCamX;state.camY=state.targetCamY;}
+        }
+        if(mode!=='navigation'){state.camX=settleCameraValue(state.camX,state.targetCamX,.01);state.camY=settleCameraValue(state.camY,state.targetCamY,.01);}
         updateFollowButton();
       }
-
-      function focusUser() {
-        state.gpsFollowEnabled = true;
-        state.gpsFollowPausedUntil = 0;
-        if (state.gpsFollowEnabled) {
-          syncGpsFollow();
-          locateUser();
-        } else toast('Acompanhamento GPS desativado');
-        updateFollowButton();
+      function focusUser(){
+        if(driverNav?.overview)finishDriverRouteOverview(driverNav);
+        if(driverOffer)closeDriverOffer();
+        state.gpsFollowEnabled=true;state.gpsFollowPausedUntil=0;initialGpsCenterPending=false;
+        syncGpsFollow();if(!state.hasRealLocation||['unavailable','stale'].includes(gpsQuality()))locateUser();
       }
 
       function goHome() {
@@ -4375,8 +4387,7 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
         if(!initialGpsCenterPending||!state.hasRealLocation)return;
         initialGpsCenterPending=false;
         if(state.isPanning||state.pinchStartDist!==null)return;
-        const pt=latLngToWorld(state.userLatLng);
-        state.targetCamX=pt.x;state.targetCamY=pt.y;
+        syncGpsFollow();
       }
       function applyGpsPosition(pos) {
         const coords = [pos.coords.latitude, pos.coords.longitude];
@@ -5909,7 +5920,7 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
 
       function drawUserMarker(w, h) {
         if (!state.hasRealLocation) return;
-        const pt = latLngToWorld(visualGpsPosition());
+        const pt = cameraGpsFrame||latLngToWorld(visualGpsPosition());
         const dx=(pt.x-state.camX)*state.zoom,dy=(pt.y-state.camY)*state.zoom;const sx=w/2+dx*Math.cos(navAngle)+dy*Math.sin(navAngle),sy=h/2-dx*Math.sin(navAngle)+dy*Math.cos(navAngle);
 
         ctx.save();
@@ -6013,13 +6024,8 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
         if (document.hidden || mapCovered()) { state.frameTime = null; return; }
         state.frameScale = state.frameTime === null ? 1 : Math.max(0, Math.min(3, (timestamp - state.frameTime) / (1000 / 60)));
         state.frameTime = timestamp;
-        const rotating=navRotationActive();const heading=visualGpsHeading();const target=rotating?(heading??navAngle):0;navAngle+=Math.atan2(Math.sin(target-navAngle),Math.cos(target-navAngle))*(1-Math.pow(.86,state.frameScale));if(!rotating&&Math.abs(navAngle)<.005)navAngle=0;
-        syncGpsFollow();
+        updateGpsCameraFrame();
         state.pulse += 0.06 * state.frameScale;
-        state.camX = settleCameraValue(state.camX, state.targetCamX, 0.01);
-        state.camY = settleCameraValue(state.camY, state.targetCamY, 0.01);
-        state.zoom = settleCameraValue(state.zoom, state.targetZoom, 0.00001);
-        if(navRotationActive()&&!["unavailable","stale"].includes(gpsQuality())){const pt=latLngToWorld(visualGpsPosition());const bar=document.getElementById("driverBottomNav");const bottom=bar&&bar.getBoundingClientRect().height?bar.getBoundingClientRect().top:innerHeight-75;const anchor=Math.max(innerHeight*.5,Math.min(innerHeight*.80,bottom-48));const offset=(anchor-innerHeight/2)/Math.max(.02,state.zoom);state.camX=state.targetCamX=pt.x-Math.sin(navAngle)*offset;state.camY=state.targetCamY=pt.y-Math.cos(navAngle)*offset;}
 
         detectNearestCity();
         renderScene();
@@ -6503,7 +6509,7 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
       async function keepNavigationScreenOn(){if(!driverNav||document.hidden||navWakePending||navWakeLock||!navigator.wakeLock)return;navWakePending=true;const current=driverNav;try{const lock=await navigator.wakeLock.request('screen');if(driverNav!==current||document.hidden){await lock.release();return;}navWakeLock=lock;lock.addEventListener('release',()=>{if(navWakeLock===lock)navWakeLock=null;});}catch(_){}finally{navWakePending=false;if(driverNav&&driverNav!==current&&!document.hidden)keepNavigationScreenOn();}}
       document.addEventListener('visibilitychange',()=>{if(!document.hidden)keepNavigationScreenOn();});
       function releaseNavigationScreen(){const lock=navWakeLock;navWakeLock=null;if(lock)lock.release().catch(()=>{});}
-function navRotationActive(){return !!(driverNav&&!driverNav.overview&&!driverOffer&&driverMapActive()&&state.gpsFollowEnabled&&!state.isPanning&&state.pinchStartDist===null&&Date.now()>=state.gpsFollowPausedUntil);}
+function navRotationActive(){return gpsCameraMode()==='navigation';}
       function openDriverDestination(){
         openModal({iconKind:'pin',title:'Para onde vamos?',fullscreen:true,body:'<div class="driver-destination"><div class="destination-search"><input id="driverDestInput" placeholder="Para onde vamos?" autocomplete="off"><button id="driverDestClear" type="button" aria-label="Limpar busca" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button><button id="driverDestGoogle" type="button" aria-label="Buscar no Google" title="Buscar no Google"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button id="driverDestClose" type="button" aria-label="Fechar busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="driverDestResults"></div></div>'});
         const input=document.getElementById('driverDestInput'),host=document.getElementById('driverDestResults');let seq=0;
