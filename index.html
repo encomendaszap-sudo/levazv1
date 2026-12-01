@@ -1184,11 +1184,11 @@
         }
       ],
       "release": {
-        "version": "1.0.58",
+        "version": "1.0.59",
         "changes": [
-          "Zoom regional e nacional com escala multiplicativa e níveis de tiles 4–19",
-          "Correção da escala de renderização e reaproveitamento de tiles ancestrais",
-          "Limites consistentes para botões, gestos e restauração da câmera"
+          "Transição de zoom preserva o quadro anterior e carrega uma base de baixa resolução",
+          "Tiles pendentes não apagam imagens já renderizadas; fundo neutro para áreas inéditas",
+          "Buffer anterior reprojetado conforme a câmera, com invalidação ao redimensionar"
         ]
       },
       "componentStyles": [
@@ -2447,6 +2447,8 @@
         mapBufferCtx: null,
         hasMapBuffer: false,
         mapBufferKey: null,
+        mapBufferView: null,
+        mapPreviousCanvas: null,
         tileRevision: 0,
         frameTime: null,
         frameScale: 1,
@@ -4490,12 +4492,14 @@
         const safeW = Math.max(1, Math.floor(w));
         const safeH = Math.max(1, Math.floor(h));
         if (state.mapBufferCanvas.width !== safeW || state.mapBufferCanvas.height !== safeH) {
+          state.hasMapBuffer = false;
+          state.mapBufferView = null;
           state.mapBufferCanvas.width = safeW;
           state.mapBufferCanvas.height = safeH;
         }
       }
 
-      function drawTileLayer(targetCtx, w, h, tz) {
+      function drawTileLayer(targetCtx, w, h, tz, preserve = false) {
         const scaleFactor = Math.pow(2, MAP_ZOOM - tz);
         const worldTilePx = TILE_SIZE * scaleFactor;
         const effectiveScale = state.zoom * scaleFactor;
@@ -4550,6 +4554,7 @@
                 break;
               }
               if (fallback) continue;
+              if (preserve) continue;
               // Grade discreta quando ainda não há imagem disponível.
               targetCtx.fillStyle = '#172435';
               targetCtx.fillRect(sx, sy, sw, sh);
@@ -4563,7 +4568,7 @@
 
       function drawMap(w, h) {
         if (!state.hasMapBuffer) {
-          ctx.fillStyle = '#050814';
+          ctx.fillStyle = '#dce5e8';
           ctx.fillRect(0, 0, w, h);
         }
 
@@ -4574,12 +4579,30 @@
           return;
         }
         const bCtx = state.mapBufferCtx;
-        bCtx.clearRect(0, 0, w, h);
-        bCtx.fillStyle = '#050814';
+        const previous = state.mapBufferView;
+        const sameAnchor = previous && previous.anchor[0] === state.anchorLatLng[0] && previous.anchor[1] === state.anchorLatLng[1];
+        if (state.hasMapBuffer && sameAnchor) {
+          if (!state.mapPreviousCanvas) state.mapPreviousCanvas = document.createElement('canvas');
+          const old = state.mapPreviousCanvas;
+          if (old.width !== w || old.height !== h) { old.width = w; old.height = h; }
+          const oldCtx = old.getContext('2d');
+          oldCtx.clearRect(0, 0, w, h);
+          oldCtx.drawImage(state.mapBufferCanvas, 0, 0);
+        }
+        bCtx.fillStyle = '#dce5e8';
         bCtx.fillRect(0, 0, w, h);
-
+        if (state.hasMapBuffer && sameAnchor) {
+          const ratio = state.zoom / previous.zoom;
+          const x = w / 2 + (previous.x - state.camX) * state.zoom - w * ratio / 2;
+          const y = h / 2 + (previous.y - state.camY) * state.zoom - h * ratio / 2;
+          bCtx.drawImage(state.mapPreviousCanvas, x, y, w * ratio, h * ratio);
+        }
         const desiredTz = pickTileZoom(Math.max(MIN_MAP_SCALE, state.zoom));
-        drawTileLayer(bCtx, w, h, desiredTz);
+        // Solicita primeiro uma base de baixa resolução; os detalhes chegam por cima.
+        const baseTz = Math.max(4, desiredTz - 2);
+        if (baseTz !== desiredTz) drawTileLayer(bCtx, w, h, baseTz, true);
+        drawTileLayer(bCtx, w, h, desiredTz, true);
+        state.mapBufferView = {anchor: [...state.anchorLatLng], x: state.camX, y: state.camY, zoom: state.zoom};
 
         ctx.drawImage(state.mapBufferCanvas, 0, 0, w, h);
         state.hasMapBuffer = true;
