@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.132",
+        "version": "1.0.133",
         "changes": [
+          "Seleção de veículo com destaque visual e indicador de confirmação",
           "Tela de ativação do motorista fullscreen responsiva",
           "Seleção persistente de veículo antes de ficar online",
           "Botão Ficar offline no painel do motorista",
@@ -2163,6 +2164,17 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 .driver-vehicles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 4px;min-height:85px}
 .driver-vehicles button svg{width:32px;height:32px}
 .driver-vehicles button[aria-pressed=true]{background:#064e3b;border-color:#34d399;color:#d1fae5}
+.driver-vehicles button[data-driver-vehicle]{position:relative;isolation:isolate;transition:background .15s,border-color .15s,box-shadow .15s;color:#cbd5e1}
+.driver-vehicles button[data-driver-vehicle]::after{content:'';position:absolute;top:6px;right:6px;width:15px;height:15px;border:1px solid #64748b;border-radius:50%;box-sizing:border-box}
+.driver-vehicles button[data-driver-vehicle][aria-pressed=true]::after{content:'✓';display:grid;place-items:center;background:#34d399;border-color:#34d399;color:#052e24;font-size:11px;font-weight:900;line-height:1}
+.driver-vehicles button[data-driver-vehicle][aria-pressed=true] svg{color:#6ee7b7}
+.driver-vehicles button[data-driver-vehicle][aria-pressed=true]{box-shadow:inset 0 0 0 1px #34d399;color:#f0fdf4}
+.driver-vehicles button[data-driver-vehicle]:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
+#roleShell .driver-activation .driver-vehicle-choice .driver-vehicles button[data-driver-vehicle]{background:#1e293b;border:1px solid #475569;border-radius:12px;padding:8px 5px 6px;min-height:66px;gap:4px;align-items:center;justify-content:center;text-align:center}
+#roleShell .driver-activation .driver-vehicle-choice .driver-vehicles button[data-driver-vehicle][aria-pressed=true]{background:#064e3b;border-color:#34d399;color:#f0fdf4}
+#roleShell .driver-activation .driver-vehicle-choice .driver-vehicles button[data-driver-vehicle]:active{transform:scale(.97)}
+@media(max-height:650px){#roleShell .driver-activation .driver-vehicle-choice .driver-vehicles button[data-driver-vehicle]{min-height:58px;padding:5px;gap:2px}}
+@media(prefers-reduced-motion:reduce){.driver-vehicles button[data-driver-vehicle]{transition:none}}
 #roleShell .driver-vehicle-choice{width:100%;max-width:360px;text-align:left}
 #roleShell .driver-vehicle-choice h2{font-size:16px;font-weight:800;margin:0 0 8px}
 #roleShell .driver-vehicle-choice .driver-vehicles button{border:1px solid #64748b;border-radius:14px;font-size:16px;font-weight:700;min-height:72px}
