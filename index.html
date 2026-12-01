@@ -617,7 +617,8 @@
             "getInstallationIdentity",
             "createMemoryStorageAdapter",
             "openCoreStorage",
-            "createCoreEventEngine"
+            "createCoreEventEngine",
+            "createCoreOutbox"
           ],
           "functionCallCandidates": [
             "JS.HUD"
@@ -631,7 +632,8 @@
             "getInstallationIdentity",
             "createMemoryStorageAdapter",
             "openCoreStorage",
-            "createCoreEventEngine"
+            "createCoreEventEngine",
+            "createCoreOutbox"
           ],
           "stateFieldReferences": [
             "hasRealLocation",
@@ -1168,12 +1170,13 @@
         }
       ],
       "release": {
-        "version": "1.0.47",
+        "version": "1.0.48",
         "changes": [
-          "Motor de projeções por eventos confirmados",
-          "Validação de versão e duplicidade",
-          "Registro e projeção atômicos",
-          "Separação lógica por empresa"
+          "Fila persistente Outbox",
+          "Isolamento por instalação, usuário e empresa",
+          "Reenvio com identificador original",
+          "Ordenação causal por entidade",
+          "Registro de confirmações e bloqueio de conflitos"
         ]
       },
       "componentStyles": [
@@ -1199,7 +1202,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 125,
+        "functionCount": 126,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1402,6 +1405,23 @@
             "canonical duplicate comparison",
             "history replay API",
             "native IndexedDB tests"
+          ]
+        },
+        "outbox": {
+          "factory": "createCoreOutbox",
+          "partition": "installationId/userId/tenantId",
+          "durability": "requires durable adapter",
+          "ordering": "persistent sequence, one pending command per entity per batch; conflict/rejection blocks subsequent commands for entity",
+          "ack": "retained outcome, no deletion; only trusted transport may call recordOutcome",
+          "pending": [
+            "native IndexedDB tests",
+            "authenticated transport",
+            "anonymous drafts",
+            "atomic optimistic projection",
+            "atomic confirmed projection and acknowledgement",
+            "conflict resolution",
+            "cross-entity dependencies",
+            "retry scheduling"
           ]
         }
       }
@@ -3956,6 +3976,64 @@
           async read(tenantId,module,entityId) {
             if(![tenantId,module,entityId].every(valid))throw Error('Identidade inválida');
             return adapter.transaction(tx=>tx.get(JSON.stringify(['projections',tenantId]),JSON.stringify([module,entityId])));
+          }
+        });
+      }
+
+      // Outbox partitions are bound to installation, user and tenant; no anonymous upload.
+      function createCoreOutbox(adapter, identity) {
+        const valid=v=>typeof v==='string'&&v.trim().length>0&&v.length<=128;
+        const {installationId,userId,tenantId}=identity;
+        if(![installationId,userId,tenantId].every(valid))throw Error('Identidade autenticável necessária');
+        const collection=JSON.stringify(['outbox',installationId,userId,tenantId]);
+        const copy=v=>JSON.parse(JSON.stringify(v));
+        return Object.freeze({
+          durable:adapter.durable===true,
+          async enqueue(command) {
+            if(!adapter.durable)throw Error('Outbox exige armazenamento persistente');
+            const c=copy(command);
+            if(c.protocolVersion!==1||![c.eventId,c.module,c.action,c.entityId].every(valid)||c.installationId!==installationId||c.userId!==userId||c.tenantId!==tenantId)throw Error('Comando incompatível');
+            return adapter.transaction(async tx=>{
+              const old=await tx.get(collection,c.eventId);
+              if(old){if(JSON.stringify(old.command)!==JSON.stringify(c))throw Error('ID reutilizado');return old;}
+              const counter=await tx.get(collection,'@sequence');
+              const sequence=(counter?.value||0)+1;
+              if(!Number.isSafeInteger(sequence))throw Error('Sequência esgotada');
+              if(c.eventId==='@sequence')throw Error('ID reservado');
+              const row={command:c,sequence,status:'pending',queuedAt:new Date().toISOString()};
+              await tx.insert(collection,c.eventId,row);
+              await tx.put(collection,'@sequence',{value:sequence});
+              return row;
+            });
+          },
+          async pending(limit=50) {
+            if(!Number.isInteger(limit)||limit<1||limit>200)throw Error('Limite inválido');
+            return adapter.transaction(async tx=>{
+              const rows=(await tx.list(collection)).filter(r=>r.id!=='@sequence').map(r=>r.value).sort((a,b)=>a.sequence-b.sequence);
+              const blocked=new Set(), result=[];
+              for(const row of rows){
+                const key=JSON.stringify([row.command.module,row.command.entityId]);
+                if(['confirmed'].includes(row.status))continue;
+                if(blocked.has(key))continue;
+                blocked.add(key);
+                if(row.status==='pending')result.push(row);
+              }
+              return result.slice(0,limit);
+            });
+          },
+          async recordOutcome(commandId,outcome) {
+            if(!valid(commandId)||!['accepted','duplicate','conflict','rejected','retryable'].includes(outcome?.status)||outcome.commandId!==commandId)throw Error('Resposta inválida');
+            const response=copy(outcome);
+            return adapter.transaction(async tx=>{
+              const row=await tx.get(collection,commandId);
+              if(!row?.command)throw Error('Comando desconhecido');
+              if(row.status!=='pending')return row;
+              // Acknowledgement is retained, not deleted. Projection/cursor integration follows.
+              row.status=['accepted','duplicate'].includes(response.status)?'confirmed':response.status==='retryable'?'pending':response.status;
+              row.outcome=response;
+              await tx.put(collection,commandId,row);
+              return row;
+            });
           }
         });
       }
