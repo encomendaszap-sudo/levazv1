@@ -374,7 +374,9 @@
             "validateRoutePolicy",
             "restoreRoutePolicies",
             "saveRoutePolicy",
-            "planRouteStops"
+            "planRouteStops",
+            "allSegmentsDelivered",
+            "bypassOptionalCenter"
           ],
           "functionCallCandidates": [
             "JS.HUD",
@@ -402,7 +404,9 @@
             "validateRoutePolicy",
             "restoreRoutePolicies",
             "saveRoutePolicy",
-            "planRouteStops"
+            "planRouteStops",
+            "allSegmentsDelivered",
+            "bypassOptionalCenter"
           ],
           "stateFieldReferences": [
             "coins",
@@ -1118,13 +1122,13 @@
         }
       ],
       "release": {
-        "version": "1.0.33",
+        "version": "1.0.34",
         "changes": [
-          "Configurações de rotas por sentido",
-          "Centrais opcionais e obrigatórias em sequência",
-          "Planejamento direto quando não há configuração",
-          "Ajuste individual de planejamento",
-          "Aviso de central obrigatória indisponível"
+          "Dispensa de central opcional mantendo custódia",
+          "Trechos dispensados preservados no histórico",
+          "Reencadeamento de dependências",
+          "Bloqueio de dispensa de central obrigatória",
+          "Finalização considera trechos dispensados sem simular entregas"
         ]
       },
       "componentStyles": [
@@ -1150,7 +1154,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 102,
+        "functionCount": 104,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1268,7 +1272,8 @@
         "default": "Direct when no matching policy",
         "override": "Per-order planning snapshot; authorization pending",
         "unavailableRequired": "requiresReview; caller must resolve before dispatch",
-        "scope": "Planning helpers only; UI and order integration pending"
+        "scope": "Planning helpers only; UI and order integration pending",
+        "replanning": "Optional center bypass preserves custody, marks unused next segment Dispensado, records old and new destinations; required centers cannot be bypassed by this helper."
       }
     }
   </script>
@@ -2733,7 +2738,7 @@
 
       function transitionOrder(order, next, reason = '') {
         if (!Object.prototype.hasOwnProperty.call(ORDER_TRANSITIONS, order.status) || !ORDER_TRANSITIONS[order.status].includes(next)) return false;
-        if (next === 'Concluído' && (!order.segments.length || !order.segments.every(t => t.status === 'Entregue'))) return false;
+        if (next === 'Concluído' && !allSegmentsDelivered(order)) return false;
         const at = new Date().toISOString();
         order.events.push({from: order.status, to: next, at, reason, actor: 'Simulação local'});
         order.status = next;
@@ -2749,7 +2754,7 @@
         'Coletado': ['Em trânsito'],
         'Em trânsito': ['Aguardando recebimento'],
         'Aguardando recebimento': ['Entregue'],
-        'Entregue': []
+        'Entregue': [], 'Dispensado': []
       });
 
       function transitionSegment(order, segmentId, next, driverId = null) {
@@ -2776,9 +2781,9 @@
         order.events.push({kind:'Trecho', segmentId, from, to:next, at, actor:driverId || 'Simulação local'});
         order.updatedAt = at;
         if (next === 'Entregue') {
-          const following = order.segments.find(t => t.dependsOn === segmentId);
+          const following = order.segments.find(t => t.dependsOn === segmentId && t.status !== 'Dispensado');
           if (following) transitionSegment(order, following.id, 'Disponível');
-          else if (order.segments.every(t => t.status === 'Entregue')) transitionOrder(order, 'Aguardando finalização', 'Entrega operacional simulada');
+          else if (allSegmentsDelivered(order)) transitionOrder(order, 'Aguardando finalização', 'Entrega operacional simulada');
         }
         return true;
       }
@@ -2916,6 +2921,43 @@
         }
         stops.push({...destination,coords:[...destination.coords],mode:'required'});
         return {stops,warnings,requiresReview:warnings.some(w=>w.mode==='required'),policy:policy?JSON.parse(JSON.stringify(policy)):null};
+      }
+
+      function allSegmentsDelivered(order) {
+        return order.segments.some(t => t.status === 'Entregue') &&
+          order.segments.every(t => ['Entregue','Dispensado'].includes(t.status)) &&
+          order.segments.filter(t => t.status !== 'Dispensado').at(-1)?.status === 'Entregue';
+      }
+
+      function bypassOptionalCenter(order, segmentId, driverId, reason) {
+        if (order.simulated !== true || order.status !== 'Em andamento' ||
+            typeof reason !== 'string' || !reason.trim()) return false;
+        const current = order.segments.find(t => t.id === segmentId);
+        if (!current || !['Coletado','Em trânsito'].includes(current.status) ||
+            !driverId || current.assignedDriverId !== driverId ||
+            order.custody.type !== 'Motorista' || order.custody.holderId !== driverId ||
+            current.delivery.kind !== 'central' || current.delivery.mode !== 'optional') return false;
+        const following = order.segments.filter(t => t.dependsOn === current.id && t.status !== 'Dispensado');
+        if (following.length !== 1) return false;
+        const next = following[0];
+        if (next.status !== 'Aguardando liberação' || next.assignedDriverId ||
+            next.pickup.centerId !== current.delivery.centerId || !validCoordinates(next.delivery.coords)) return false;
+        const successors = order.segments.filter(t => t.dependsOn === next.id && t.status !== 'Dispensado');
+        if (successors.length > 1 || successors.some(t => t.status !== 'Aguardando liberação' || t.assignedDriverId)) return false;
+        const at = new Date().toISOString();
+        const skipped = JSON.parse(JSON.stringify(current.delivery));
+        const replacement = JSON.parse(JSON.stringify(next.delivery));
+        current.delivery = replacement;
+        current.updatedAt = at;
+        next.status = 'Dispensado';
+        next.updatedAt = at;
+        next.dispensedReason = reason.trim();
+        next.replacedBy = current.id;
+        for (const t of successors) t.dependsOn = current.id;
+        order.events.push({kind:'Replanejamento',at,actor:driverId,segmentId:current.id,
+          dispensedSegmentId:next.id,skippedStop:skipped,newDestination:replacement,reason:reason.trim(),simulated:true});
+        order.updatedAt = at;
+        return true;
       }
 
       function saveOrders() {
