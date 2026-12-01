@@ -1184,11 +1184,11 @@
         }
       ],
       "release": {
-        "version": "1.0.63",
+        "version": "1.0.64",
         "changes": [
-          "Busca de endereços com prioridade GPS e lista de resultados",
-          "Indicador de pesquisa e distâncias aproximadas",
-          "Lista de endereços salvos aprimorada"
+          "Etapa de endereços redesenhada com campos compactos e conexão visual",
+          "Remoção da descrição e busca pelo teclado",
+          "Favoritos e recentes sem duplicação, com destaque do campo ativo"
         ]
       },
       "componentStyles": [
@@ -1821,6 +1821,23 @@
   #modalOverlay.levaz-fullscreen { padding:0; }
 #modalOverlay.levaz-fullscreen #modalBox { max-width:none; max-height:none; height:100%; border:0; border-radius:0; background:#0f172a; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
 #modalOverlay.levaz-fullscreen #modalHandle { display:none; }
+#modalOverlay.levaz-fullscreen #modalContent { padding:0 16px 12px; }
+.levaz-address-top {position:sticky;top:0;z-index:10;background:#0f172a;padding:4px 0 12px}
+.levaz-address-route {position:relative;display:flex;flex-direction:column;gap:7px}
+.levaz-address-line {position:absolute;left:10px;top:24px;bottom:24px;border-left:2px dotted #64748b}
+.levaz-address-row {display:flex;align-items:center;gap:9px;min-width:0}
+.levaz-address-dot {width:12px;height:12px;margin:0 5px;flex:none;border:2px solid #38bdf8;border-radius:50%;background:#0f172a;z-index:1}
+.levaz-address-dot.destination {border-radius:3px;border-color:#34d399}
+.levaz-address-dot.return {border-color:#fbbf24}
+.levaz-address-field {flex:1;min-width:0;border:1px solid #334155;background:#1e293b;border-radius:12px;padding:7px 10px}
+.levaz-address-row.active .levaz-address-field {border-color:#38bdf8;background:#172b40}
+.levaz-address-field label {display:block;font-size:10px;font-weight:700;color:#94a3b8}
+.levaz-address-row.active label {color:#7dd3fc}
+.levaz-address-field input {width:100%;background:transparent;color:#f8fafc;font-size:16px;outline:none;line-height:23px}
+.levaz-address-row button {width:44px;height:44px;flex:none;display:grid;place-items:center;border-radius:12px;background:#1e293b;color:#7dd3fc}
+.levaz-address-list {min-width:0}
+.levaz-address-list h3 {font-size:12px;font-weight:700;color:#94a3b8;margin:18px 0 5px}
+.levaz-address-list button:focus-visible,.levaz-address-row button:focus-visible {outline:2px solid #38bdf8;outline-offset:2px}
 </style>
 </head>
 <body class="w-screen h-screen overflow-hidden bg-slate-950">
@@ -2102,11 +2119,8 @@
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_FOOTER_1 | END -->
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_FOOTER_2 | BEGIN -->
   <template id="tpl-transport-footer-2">
-            <div class="flex gap-2">
-              <button type="button" onclick="RotaApp.goFlowStep(1)" class="rpg-btn rpg-btn-dark px-4 py-2.5 text-[13px]">← Voltar</button>
-              <button type="button" onclick="RotaApp.goFlowStep(3)" class="rpg-btn rpg-btn-cyan flex-1 py-2.5 text-[13px]">Escolher Veículo →</button>
-            </div>
-          </template>
+<div class="flex gap-2"><button type="button" onclick="RotaApp.goFlowStep(1)" aria-label="Voltar" class="rpg-btn rpg-btn-dark px-4 py-3">←</button><button type="button" onclick="RotaApp.goFlowStep(3)" class="rpg-btn rpg-btn-cyan flex-1 py-3 text-sm">Continuar →</button></div>
+</template>
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_FOOTER_2 | END -->
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_FOOTER_3 | BEGIN -->
   <template id="tpl-transport-footer-3">
@@ -2118,22 +2132,19 @@
           </template>
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_FOOTER_3 | END -->
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_THIRD | BEGIN -->
-  <template id="tpl-transport-third"><div>
-                      <label class="block text-xs font-semibold text-slate-300 mb-1 levaz-field-label">Terceiro ponto (opcional)</label>
-                      <div class="flex gap-2">
-                        <input id="flowThirdInput" onfocus="RotaApp.focusFlowAddress('third')" type="text" value="{{slot0}}" oninput="RotaApp._setFlowField('thirdText', this.value)" placeholder="Ponto extra da troca..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-[13px] text-white placeholder-slate-400 focus:outline-none focus:border-sky-400 levaz-field-input" />
-                        <button type="button" onclick="RotaApp.searchFlowField('third')" aria-label="Buscar terceiro ponto" class="rpg-btn rpg-btn-dark px-3 flex items-center justify-center">{{slot1}}</button>
-                      </div>
-                    </div></template>
+  <template id="tpl-transport-third">
+<div class="levaz-address-row" data-address-field="third"><span class="levaz-address-dot return"></span><div class="levaz-address-field"><label for="flowThirdInput">RETORNO · Onde devolver?</label><input id="flowThirdInput" value="{{slot0}}" onfocus="RotaApp.focusFlowAddress('third')" oninput="RotaApp._setFlowField('thirdText',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();RotaApp.searchFlowField('third')}" placeholder="Digite o local de retorno" autocomplete="off" enterkeyhint="search"></div><button type="button" onclick="RotaApp.searchFlowField('third')" aria-label="Buscar retorno">{{slot1}}</button></div>
+</template>
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_THIRD | END -->
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_ADDRESSES | BEGIN -->
   <template id="tpl-transport-addresses">
-<div class="sticky top-0 z-10 bg-slate-900 pb-3 space-y-2">
-<div class="flex items-center gap-2"><span class="text-sky-400">●</span><div class="flex-1 min-w-0 rounded-xl bg-slate-800 px-3 py-2"><label for="flowOriginInput" class="block text-[10px] font-bold text-sky-300">COLETA · Onde buscar?</label><input id="flowOriginInput" value="{{slot0}}" onfocus="RotaApp.focusFlowAddress('origin')" oninput="RotaApp._setFlowField('originText',this.value)" placeholder="Local de coleta" class="w-full bg-transparent text-sm text-white outline-none"></div><button type="button" onclick="RotaApp.searchFlowField('origin')" aria-label="Buscar coleta" class="rpg-btn rpg-btn-dark p-3">{{slot2}}</button></div>
-<div class="flex items-center gap-2"><span class="text-emerald-400">■</span><div class="flex-1 min-w-0 rounded-xl bg-slate-800 px-3 py-2"><label for="flowDestInput" class="block text-[10px] font-bold text-emerald-300">ENTREGA · Onde deixar?</label><input id="flowDestInput" value="{{slot1}}" onfocus="RotaApp.focusFlowAddress('dest')" oninput="RotaApp._setFlowField('destText',this.value)" placeholder="Local de entrega" class="w-full bg-transparent text-sm text-white outline-none"></div><button type="button" onclick="RotaApp.searchFlowField('dest')" aria-label="Buscar entrega" class="rpg-btn rpg-btn-dark p-3">{{slot2}}</button></div>
+<div class="levaz-address-top">
+<div class="levaz-address-route">
+<div class="levaz-address-line"></div>
+<div class="levaz-address-row" data-address-field="origin"><span class="levaz-address-dot"></span><div class="levaz-address-field"><label for="flowOriginInput">COLETA · Onde buscar?</label><input id="flowOriginInput" value="{{slot0}}" onfocus="RotaApp.focusFlowAddress('origin')" oninput="RotaApp._setFlowField('originText',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();RotaApp.searchFlowField('origin')}" placeholder="Digite o local de coleta" autocomplete="off" enterkeyhint="search"></div><button type="button" onclick="RotaApp.searchFlowField('origin')" aria-label="Buscar coleta">{{slot2}}</button></div>
+<div class="levaz-address-row" data-address-field="dest"><span class="levaz-address-dot destination"></span><div class="levaz-address-field"><label for="flowDestInput">ENTREGA · Onde deixar?</label><input id="flowDestInput" value="{{slot1}}" onfocus="RotaApp.focusFlowAddress('dest')" oninput="RotaApp._setFlowField('destText',this.value)" onkeydown="if(event.key==='Enter'){event.preventDefault();RotaApp.searchFlowField('dest')}" placeholder="Digite o local de entrega" autocomplete="off" enterkeyhint="search"></div><button type="button" onclick="RotaApp.searchFlowField('dest')" aria-label="Buscar entrega">{{slot2}}</button></div>
 {{slot3}}
-<input id="flowItemInput" value="{{slot4}}" oninput="RotaApp._setFlowField('item',this.value)" placeholder="Descrição da encomenda (opcional)" class="w-full bg-slate-800 rounded-lg px-3 py-2 text-xs text-white">
-</div><div id="flowAddressHistory"></div>
+</div></div><div id="flowAddressHistory" class="levaz-address-list"></div>
 </template>
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_ADDRESSES | END -->
   <!-- LEVAZ MODULE: HTML.TEMPLATE.ORDERS_FOOTER | BEGIN -->
@@ -3782,7 +3793,7 @@
 
         const stepTitles = {
           1: 'Escolha o serviço',
-          2: 'Coleta e Entrega • Passo 2 de 3',
+          2: 'Definir endereços',
           3: 'Coleta e Entrega • Passo 3 de 3'
         };
 
@@ -3803,7 +3814,7 @@
           const thirdHtml = f.type === 'Troca'
                   ? renderTemplate('tpl-transport-third', {slot0: escapeHtml(f.thirdText), slot1: svgIcon('search', 'w-4 h-4')})
                   : '';
-          bodyHtml = renderTemplate('tpl-transport-addresses', {slot0: escapeHtml(f.originText), slot1: escapeHtml(f.destText), slot2: svgIcon('search', 'w-4 h-4'), slot3: thirdHtml, slot4: escapeHtml(f.item)});
+          bodyHtml = renderTemplate('tpl-transport-addresses', {slot0: escapeHtml(f.originText), slot1: escapeHtml(f.destText), slot2: svgIcon('search', 'w-4 h-4'), slot3: thirdHtml});
           footerHtml = renderTemplate('tpl-transport-footer-2', {});
         } else {
           const chosen = VEHICLES[f.vehicle] || VEHICLES.moto;
@@ -3857,13 +3868,14 @@
       function renderFlowAddressHistory() {
         const host=document.getElementById('flowAddressHistory');
         if (!host) return;
+        document.querySelectorAll('[data-address-field]').forEach(el=>el.classList.toggle('active',el.dataset.addressField===flowAddressTarget));
         const list=readFlowAddresses();
         const row=x=>{
-          const i=list.indexOf(x);
-          return '<div class="flex items-center gap-2 border-b border-slate-800 py-2"><button type="button" onclick="RotaApp.chooseFlowAddress('+i+')" class="flex-1 min-w-0 flex items-center gap-3 text-left text-sm text-white py-2"><span class="w-9 h-9 rounded-xl bg-slate-800 text-sky-300 flex items-center justify-center shrink-0">'+svgIcon('map','w-4 h-4')+'</span><span class="flex-1"><span class="block font-semibold">'+escapeHtml(x.label.split(',')[0])+'</span><span class="block text-xs text-slate-400">'+escapeHtml(x.label)+' · '+flowDistanceLabel(x.coords)+'</span></span></button><button type="button" aria-label="Favorito" aria-pressed="'+!!x.favorite+'" onclick="RotaApp.toggleFlowAddressFavorite('+i+')" class="p-2 text-xl '+(x.favorite?'text-amber-400':'text-slate-400')+'">'+(x.favorite?'★':'☆')+'</button></div>';
+          const i=list.indexOf(x), parts=x.label.split(','), distance=flowDistanceLabel(x.coords);
+          return '<div class="flex items-center gap-2 border-b border-slate-800"><button type="button" onclick="RotaApp.chooseFlowAddress('+i+')" class="flex-1 min-w-0 flex items-center gap-3 text-left py-3"><span class="w-9 h-9 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center shrink-0">'+svgIcon('map','w-4 h-4')+'</span><span class="flex-1 min-w-0"><span class="block text-sm font-semibold text-white truncate">'+escapeHtml(parts[0])+'</span><span class="block text-xs text-slate-400 truncate">'+escapeHtml(parts.slice(1).join(',').trim())+'</span></span>'+(distance?'<span class="text-xs text-slate-400 shrink-0">'+distance+'</span>':'')+'</button><button type="button" aria-label="Favorito" aria-pressed="'+!!x.favorite+'" onclick="RotaApp.toggleFlowAddressFavorite('+i+')" class="w-11 h-11 text-xl '+(x.favorite?'text-amber-400':'text-slate-500')+'">'+(x.favorite?'★':'☆')+'</button></div>';
         };
-        const label={origin:'coleta',dest:'entrega',third:'retorno'}[flowAddressTarget];
-        host.innerHTML='<p class="text-xs text-sky-300 mb-2">Selecionando: '+label+'</p><button type="button" onclick="RotaApp.chooseCurrentFlowAddress()" class="w-full text-left py-3 text-sm text-sky-300">◎ Usar minha localização atual</button><h3 class="text-xs font-bold text-amber-300 mt-3">★ Favoritos</h3>'+(list.filter(x=>x.favorite).map(row).join('')||'<p class="text-xs text-slate-400 py-2">Marque uma estrela para salvar.</p>')+'<h3 class="text-xs font-bold text-slate-300 mt-4">Últimos endereços</h3>'+(list.map(row).join('')||'<p class="text-xs text-slate-400 py-2">Os endereços pesquisados aparecerão aqui.</p>');
+        const favorites=list.filter(x=>x.favorite), recent=list.filter(x=>!x.favorite);
+        host.innerHTML='<button type="button" onclick="RotaApp.chooseCurrentFlowAddress()" class="w-full flex items-center gap-3 text-left py-3 border-b border-slate-800 text-sm font-semibold text-sky-300"><span class="w-9 h-9 rounded-full bg-sky-950 flex items-center justify-center">◎</span>Usar minha localização atual</button><h3>Favoritos</h3>'+(favorites.map(row).join('')||'<p class="text-xs text-slate-400 py-2">Toque na estrela de um endereço para salvar.</p>')+'<h3>Recentes</h3>'+(recent.map(row).join('')||'<p class="text-xs text-slate-400 py-2">Seus próximos endereços aparecerão aqui.</p>');
       }
       function chooseFlowAddress(index) {
         const x=readFlowAddresses()[index];
@@ -3897,7 +3909,8 @@
       function setFlowType(type) {
         if (!['Coleta', 'Entrega', 'Troca'].includes(type)) return;
         state.flow.type = type;
-        flowAddressTarget = 'dest';
+        state.flow.item = '';
+        flowAddressTarget = type === 'Coleta' ? 'origin' : 'dest';
         goFlowStep(2);
       }
 
@@ -3968,7 +3981,7 @@
           if(!active())return;
           flowSearchResults=(Array.isArray(data)?data:[]).map(x=>({label:String(x.display_name||query),name:String(x.name||String(x.display_name||query).split(',')[0]),coords:[Number(x.lat),Number(x.lon)]})).filter(x=>validCoordinates(x.coords));
           if(state.hasRealLocation)flowSearchResults.sort((a,b)=>flowDistance(a.coords)-flowDistance(b.coords));
-          host.innerHTML='<div class="flex items-center justify-between py-2"><h3 class="text-sm font-bold text-white">Resultados · '+flowSearchResults.length+'</h3><button type="button" onclick="RotaApp.focusFlowAddress(\''+field+'\')" class="text-xs text-sky-300">Voltar aos salvos</button></div>'+ (flowSearchResults.map((x,i)=>'<button type="button" onclick="RotaApp.chooseFlowSearchResult('+i+')" class="w-full text-left flex items-center gap-3 py-3 border-b border-slate-700/60"><span class="w-10 h-10 rounded-xl bg-sky-950 text-sky-300 flex items-center justify-center shrink-0">'+svgIcon('map','w-5 h-5')+'</span><span class="flex-1 min-w-0"><span class="block text-sm font-bold text-white">'+escapeHtml(x.name)+'</span><span class="block text-xs text-slate-400">'+escapeHtml(x.label)+'</span></span><span class="text-xs text-sky-300 shrink-0">'+flowDistanceLabel(x.coords)+'</span></button>').join('')||'<p class="text-sm text-slate-400 py-4">Nenhum local encontrado. Tente incluir a cidade ou o bairro.</p>');
+          host.innerHTML='<div class="flex items-center justify-between py-2"><h3 class="text-sm font-bold text-white">Resultados · '+flowSearchResults.length+'</h3><button type="button" onclick="RotaApp.focusFlowAddress(\''+field+'\')" class="text-xs text-sky-300">Voltar aos salvos</button></div>'+ (flowSearchResults.map((x,i)=>'<button type="button" onclick="RotaApp.chooseFlowSearchResult('+i+')" class="w-full text-left flex items-center gap-3 py-3 border-b border-slate-700/60"><span class="w-10 h-10 rounded-xl bg-sky-950 text-sky-300 flex items-center justify-center shrink-0">'+svgIcon('map','w-5 h-5')+'</span><span class="flex-1 min-w-0"><span class="block text-sm font-bold text-white">'+escapeHtml(x.name)+'</span><span class="block text-xs text-slate-400">'+escapeHtml(x.label.split(',').slice(1).join(',').trim() || x.label)+'</span></span><span class="text-xs text-sky-300 shrink-0">'+flowDistanceLabel(x.coords)+'</span></button>').join('')||'<p class="text-sm text-slate-400 py-4">Nenhum local encontrado. Tente incluir a cidade ou o bairro.</p>');
         }catch(_){
           if(active())host.innerHTML='<p role="status" class="text-sm text-slate-300 py-4">Não foi possível pesquisar agora. Tente novamente.</p><button type="button" onclick="RotaApp.focusFlowAddress(\''+field+'\')" class="text-sky-300 text-sm">Voltar aos salvos</button>';
         }
