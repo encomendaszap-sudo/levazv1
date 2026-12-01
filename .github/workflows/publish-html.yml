@@ -12,7 +12,7 @@ permissions:
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -21,6 +21,8 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/configure-pages@v5
       - name: Preparar HTML
         run: |
@@ -28,7 +30,7 @@ jobs:
           cp index.html _site/index.html
           touch _site/.nojekyll
           test -s _site/index.html
-          echo "Publicando commit $GITHUB_SHA"
+          echo "Publicando commit $(git rev-parse HEAD)"
           grep -n '"version"' _site/index.html || true
       - uses: actions/upload-pages-artifact@v3
         with:
