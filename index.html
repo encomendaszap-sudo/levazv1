@@ -496,12 +496,14 @@
         {
           "id": "JS.GEO_SERVICES",
           "functions": [
+            "validCoordinates",
             "geocodeAddress",
             "computeRoute"
           ],
           "functionCallCandidates": [],
           "publicFunctions": [],
           "internalFunctions": [
+            "validCoordinates",
             "geocodeAddress",
             "computeRoute"
           ],
@@ -999,11 +1001,11 @@
         }
       ],
       "release": {
-        "version": "1.0.14",
+        "version": "1.0.15",
         "changes": [
-          "Proteção contextual de dados de lojas, produtos e perfil",
-          "URLs de imagem limitadas a HTTP e HTTPS",
-          "Identificadores de ações serializados e cores validadas"
+          "Validação de cinco entradas públicas do transporte",
+          "Validação de coordenadas e respostas de geocodificação e rotas",
+          "Bloqueio de alterações arbitrárias do estado de transporte"
         ]
       },
       "componentStyles": [
@@ -1029,7 +1031,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 69,
+        "functionCount": 70,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -2795,20 +2797,24 @@
       }
 
       function _setFlowField(key, val) {
+        if (!['item', 'originText', 'destText', 'thirdText'].includes(key) || typeof val !== 'string') return;
         state.flow[key] = val;
       }
 
       function setFlowType(type) {
+        if (!['Coleta', 'Entrega', 'Troca'].includes(type)) return;
         state.flow.type = type;
         openDeliveryFlow();
       }
 
       function goFlowStep(step) {
+        if (![1, 2, 3].includes(step)) return;
         state.flow.step = step;
         openDeliveryFlow();
       }
 
       async function searchFlowField(field) {
+        if (!['origin', 'dest', 'third'].includes(field)) return;
         const inputMap = {
           origin: 'flowOriginInput',
           dest: 'flowDestInput',
@@ -2834,6 +2840,7 @@
       }
 
       function setVehicle(vId) {
+        if (typeof vId !== 'string' || !Object.prototype.hasOwnProperty.call(VEHICLES, vId)) return;
         state.flow.vehicle = vId;
         openDeliveryFlow();
       }
@@ -2898,7 +2905,14 @@
       // LEVAZ MODULE: JS.TRANSPORT_SUBMIT | END
       // LEVAZ MODULE: JS.GEO_SERVICES | BEGIN
       // ---------------- SERVIÇOS EXTERNOS DE ENDEREÇOS E ROTAS ----------------
+      function validCoordinates(value) {
+        return Array.isArray(value) && value.length === 2 &&
+          Number.isFinite(value[0]) && Number.isFinite(value[1]) &&
+          Math.abs(value[0]) <= 90 && Math.abs(value[1]) <= 180;
+      }
+
       async function geocodeAddress(query) {
+        if (typeof query !== 'string' || !query.trim()) return null;
         try {
           const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q=${encodeURIComponent(
             `${query}, Goiás, Brasil`
@@ -2908,11 +2922,11 @@
           const data = await res.json();
           if (!Array.isArray(data) || !data.length) return null;
           const hit = data[0];
-          const shortName = (hit.display_name || query).split(',').slice(0, 2).join(',').trim();
-          return {
-            label: shortName,
-            coords: [parseFloat(hit.lat), parseFloat(hit.lon)]
-          };
+          if (!hit || typeof hit !== 'object') return null;
+          const coords = [parseFloat(hit.lat), parseFloat(hit.lon)];
+          if (!validCoordinates(coords)) return null;
+          const name = typeof hit.display_name === 'string' && hit.display_name.trim() ? hit.display_name : query;
+          return { label: name.split(',').slice(0, 2).join(',').trim(), coords };
         } catch (_) {
           return null;
         }
@@ -2920,6 +2934,10 @@
 
       async function computeRoute(destLatLng, extraLatLng = null) {
         const origin = state.userLatLng || state.anchorLatLng;
+        if (!validCoordinates(origin) || !validCoordinates(destLatLng) || (extraLatLng !== null && !validCoordinates(extraLatLng))) {
+          state.routePoints = null;
+          return;
+        }
         const points = [origin];
         if (extraLatLng) points.push(extraLatLng);
         points.push(destLatLng);
@@ -2930,7 +2948,7 @@
           if (res.ok) {
             const json = await res.json();
             const line = json?.routes?.[0]?.geometry?.coordinates;
-            if (Array.isArray(line) && line.length > 1) {
+            if (Array.isArray(line) && line.length > 1 && line.every(p => Array.isArray(p) && validCoordinates([p[1], p[0]]))) {
               state.routePoints = line.map(([lng, lat]) => [lat, lng]);
               return;
             }
