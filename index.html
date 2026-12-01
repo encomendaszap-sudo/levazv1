@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.122",
+        "version": "1.0.123",
         "changes": [
+          "Seta direcional GPS com rotação suavizada no marcador",
           "Suavização GPS adaptativa com velocidade contínua e filtro de ruído visual",
           "Versão visível no canto superior esquerdo do mapa",
           "Centralização inicial por GPS e interpolação suave do marcador",
@@ -3978,6 +3979,22 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 
       let initialGpsCenterPending=false;
       let markerMotion=null;
+      let gpsHeading=null,gpsHeadingTarget=null,gpsHeadingTime=0,gpsHeadingSample=null;
+      function updateGpsHeading(coords,pos){
+        const speed=pos.coords.speed,heading=pos.coords.heading;
+        if(Number.isFinite(speed)&&speed<0.5){gpsHeadingTarget=null;gpsHeading=null;gpsHeadingSample=coords;return;}
+        if(Number.isFinite(heading)&&heading>=0&&heading<=360){gpsHeadingTarget=heading*Math.PI/180;gpsHeadingSample=coords;return;}
+        if(!gpsHeadingSample){gpsHeadingSample=coords;return;}
+        if(distanceMeters(gpsHeadingSample,coords)<Math.max(5,Math.min(20,pos.coords.accuracy*.5)))return;
+        const [a,b]=gpsHeadingSample.map(v=>v*Math.PI/180),[c,d]=coords.map(v=>v*Math.PI/180),dl=d-b;
+        gpsHeadingTarget=Math.atan2(Math.sin(dl)*Math.cos(c),Math.cos(a)*Math.sin(c)-Math.sin(a)*Math.cos(c)*Math.cos(dl));gpsHeadingSample=coords;
+      }
+      function visualGpsHeading(now=performance.now()){
+        if(gpsHeadingTarget===null)return null;
+        const dt=Math.max(0,Math.min(.1,(now-gpsHeadingTime)/1000));gpsHeadingTime=now;
+        if(gpsHeading===null)gpsHeading=gpsHeadingTarget;
+        const delta=Math.atan2(Math.sin(gpsHeadingTarget-gpsHeading),Math.cos(gpsHeadingTarget-gpsHeading));gpsHeading+=delta*(1-Math.exp(-dt*8));return gpsHeading;
+      }
       function visualGpsPosition(now=performance.now()){
         if(!markerMotion)return state.userLatLng;
         const m=markerMotion,dt=Math.max(0,Math.min(0.1,(now-m.last)/1000));
@@ -4027,6 +4044,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         const now=performance.now(),previousTimestamp=state.gpsTimestamp;
         const interval=Number.isFinite(pos.timestamp)&&previousTimestamp>0?pos.timestamp-previousTimestamp:1000;
         updateVisualGps(coords,pos,now,interval);
+        updateGpsHeading(coords,pos);
         state.gpsTimestamp = Number.isFinite(pos.timestamp) ? pos.timestamp : Date.now();
         state.gpsAccuracy = pos.coords.accuracy;
         state.userLatLng = coords;
@@ -5571,6 +5589,10 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         ctx.arc(sx, sy, pulseR, 0, Math.PI * 2);
         ctx.stroke();
 
+        const heading=visualGpsHeading();
+        if(heading!==null&&quality!=='stale'){
+          ctx.save();ctx.translate(sx,sy);ctx.rotate(heading);ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(9,-19);ctx.lineTo(0,-23);ctx.lineTo(-9,-19);ctx.closePath();ctx.fillStyle='#38bdf8';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.lineJoin='round';ctx.stroke();ctx.restore();
+        }
         const avatarR = 17;
         drawCircularPhoto('user_avatar', sx, sy, avatarR - 1.5, '#064e3b');
 
