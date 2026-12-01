@@ -386,10 +386,14 @@
             "financeAllowsDispatch",
             "configureFinalization",
             "evaluateFinalization",
-            "reviewPendingFinalizations"
+            "reviewPendingFinalizations",
+            "registerOrderOccurrence",
+            "requestOrderCancellation",
+            "confirmSimulatedReturn"
           ],
           "functionCallCandidates": [
             "JS.HUD",
+            "JS.GPS",
             "JS.GEO_SERVICES",
             "JS.MODAL"
           ],
@@ -426,7 +430,10 @@
             "financeAllowsDispatch",
             "configureFinalization",
             "evaluateFinalization",
-            "reviewPendingFinalizations"
+            "reviewPendingFinalizations",
+            "registerOrderOccurrence",
+            "requestOrderCancellation",
+            "confirmSimulatedReturn"
           ],
           "stateFieldReferences": [
             "coins",
@@ -1151,12 +1158,13 @@
         }
       ],
       "release": {
-        "version": "1.0.40",
+        "version": "1.0.41",
         "changes": [
-          "Políticas manual, automática, por prazo e inteligente",
-          "Validação da entrega e situação financeira",
-          "Exceções encaminhadas para conferência",
-          "Reavaliação local ao abrir aplicativo"
+          "Registro de ocorrências operacionais",
+          "Cancelamento antes da coleta",
+          "Bloqueio de cancelamento com mercadoria movimentada",
+          "Devolução simulada com confirmação de responsável e local",
+          "Preservação de histórico e custódia"
         ]
       },
       "componentStyles": [
@@ -1182,7 +1190,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 117,
+        "functionCount": 120,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1277,7 +1285,8 @@
         "gps": "Suggestion only: good GPS, radius 100m, manual fallback; unplanned centers require replanning; no custody mutation.",
         "pickupOffers": "Local candidate filter: active driver, matching vehicle, available unassigned segment, released dependency, due schedule, good GPS, configurable radius default 1000m. Server authorization, notifications, deduplication and acceptance pending.",
         "batch": "Local all-or-nothing batch pickup/delivery at same planned point, or transfer to same receiving driver at supplied point; duplicate orders rejected; production transactions and UI pending.",
-        "finance": "Integer cents; independent simulated ledger, advance/on-delivery/invoiced/exempt modes; dispatch eligibility helper not yet enforced; no real Pix confirmation."
+        "finance": "Integer cents; independent simulated ledger, advance/on-delivery/invoiced/exempt modes; dispatch eligibility helper not yet enforced; no real Pix confirmation.",
+        "exceptions": "Local simulated occurrence and cancellation helpers; cancellation after custody requires return; return confirmation currently only by holding driver at original pickup (100m tolerance); central-held returns, UI, server authorization and refund workflow pending."
       },
       "centerRegistry": {
         "storage": "levaz.centers.v1",
@@ -2732,7 +2741,7 @@
         'Aguardando aprovação': ['Aprovado','Recusado','Cancelado'],
         'Aprovado': ['Aguardando motorista','Cancelado'],
         'Aguardando motorista': ['Em andamento','Cancelado'],
-        'Em andamento': ['Aguardando finalização','Interrompido','Em devolução'],
+        'Em andamento': ['Aguardando finalização','Interrompido','Em devolução','Cancelado'],
         'Aguardando finalização': ['Concluído','Em devolução','Interrompido'],
         'Interrompido': ['Em andamento','Cancelado','Em devolução'],
         'Em devolução': ['Devolvido','Interrompido'],
@@ -2765,13 +2774,15 @@
         order.events = Array.isArray(order.events) ? order.events : [];
         order.finalizationPolicy = order.finalizationPolicy || {mode:'manual'};
         order.finance = order.finance || {mode:'não informado',totalCents:null,paidCents:0,refundedCents:0,transactions:[]};
-        order.schemaVersion = 5;
+        order.schemaVersion = 6;
         return order;
       }
 
       function transitionOrder(order, next, reason = '') {
         if (!Object.prototype.hasOwnProperty.call(ORDER_TRANSITIONS, order.status) || !ORDER_TRANSITIONS[order.status].includes(next)) return false;
         if (next === 'Concluído' && !allSegmentsDelivered(order)) return false;
+        if (next === 'Cancelado' && (order.segments.some(t=>t.collectedAt || ['Coletado','Em trânsito','Aguardando recebimento','Entregue'].includes(t.status)) || ['Motorista','Local de entrega'].includes(order.custody?.type))) return false;
+        if (next === 'Devolvido' && (!order.returnOperation?.confirmedAt || order.custody?.type !== 'Local de devolução')) return false;
         const at = new Date().toISOString();
         order.events.push({from: order.status, to: next, at, reason, actor: 'Simulação local'});
         order.status = next;
@@ -3111,6 +3122,40 @@
         try { localStorage.setItem('levaz.orders.v1',JSON.stringify(copies.slice(0,200))); }
         catch (_) { return; }
         state.orders = copies;
+      }
+
+      function registerOrderOccurrence(order, kind, reason, actor) {
+        if (order.simulated !== true || !['Em andamento','Aguardando finalização'].includes(order.status) ||
+            !['Destinatário ausente','Recebimento recusado','Avaria','Imprevisto'].includes(kind) ||
+            typeof reason !== 'string' || !reason.trim() || typeof actor !== 'string' || !actor.trim()) return false;
+        if (!transitionOrder(order,'Interrompido',reason.trim())) return false;
+        order.events.push({kind:'Ocorrência',category:kind,reason:reason.trim(),actor,at:order.updatedAt,simulated:true});
+        return true;
+      }
+
+      function requestOrderCancellation(order, reason, actor) {
+        if (order.simulated !== true || typeof reason !== 'string' || !reason.trim() ||
+            typeof actor !== 'string' || !actor.trim()) return false;
+        const moved = order.segments.some(t=>t.collectedAt || ['Coletado','Em trânsito','Aguardando recebimento','Entregue'].includes(t.status)) ||
+          ['Motorista','Local de entrega'].includes(order.custody?.type);
+        const next = moved ? 'Em devolução' : 'Cancelado';
+        if (!transitionOrder(order,next,reason.trim())) return false;
+        order.events.push({kind:'Solicitação de cancelamento',actor,reason:reason.trim(),at:order.updatedAt,simulated:true});
+        return true;
+      }
+
+      function confirmSimulatedReturn(order, driverId, location, actor) {
+        if (order.simulated !== true || order.status !== 'Em devolução' ||
+            order.custody?.type !== 'Motorista' || order.custody.holderId !== driverId ||
+            typeof driverId !== 'string' || !driverId.trim() || typeof actor !== 'string' || !actor.trim() ||
+            !location || !validCoordinates(location.coords) || typeof location.label !== 'string' || !location.label.trim() ||
+            !validCoordinates(order.originLatLng) || distanceMeters(location.coords,order.originLatLng)>100) return false;
+        const at = new Date().toISOString();
+        const point = {label:location.label.trim(),coords:[...location.coords]};
+        order.returnOperation = {confirmedAt:at,driverId,actor,location:point,simulated:true};
+        order.custody = {type:'Local de devolução',holderId:null,location:point,at,simulated:true};
+        order.events.push({kind:'Devolução confirmada',driverId,actor,location:point,at,simulated:true});
+        return transitionOrder(order,'Devolvido','Devolução simulada à origem');
       }
 
       function saveOrders() {
