@@ -359,10 +359,14 @@
             "openOrdersList",
             "openProfile",
             "saveOrders",
-            "restoreOrders"
+            "restoreOrders",
+            "buildOrderSegments",
+            "normalizeOrder",
+            "transitionOrder"
           ],
           "functionCallCandidates": [
             "JS.HUD",
+            "JS.GEO_SERVICES",
             "JS.MODAL"
           ],
           "publicFunctions": [
@@ -371,7 +375,10 @@
           ],
           "internalFunctions": [
             "saveOrders",
-            "restoreOrders"
+            "restoreOrders",
+            "buildOrderSegments",
+            "normalizeOrder",
+            "transitionOrder"
           ],
           "stateFieldReferences": [
             "coins",
@@ -1085,12 +1092,13 @@
         }
       ],
       "release": {
-        "version": "1.0.28",
+        "version": "1.0.29",
         "changes": [
-          "Identificadores UUID para novos pedidos",
-          "Histórico local de até 200 pedidos",
-          "Registro de endereços, coordenadas e datas",
-          "Pedidos simulados interrompidos identificados ao reabrir"
+          "Modelo de pedidos com múltiplos trechos sequenciais",
+          "Motor central de transições do pedido",
+          "Campos independentes de pagamento e custódia",
+          "Migração local dos pedidos anteriores",
+          "Conclusão condicionada à entrega de todos os trechos"
         ]
       },
       "componentStyles": [
@@ -1116,7 +1124,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 87,
+        "functionCount": 90,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -2615,6 +2623,55 @@
       // LEVAZ MODULE: JS.CAMERA | END
       // LEVAZ MODULE: JS.ORDERS_PROFILE | BEGIN
       // ---------------- TELAS DE PEDIDOS E PERFIL ----------------
+      const ORDER_TRANSITIONS = Object.freeze({
+        'Novo': ['Aguardando aprovação','Cancelado'],
+        'Aguardando aprovação': ['Aprovado','Recusado','Cancelado'],
+        'Aprovado': ['Aguardando motorista','Cancelado'],
+        'Aguardando motorista': ['Em andamento','Cancelado'],
+        'Em andamento': ['Concluído','Interrompido','Em devolução'],
+        'Interrompido': ['Em andamento','Cancelado','Em devolução'],
+        'Em devolução': ['Devolvido','Interrompido'],
+        'Concluído': [], 'Cancelado': [], 'Recusado': [], 'Devolvido': []
+      });
+
+      function buildOrderSegments(order, stops) {
+        if (!Array.isArray(stops) || stops.length < 2 || !stops.every(p => p && validCoordinates(p.coords))) return [];
+        return stops.slice(1).map((p, i) => ({
+          id: order.id + '-T' + (i + 1), sequence: i + 1,
+          pickup: { ...stops[i], coords: [...stops[i].coords] },
+          delivery: { ...p, coords: [...p.coords] },
+          status: 'Aguardando liberação', assignedDriverId: null, vehicle: order.vehicle,
+          dependsOn: i ? order.id + '-T' + i : null
+        }));
+      }
+
+      function normalizeOrder(order) {
+        const stops = [
+          { label: order.addressLabels?.origin || 'Origem', coords: order.originLatLng },
+          { label: order.addressLabels?.destination || 'Destino', coords: order.destLatLng }
+        ];
+        if (order.returnLatLng) stops.push({label: order.addressLabels?.return || 'Retorno', coords: order.returnLatLng});
+        if (!Array.isArray(order.segments)) {
+          order.segments = buildOrderSegments(order, stops);
+          if (order.status === 'Concluído') order.segments.forEach(t => t.status = 'Entregue');
+        }
+        order.paymentStatus = order.paymentStatus || 'Não informado';
+        order.custody = order.custody || { type: 'Não confirmada', holderId: null };
+        order.events = Array.isArray(order.events) ? order.events : [];
+        order.schemaVersion = 2;
+        return order;
+      }
+
+      function transitionOrder(order, next, reason = '') {
+        if (!Object.prototype.hasOwnProperty.call(ORDER_TRANSITIONS, order.status) || !ORDER_TRANSITIONS[order.status].includes(next)) return false;
+        if (next === 'Concluído' && (!order.segments.length || !order.segments.every(t => t.status === 'Entregue'))) return false;
+        const at = new Date().toISOString();
+        order.events.push({from: order.status, to: next, at, reason, actor: 'Simulação local'});
+        order.status = next;
+        order.updatedAt = at;
+        return true;
+      }
+
       function saveOrders() {
         try { localStorage.setItem('levaz.orders.v1', JSON.stringify(state.orders.slice(0, 200))); return true; }
         catch (_) { toast('Histórico não pôde ser salvo neste dispositivo'); return false; }
@@ -2629,10 +2686,14 @@
           const seen = new Set();
           state.orders = saved.slice(0, 200).filter(o => {
             if (!o || !['id','title','vehicle','status','reward','time'].every(k => typeof o[k] === 'string') ||
-                !['Em andamento','Concluído','Interrompido'].includes(o.status) || seen.has(o.id)) return false;
+                !Object.prototype.hasOwnProperty.call(ORDER_TRANSITIONS, o.status) || seen.has(o.id)) return false;
             seen.add(o.id);
             return true;
-          }).map(o => ({...o, status: o.status === 'Em andamento' ? 'Interrompido' : o.status}));
+          }).map(o => {
+            normalizeOrder(o);
+            if (o.status === 'Em andamento' || o.status === 'Em devolução') transitionOrder(o, 'Interrompido', 'Sessão encerrada');
+            return o;
+          });
           saveOrders();
         } catch (_) {}
       }
@@ -3962,10 +4023,13 @@
           createdAt,
           updatedAt: createdAt,
           simulated: true,
-          status: 'Em andamento',
+          status: 'Novo',
           reward: '+25 XP • +35 moedas',
           time: now
         };
+        normalizeOrder(newOrder);
+        for (const next of ['Aguardando aprovação','Aprovado','Aguardando motorista','Em andamento']) transitionOrder(newOrder, next, 'Fluxo demonstrativo');
+        if (newOrder.segments[0]) newOrder.segments[0].status = 'Em trânsito';
         state.orders.unshift(newOrder);
         state.orders = state.orders.slice(0, 200);
         saveOrders();
@@ -3992,8 +4056,8 @@
           } else {
             clearInterval(state.questTimer);
             state.questTimer = null;
-            newOrder.status = 'Concluído';
-            newOrder.updatedAt = new Date().toISOString();
+            newOrder.segments.forEach(t => t.status = 'Entregue');
+            transitionOrder(newOrder, 'Concluído', 'Conclusão simulada');
             saveOrders();
             rewardPlayer(25, 35);
             state.routePoints = null;
