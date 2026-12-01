@@ -620,7 +620,10 @@
             "createCoreEventEngine",
             "createCoreOutbox",
             "createCoreSync",
-            "createCoreConflictReview"
+            "createCoreConflictReview",
+            "createCoreConnection",
+            "createCoreSessionPolicy",
+            "createCoreAuthorizedCommand"
           ],
           "functionCallCandidates": [
             "JS.HUD"
@@ -637,7 +640,10 @@
             "createCoreEventEngine",
             "createCoreOutbox",
             "createCoreSync",
-            "createCoreConflictReview"
+            "createCoreConflictReview",
+            "createCoreConnection",
+            "createCoreSessionPolicy",
+            "createCoreAuthorizedCommand"
           ],
           "stateFieldReferences": [
             "hasRealLocation",
@@ -1174,12 +1180,11 @@
         }
       ],
       "release": {
-        "version": "1.0.50",
+        "version": "1.0.53",
         "changes": [
-          "Consulta de comandos conflitantes e rejeitados",
-          "Solicitação local de revisão idempotente",
-          "Preservação de evidências e bloqueio causal",
-          "Isolamento de revisões por identidade"
+          "Gerenciador de conexões (1.0.51)",
+          "Fundação de política de sessão (1.0.52)",
+          "Fundação de identidade e permissões (1.0.53)"
         ]
       },
       "componentStyles": [
@@ -1205,7 +1210,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 128,
+        "functionCount": 131,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1454,6 +1459,28 @@
             "authorization",
             "dependent command reconciliation",
             "native IndexedDB tests"
+          ]
+        },
+        "connection": {
+          "factory": "createCoreConnection",
+          "policy": "trusted HTTPS origins, expected serverId, protocol v1, no redirects",
+          "pending": [
+            "real endpoint configuration",
+            "CORS",
+            "server implementation",
+            "native fetch tests"
+          ]
+        },
+        "session": {
+          "factory": "createCoreSessionPolicy",
+          "commandFactory": "createCoreAuthorizedCommand",
+          "policy": "in-memory validated grant, exact permission, expiry, identity binding; server must reauthorize",
+          "pending": [
+            "actual login and refresh",
+            "cryptographic offline grant verification",
+            "durable session restoration",
+            "server roles and tenant membership",
+            "logout queue integration"
           ]
         }
       }
@@ -4139,6 +4166,65 @@
             });
           }
         });
+      }
+
+      function createCoreConnection({endpoints,serverId,fetcher=fetch}) {
+        if(typeof serverId!=='string'||!serverId.trim()||!Array.isArray(endpoints)||!endpoints.length)throw Error('Configuração inválida');
+        const urls=[...new Set(endpoints.map(value=>{
+          const u=new URL(value);
+          if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash||u.pathname!=='/')throw Error('Origem HTTPS necessária');
+          return u.origin;
+        }))];
+        let selected=null;
+        async function json(origin,path,options={}){
+          const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+          try{
+            const response=await fetcher(origin+path,{...options,signal:controller.signal,redirect:'error',credentials:'omit',cache:'no-store'});
+            if(!response.ok)throw Error('HTTP '+response.status);
+            return await response.json();
+          }finally{clearTimeout(timer);}
+        }
+        async function connect(){
+          selected=null;
+          for(const origin of urls){
+            try{
+              const health=await json(origin,'/api/core/health');
+              if(health.status==='ok'&&health.serverId===serverId&&Array.isArray(health.protocolVersions)&&health.protocolVersions.includes(1)){selected=origin;return origin;}
+            }catch(_){}
+          }
+          throw Error('Servidor compatível indisponível');
+        }
+        return Object.freeze({
+          connect,
+          async request(path,options={}){
+            if(!['/api/core/push','/api/core/pull','/api/auth/login','/api/auth/refresh'].includes(path.split('?')[0])||path.includes('#'))throw Error('Rota não permitida');
+            return json(await connect(),path,options);
+          },
+          status:()=>({origin:selected,serverId})
+        });
+      }
+
+      // Policy only: grant must be validated by a trusted authentication service.
+      function createCoreSessionPolicy({serverId,installationId,now=()=>Date.now()}) {
+        let session=null;
+        const valid=v=>typeof v==='string'&&v.trim().length>0&&v.length<=128;
+        return Object.freeze({
+          acceptValidatedGrant(grant){
+            if(!grant||grant.serverId!==serverId||grant.installationId!==installationId||
+              ![grant.userId,grant.tenantId].every(valid)||!Number.isSafeInteger(grant.expiresAt)||
+              grant.expiresAt<=now()||!Array.isArray(grant.permissions)||!grant.permissions.every(valid))throw Error('Autorização inválida');
+            session={serverId,installationId,userId:grant.userId,tenantId:grant.tenantId,expiresAt:grant.expiresAt,permissions:[...new Set(grant.permissions)]};
+          },
+          identity(){return session&&session.expiresAt>now()?{installationId,userId:session.userId,tenantId:session.tenantId}:null;},
+          allows(permission){return !!session&&session.expiresAt>now()&&session.permissions.includes(permission);},
+          clear(){session=null;}
+        });
+      }
+
+      function createCoreAuthorizedCommand(policy,input) {
+        const identity=policy.identity();
+        if(!identity||!policy.allows(input.module+'.'+input.action))throw Error('Operação não autorizada localmente');
+        return createCoreCommand({...input,...identity});
       }
 
       function getInstallationIdentity() {
