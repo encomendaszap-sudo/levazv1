@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.126",
+        "version": "1.0.127",
         "changes": [
+          "Simulação de oferta ao motorista com alerta sonoro e rota no mapa",
           "Configurações flutuantes arrastáveis com posição persistente e ações do motorista",
           "Mapa exclusivo do motorista online com navegação inferior",
           "Tela de ativação do motorista em altura integral com slider inferior",
@@ -2104,6 +2105,8 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 #roleSwitch{touch-action:none;user-select:none;cursor:grab}#roleSwitch:active{cursor:grabbing}
 #quickSettings[hidden]{display:none!important}#quickSettings{position:fixed;z-index:100002;width:min(230px,calc(100vw - 16px));background:#172538;border:1px solid #475569;border-radius:12px;padding:8px;box-shadow:0 8px 30px #0008;color:#f1f5f9;display:grid;gap:4px}
 #quickSettings strong{font-size:12px;color:#94a3b8;padding:6px}#quickSettings button{display:flex;align-items:center;gap:9px;padding:11px 8px;text-align:left;border-radius:7px;background:#24364b;font-size:14px}#quickSettings button[data-quick="offline"]{color:#fda4af}
+#driverOfferCard{position:fixed;z-index:45;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);width:min(440px,calc(100% - 20px));max-height:60dvh;overflow:auto;background:#0f172a;border:1px solid #475569;border-radius:18px;padding:14px;display:grid;gap:9px;color:#f8fafc;box-shadow:0 8px 30px #0008}
+.offer-head{display:flex;justify-content:space-between;align-items:center}.offer-head span{display:flex;align-items:center;gap:6px;background:#24364b;border-radius:8px;padding:6px 9px;font-size:13px}.offer-head button{padding:9px;background:#24364b;border-radius:9px}.offer-price{font-size:36px;line-height:1.1}.offer-stop{display:flex;align-items:center;gap:10px;border-top:1px solid #334155;padding-top:8px}.offer-stop b{background:#0284c7;border-radius:50%;width:27px;height:27px;display:grid;place-items:center;flex:none}.offer-stop:nth-of-type(3) b{background:#059669}.offer-stop small,#driverOfferCard>small{display:block;color:#94a3b8;font-size:11px}#offerMetrics{font-size:13px;color:#cbd5e1}#driverOfferCard [data-interest]{background:#059669;color:white;font-weight:800;padding:15px;border-radius:10px}
 </style>
 </head>
 <body class="w-screen h-screen overflow-hidden bg-slate-950"><section id="roleShell" aria-label="Acesso LevaZ"><div class="role-wrap"><h1>LevaZ</h1><p>Carregando acesso…</p></div></section><button id="roleSwitch" hidden type="button" aria-label="Configurações rápidas" aria-expanded="false" title="Configurações rápidas"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 2-1 3-3 1-3-1-1 3 2 2v4l-2 2 1 3 3-1 3 1 1 3h4l1-3 3-1 3 1 1-3-2-2v-4l2-2-1-3-3 1-3-1-1-3z"/><circle cx="12" cy="12" r="3"/></svg></button><div id="quickSettings" hidden role="group" aria-label="Configurações rápidas"></div>
@@ -5681,7 +5684,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         const w = window.innerWidth;
         const h = window.innerHeight;
         drawMap(w, h);
-        drawRoute(w, h);
+        if(driverOffer&&driverMapActive())drawDriverOffer(w,h);else drawRoute(w, h);
         drawUserMarker(w, h);
         if(!driverMapActive())drawStores(w, h);
         drawParticles(w, h);
@@ -6132,6 +6135,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       function driverMapActive(){return demoRole==='driver'&&driverService;}
       function openDriverTab(tab){
         if(!driverMapActive())return;
+        closeDriverOffer();
         if(tab==='home'){closeModal();centerMapOnEntry();return;}
         if(tab==='orders'){openModal({iconKind:'list',title:'Pedidos do motorista',fullscreen:true,body:'<div class="driver-panel"><h2>Serviços disponíveis</h2><p>Nenhum serviço atribuído. As solicitações reais dependem da integração com o servidor.</p></div>'});return;}
         if(tab==='earnings'){openModal({iconKind:'coin',title:'Ganhos',fullscreen:true,body:'<div class="driver-panel"><h2>Ganhos do motorista</h2><p>Sem dados financeiros disponíveis nesta demonstração.</p></div>'});return;}
@@ -6139,7 +6143,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       }
       function endDriverService(){if(!driverMapActive())return;closeModal();driverService=false;state.gpsFollowEnabled=false;updateFollowButton();roleScreen();}
       function roleScreen(){
-        closeQuickSettings();
+        closeDriverOffer();closeQuickSettings();
         const shell=document.getElementById('roleShell'),sw=document.getElementById('roleSwitch');
         const driving=driverMapActive();document.body.classList.toggle('driver-map-active',driving);document.getElementById('clientBottomNav').hidden=driving;document.getElementById('driverBottomNav').hidden=!driving;document.getElementById('driverOnlineStatus').hidden=!driving;
         roleSubpage=false;settingsPage=null;shell.hidden=false;sw.hidden=!demoRole;shell.classList.toggle('admin-shell',demoRole==='admin');requestAnimationFrame(animateRolePage);
@@ -6168,6 +6172,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       }
       function chooseRole(){closeModal();closeStoreProfile();demoRole=null;driverService=false;roleReturn=false;storeRole('');roleScreen()}
       function navigateBack(){
+        if(driverOffer){closeDriverOffer();return;}
         if(!document.getElementById('quickSettings').hidden){closeQuickSettings();return;}
         const filter=document.getElementById('modalFilterMenu');
         if(filter&&!filter.hidden){toggleOrdersFilter();return;}
@@ -6197,7 +6202,34 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();navigateBack()}});
       }
       function closeQuickSettings(){document.getElementById('quickSettings').hidden=true;document.getElementById('roleSwitch').setAttribute('aria-expanded','false');}
-      function driverSoundAction(){toast('Função de som ainda não configurada');}
+      let driverOffer=null;
+      function playDriverAlert(){
+        try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;const ac=new Audio();ac.resume().then(()=>{[660,880,660,990].forEach((hz,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.19;o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.16,t+.025);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.17);if(i===3)o.onended=()=>ac.close();});}).catch(()=>ac.close());}catch(_){}
+      }
+      function closeDriverOffer(){driverOffer=null;document.getElementById('driverOfferCard')?.remove();}
+      function fitDriverOffer(){
+        if(!driverOffer)return;const card=document.getElementById('driverOfferCard');if(!card)return;
+        const points=[driverOffer.start,driverOffer.pickup,driverOffer.dest,...(driverOffer.line||[])].map(latLngToWorld);
+        const xs=points.map(p=>p.x),ys=points.map(p=>p.y),w=innerWidth,h=innerHeight,visible=Math.max(80,h-card.offsetHeight-28);
+        const z=Math.max(.02,Math.min(1.3,(w-64)/Math.max(1,Math.max(...xs)-Math.min(...xs)),(visible-50)/Math.max(1,Math.max(...ys)-Math.min(...ys))));
+        state.targetZoom=z;state.targetCamX=(Math.min(...xs)+Math.max(...xs))/2;state.targetCamY=(Math.min(...ys)+Math.max(...ys))/2+(h-visible)/2/z;
+      }
+      function drawDriverOffer(w,h){
+        if(!driverOffer)return;const o=driverOffer,screen=p=>{const q=latLngToWorld(p);return [w/2+(q.x-state.camX)*state.zoom,h/2+(q.y-state.camY)*state.zoom]};
+        ctx.save();ctx.beginPath();(o.line||[o.start,o.pickup,o.dest]).forEach((p,i)=>{const [x,y]=screen(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y)});ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle='#0f172a';ctx.lineWidth=8;ctx.stroke();ctx.strokeStyle=o.line?'#38bdf8':'#fbbf24';ctx.lineWidth=4;if(!o.line)ctx.setLineDash([7,7]);ctx.stroke();ctx.setLineDash([]);
+        [[o.pickup,'A','#0284c7'],[o.dest,'B','#059669']].forEach(([p,label,color])=>{const [x,y]=screen(p);ctx.beginPath();ctx.arc(x,y,13,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=2;ctx.stroke();ctx.fillStyle='white';ctx.font='bold 13px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x,y);});ctx.restore();
+      }
+      function driverSoundAction(){
+        if(!driverMapActive()){toast('Fique online para testar uma solicitação');return;}
+        if(!state.hasRealLocation||gpsQuality()==='stale'){toast('Aguardando localização GPS para simular o pedido');startGpsWatch();return;}
+        closeModal();closeDriverOffer();playDriverAlert();
+        const start=[...state.userLatLng],pickup=[start[0]+.006,start[1]+.004],dest=[start[0]+.018,start[1]-.009];
+        const o=driverOffer={start,pickup,dest,line:null};state.gpsFollowEnabled=false;updateFollowButton();
+        const card=document.createElement('section');card.id='driverOfferCard';card.setAttribute('aria-label','Solicitação de teste');
+        card.innerHTML='<div class="offer-head"><span>'+svgIcon('box')+' Entrega · teste</span><button data-dismiss aria-label="Recusar solicitação">'+svgIcon('close')+'</button></div><strong class="offer-price">R$ 18,50</strong><p id="offerMetrics">Calculando rota…</p><div class="offer-stop"><b>A</b><div><strong>Coleta de demonstração</strong><small id="offerPickup">Ponto simulado próximo de você</small></div></div><div class="offer-stop"><b>B</b><div><strong>Entrega de demonstração</strong><small id="offerDest">Destino simulado</small></div></div><button data-interest>Tenho interesse</button><small>Simulação · nenhum pedido real será aceito</small>';
+        document.body.appendChild(card);card.querySelector('[data-dismiss]').onclick=closeDriverOffer;card.querySelector('[data-interest]').onclick=()=>{closeDriverOffer();toast('Interesse registrado apenas na simulação')};fitDriverOffer();
+        const points=[start,pickup,dest];fetch('https://router.project-osrm.org/route/v1/driving/'+points.map(p=>p[1]+','+p[0]).join(';')+'?overview=full&geometries=geojson').then(r=>{if(!r.ok)throw Error('route');return r.json()}).then(data=>{if(driverOffer!==o)return;const route=data.routes?.[0];if(!route?.geometry?.coordinates?.length||!route.legs?.length)throw Error('route');o.line=route.geometry.coordinates.map(p=>[p[1],p[0]]);const km=route.distance/1000;card.querySelector('#offerMetrics').textContent=km.toFixed(1)+' km · R$ '+(18.5/Math.max(.01,km)).toFixed(2).replace('.',',')+'/km';['#offerPickup','#offerDest'].forEach((id,i)=>{const leg=route.legs[i];if(leg)card.querySelector(id).textContent=Math.round(leg.duration/60)+' min · '+(leg.distance/1000).toFixed(1)+' km · ponto simulado'});fitDriverOffer();}).catch(()=>{if(driverOffer===o)card.querySelector('#offerMetrics').textContent='Rota indisponível · linha aproximada';});
+      }
       function openQuickSettings(){
         const b=document.getElementById('roleSwitch'),p=document.getElementById('quickSettings');
         if(!p.hidden){closeQuickSettings();return;}
