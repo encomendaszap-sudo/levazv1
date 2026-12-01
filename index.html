@@ -1158,13 +1158,13 @@
         }
       ],
       "release": {
-        "version": "1.0.41",
+        "version": "1.0.42",
         "changes": [
-          "Registro de ocorrências operacionais",
-          "Cancelamento antes da coleta",
-          "Bloqueio de cancelamento com mercadoria movimentada",
-          "Devolução simulada com confirmação de responsável e local",
-          "Preservação de histórico e custódia"
+          "Auditoria de persistência e custódia",
+          "Reabertura preserva estado operacional",
+          "Ações individuais usam validação e gravação conjunta",
+          "Preço capturado antes da consulta de rota",
+          "Proteção contra descarte automático de pedidos no limite local"
         ]
       },
       "componentStyles": [
@@ -1314,6 +1314,17 @@
         "unavailableRequired": "requiresReview; caller must resolve before dispatch",
         "scope": "Planning helpers only; UI and order integration pending",
         "replanning": "Optional center bypass preserves custody, marks unused next segment Dispensado, records old and new destinations; required centers cannot be bypassed by this helper."
+      },
+      "orderAudit": {
+        "scope": "Static review and mocked regression tests; browser and server integration pending",
+        "pending": [
+          "Route policy UI and order integration",
+          "Real authorization and notifications",
+          "Return from central",
+          "Administrative and financial UI",
+          "Legacy interrupted orders recovery",
+          "Cross-tab concurrency"
+        ]
       }
     }
   </script>
@@ -2809,6 +2820,8 @@
         if (segment.dependsOn && !order.segments.some(t => t.id === segment.dependsOn && t.status === 'Entregue')) return false;
         if (next === 'Aceito' && (typeof driverId !== 'string' || !driverId.trim())) return false;
         if (!['Disponível','Aceito'].includes(next) && (!segment.assignedDriverId || driverId !== segment.assignedDriverId)) return false;
+        if (next === 'Coletado' && order.custody?.type === 'Motorista') return false;
+        if (['Em trânsito','Aguardando recebimento','Entregue'].includes(next) && (order.custody?.type !== 'Motorista' || order.custody.holderId !== driverId)) return false;
         const at = new Date().toISOString();
         const from = segment.status;
         if (next === 'Aceito') segment.assignedDriverId = driverId;
@@ -3177,7 +3190,7 @@
             return true;
           }).map(o => {
             normalizeOrder(o);
-            if (o.status === 'Em andamento' || o.status === 'Em devolução') transitionOrder(o, 'Interrompido', 'Sessão encerrada');
+            // Closing the browser does not change physical custody or operational status.
             return o;
           });
           saveOrders();
@@ -3205,11 +3218,10 @@
         if (index < 0 || index === steps.length-1) return;
         if (!window.confirm((action === 'pickup'?'Confirmar coleta em ':'Confirmar entrega em ')+(action === 'pickup'?t.pickup?.label:t.delivery?.label)+'? (Simulação)')) return;
         const driver = t.assignedDriverId || 'SIM-LOCAL';
-        for (const next of steps.slice(index+1)) {
-          if (!transitionSegment(order,t.id,next,driver)) { toast('Movimentação não permitida'); break; }
-        }
-        saveOrders();
-        if (order.status === 'Aguardando finalização') {
+        if (!applyMovementBatch([{orderId,segmentId}],action,driver)) { toast('Movimentação não permitida ou não salva'); return; }
+        reviewPendingFinalizations();
+        const updated = state.orders.find(o=>o.id===orderId);
+        if (['Aguardando finalização','Concluído'].includes(updated.status)) {
           state.routePoints = null;
           document.getElementById('activeQuestBadge')?.classList.add('hidden');
         }
@@ -4575,7 +4587,9 @@
         if (state.missionStarting || state.questTimer !== null || state.orders.some(o=>o.status==='Em andamento')) { toast('Já existe uma rota em andamento'); return; }
         state.missionStarting = true;
         const vehicle = riderCall ? (VEHICLES[state.flow.vehicle]?.name || 'Moto Expressa') : 'Rota Local';
-        const originSnapshot = originLatLng ? [...originLatLng] : null;
+        const priceSnapshot = riderCall ? VEHICLES[state.flow.vehicle]?.price : null;
+        if (!validCoordinates(originLatLng) || !validCoordinates(destLatLng) || (extraLatLng && !validCoordinates(extraLatLng))) { state.missionStarting=false; toast('Localização inválida'); return; }
+        const originSnapshot = [...originLatLng];
         const destinationSnapshot = [...destLatLng];
         const returnSnapshot = extraLatLng ? [...extraLatLng] : null;
         let ready;
@@ -4603,12 +4617,13 @@
           time: now
         };
         normalizeOrder(newOrder);
-        if (riderCall) configureOrderFinance(newOrder,'na entrega',Math.round((VEHICLES[state.flow.vehicle]?.price || 0)*100));
+        if (riderCall) configureOrderFinance(newOrder,'na entrega',Math.round((priceSnapshot || 0)*100));
         for (const next of ['Aguardando aprovação','Aprovado','Aguardando motorista','Em andamento']) transitionOrder(newOrder, next, 'Fluxo demonstrativo');
         if (newOrder.segments[0]) transitionSegment(newOrder, newOrder.segments[0].id, 'Disponível');
-        state.orders.unshift(newOrder);
-        state.orders = state.orders.slice(0, 200);
-        saveOrders();
+        const previousOrders = state.orders;
+        if (previousOrders.length >= 200) { toast('Limite local de pedidos atingido'); return; }
+        state.orders = [newOrder,...previousOrders];
+        if (!saveOrders()) { state.orders = previousOrders; return; }
 
         const badge = document.getElementById('activeQuestBadge');
         if (badge) {
