@@ -363,7 +363,9 @@
             "buildOrderSegments",
             "normalizeOrder",
             "transitionOrder",
-            "transitionSegment"
+            "transitionSegment",
+            "collectFromDriver",
+            "finalizeSimulatedOrder"
           ],
           "functionCallCandidates": [
             "JS.HUD",
@@ -380,7 +382,9 @@
             "buildOrderSegments",
             "normalizeOrder",
             "transitionOrder",
-            "transitionSegment"
+            "transitionSegment",
+            "collectFromDriver",
+            "finalizeSimulatedOrder"
           ],
           "stateFieldReferences": [
             "coins",
@@ -1094,13 +1098,12 @@
         }
       ],
       "release": {
-        "version": "1.0.30",
+        "version": "1.0.31",
         "changes": [
-          "Motor de transições dos trechos",
-          "Liberação sequencial após entrega anterior",
-          "Vínculo de motorista simulado e custódia",
-          "Registro de coleta, entrega e eventos por trecho",
-          "Simulação percorre cada etapa individualmente"
+          "Separação da entrega operacional e finalização administrativa",
+          "Transferência simulada por coleta do próximo motorista",
+          "Registro de localização real da transferência simulada sem alterar planejamento",
+          "Política operacional documentada no manifesto"
         ]
       },
       "componentStyles": [
@@ -1126,7 +1129,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 91,
+        "functionCount": 93,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1206,6 +1209,17 @@
         "fieldCount": 52,
         "persistence": "Camera center and zoom and up to 200 simulated orders persisted locally; other state remains in memory.",
         "referenceMethod": "Direct lexical state.field references; dynamic access and aliases not covered."
+      },
+      "operationalPolicy": {
+        "actions": [
+          "Coletar",
+          "Entregar",
+          "Finalizar"
+        ],
+        "plannedSegments": "Flexible; actual movements must be preserved",
+        "handoff": "Receiving authorized driver closes previous custody; production requires atomic server authorization",
+        "finalization": "Manual default; automatic and timed policies planned; confirmed final delivery required",
+        "gps": "Suggestion only, never automatic proof"
       }
     }
   </script>
@@ -2630,7 +2644,8 @@
         'Aguardando aprovação': ['Aprovado','Recusado','Cancelado'],
         'Aprovado': ['Aguardando motorista','Cancelado'],
         'Aguardando motorista': ['Em andamento','Cancelado'],
-        'Em andamento': ['Concluído','Interrompido','Em devolução'],
+        'Em andamento': ['Aguardando finalização','Interrompido','Em devolução'],
+        'Aguardando finalização': ['Concluído','Em devolução','Interrompido'],
         'Interrompido': ['Em andamento','Cancelado','Em devolução'],
         'Em devolução': ['Devolvido','Interrompido'],
         'Concluído': [], 'Cancelado': [], 'Recusado': [], 'Devolvido': []
@@ -2660,7 +2675,8 @@
         order.paymentStatus = order.paymentStatus || 'Não informado';
         order.custody = order.custody || { type: 'Não confirmada', holderId: null };
         order.events = Array.isArray(order.events) ? order.events : [];
-        order.schemaVersion = 2;
+        order.finalizationPolicy = order.finalizationPolicy || {mode:'manual'};
+        order.schemaVersion = 3;
         return order;
       }
 
@@ -2711,9 +2727,47 @@
         if (next === 'Entregue') {
           const following = order.segments.find(t => t.dependsOn === segmentId);
           if (following) transitionSegment(order, following.id, 'Disponível');
-          else if (order.segments.every(t => t.status === 'Entregue')) transitionOrder(order, 'Concluído', 'Conclusão simulada dos trechos');
+          else if (order.segments.every(t => t.status === 'Entregue')) transitionOrder(order, 'Aguardando finalização', 'Entrega operacional simulada');
         }
         return true;
+      }
+
+      // Local demonstration only: production authorization and atomic custody writes belong on the server.
+      function collectFromDriver(order, previousId, nextId, receivingDriverId, location) {
+        if (order.simulated !== true || order.status !== 'Em andamento' ||
+            typeof receivingDriverId !== 'string' || !receivingDriverId.trim() ||
+            !location || !validCoordinates(location.coords)) return false;
+        const previous = order.segments.find(t => t.id === previousId);
+        const next = order.segments.find(t => t.id === nextId);
+        if (!previous || !next || next.dependsOn !== previous.id ||
+            !['Coletado','Em trânsito','Aguardando recebimento'].includes(previous.status) ||
+            next.status !== 'Aguardando liberação' ||
+            order.custody.type !== 'Motorista' || order.custody.holderId !== previous.assignedDriverId ||
+            receivingDriverId === previous.assignedDriverId ||
+            (next.assignedDriverId && next.assignedDriverId !== receivingDriverId)) return false;
+        const at = new Date().toISOString();
+        const point = {label:String(location.label || 'Transferência'), coords:[...location.coords]};
+        const from = previous.status;
+        previous.status = 'Entregue';
+        previous.deliveredAt = at;
+        previous.updatedAt = at;
+        previous.actualDelivery = point;
+        next.status = 'Coletado';
+        next.assignedDriverId = receivingDriverId;
+        next.actualPickup = point;
+        next.collectedAt = at;
+        next.updatedAt = at;
+        order.custody = {type:'Motorista',holderId:receivingDriverId,at,simulated:true};
+        order.events.push({kind:'Transferência',at,fromDriver:previous.assignedDriverId,toDriver:receivingDriverId,
+          previousId,nextId,previousStatus:from,location:point,source:'Coleta do próximo motorista',simulated:true});
+        order.updatedAt = at;
+        return true;
+      }
+
+      function finalizeSimulatedOrder(order, actor) {
+        if (order.simulated !== true || order.status !== 'Aguardando finalização' ||
+            typeof actor !== 'string' || !actor.trim()) return false;
+        return transitionOrder(order,'Concluído','Conferência administrativa simulada: '+actor);
       }
 
       function saveOrders() {
@@ -4105,13 +4159,13 @@
           saveOrders();
           if (badge) badge.textContent = 'Simulação • Trecho ' + (segmentIndex + 1) + '/' + newOrder.segments.length + ' • ' + next;
           if (++stepIdx === stages.length) { stepIdx = 0; segmentIndex++; }
-          if (newOrder.status === 'Concluído') {
+          if (newOrder.status === 'Aguardando finalização') {
             clearInterval(state.questTimer);
             state.questTimer = null;
             rewardPlayer(25, 35);
             state.routePoints = null;
             if (badge) badge.classList.add('hidden');
-            toast('Simulação concluída • +25 XP e +35 moedas');
+            toast('Entrega simulada • Aguardando finalização');
           }
         }, 1300);
       }
