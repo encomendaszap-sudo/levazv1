@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.129",
+        "version": "1.0.130",
         "changes": [
+          "Botão Ficar offline no painel do motorista",
           "Painel de serviço deslizante com veículo e sessão online persistente",
           "Tipografia ampliada e controles de toque maiores exclusivos do motorista",
           "Simulação de oferta ao motorista com alerta sonoro e rota no mapa",
@@ -6192,7 +6193,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       function updateDriverClock(){const n=driverStartedAt?Math.max(0,Math.floor((Date.now()-driverStartedAt)/1000)):0;const t=[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(x=>String(x).padStart(2,'0')).join(':');document.querySelectorAll('[data-driver-clock]').forEach(e=>e.textContent=t);}
       function openDriverServicePanel(){
         if(!driverMapActive())return;closeDriverOffer();
-        openModal({iconKind:'moto',title:'Meu serviço',body:'<div class="driver-panel driver-session"><div class="driver-session-time"><span>Tempo online</span><strong data-driver-clock>00:00:00</strong><small>Disponibilidade ativa · demonstração</small></div><h2>Veículo de trabalho</h2><div class="driver-vehicles">'+[['moto','Moto'],['carro','Carro'],['van','Van']].map(([key,label])=>'<button data-driver-vehicle="'+key+'" aria-pressed="'+(driverVehicle===key)+'">'+svgIcon(key)+'<span>'+label+'</span></button>').join('')+'</div><button class="driver-offline-action" onclick="RotaApp.endDriverService()">Encerrar serviço</button><p>Fechar esta janela não encerra o serviço.</p></div>'});
+        openModal({iconKind:'moto',title:'Meu serviço',body:'<div class="driver-panel driver-session"><div class="driver-session-time"><span>Tempo online</span><strong data-driver-clock>00:00:00</strong><small>Disponibilidade ativa · demonstração</small></div><h2>Veículo de trabalho</h2><div class="driver-vehicles">'+[['moto','Moto'],['carro','Carro'],['van','Van']].map(([key,label])=>'<button data-driver-vehicle="'+key+'" aria-pressed="'+(driverVehicle===key)+'">'+svgIcon(key)+'<span>'+label+'</span></button>').join('')+'</div><button class="driver-offline-action" onclick="RotaApp.endDriverService()">Ficar offline</button><p>Fechar esta janela não encerra o serviço.</p></div>'});
         document.querySelectorAll('[data-driver-vehicle]').forEach(b=>b.onclick=()=>{driverVehicle=b.dataset.driverVehicle;saveDriverSession();document.querySelectorAll('[data-driver-vehicle]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.driverVehicle===driverVehicle)));});updateDriverClock();
       }
       function bindDriverPanelGesture(){const dock=document.querySelector('.bottom-action-dock'),status=document.getElementById('driverOnlineStatus');let start=null,suppressUntil=0;
