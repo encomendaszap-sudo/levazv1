@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.119",
+        "version": "1.0.120",
         "changes": [
+          "Centralização inicial por GPS e interpolação suave do marcador",
           "Barra superior simplificada com avatar de acesso ao perfil",
           "Filtro instantâneo de favoritos e locais recentes durante digitação",
           "Campos de endereço compactos com ações integradas e cores por etapa",
@@ -3091,6 +3092,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       }
 
       function pauseGpsFollow() {
+        initialGpsCenterPending=false;
         if (!state.gpsFollowEnabled) return;
         state.gpsFollowPausedUntil = Date.now() + 30000;
         updateFollowButton();
@@ -3098,7 +3100,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 
       function syncGpsFollow() {
         if (!state.gpsFollowEnabled || ['unavailable', 'stale'].includes(gpsQuality()) || state.isPanning || state.pinchStartDist !== null || Date.now() < state.gpsFollowPausedUntil) return;
-        const pt = latLngToWorld(state.userLatLng);
+        const pt = latLngToWorld(visualGpsPosition());
         state.targetCamX = pt.x;
         state.targetCamY = pt.y;
         updateFollowButton();
@@ -3971,15 +3973,40 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         return state.gpsAccuracy / metersPerPixel * state.zoom;
       }
 
+      let initialGpsCenterPending=false;
+      let markerMotion=null;
+      function visualGpsPosition(now=performance.now()){
+        if(!markerMotion)return state.userLatLng;
+        const t=Math.max(0,Math.min(1,(now-markerMotion.start)/markerMotion.duration));
+        const eased=t*t*(3-2*t);
+        return markerMotion.from.map((v,i)=>v+(markerMotion.to[i]-v)*eased);
+      }
+      function centerMapOnEntry(){
+        initialGpsCenterPending=true;
+        if(state.hasRealLocation&&!['unavailable','stale'].includes(gpsQuality()))centerInitialGps();
+        else startGpsWatch();
+      }
+      function centerInitialGps(){
+        if(!initialGpsCenterPending||!state.hasRealLocation)return;
+        initialGpsCenterPending=false;
+        if(state.isPanning||state.pinchStartDist!==null)return;
+        const pt=latLngToWorld(state.userLatLng);
+        state.targetCamX=pt.x;state.targetCamY=pt.y;
+      }
       function applyGpsPosition(pos) {
         const coords = [pos.coords.latitude, pos.coords.longitude];
         if (!validCoordinates(coords) || Math.abs(coords[0]) > 85.05112878) return false;
         if (!Number.isFinite(pos.coords.accuracy) || pos.coords.accuracy < 0) return false;
         if (Number.isFinite(pos.timestamp) && pos.timestamp < state.gpsTimestamp) return false;
+        const now=performance.now(),previousTimestamp=state.gpsTimestamp;
+        const from=state.hasRealLocation?visualGpsPosition(now):coords;
+        const interval=Number.isFinite(pos.timestamp)&&previousTimestamp>0?pos.timestamp-previousTimestamp:1000;
+        markerMotion={from:[...from],to:[...coords],start:now,duration:Math.max(250,Math.min(1800,interval*0.85))};
         state.gpsTimestamp = Number.isFinite(pos.timestamp) ? pos.timestamp : Date.now();
         state.gpsAccuracy = pos.coords.accuracy;
         state.userLatLng = coords;
         state.hasRealLocation = true;
+        centerInitialGps();
         if (state.flow.originText === 'Minha localização atual') state.flow.originLatLng = [...coords];
         return true;
       }
@@ -5495,7 +5522,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 
       function drawUserMarker(w, h) {
         if (!state.hasRealLocation) return;
-        const pt = latLngToWorld(state.userLatLng);
+        const pt = latLngToWorld(visualGpsPosition());
         const sx = w * 0.5 + (pt.x - state.camX) * state.zoom;
         const sy = h * 0.5 + (pt.y - state.camY) * state.zoom;
 
@@ -6015,7 +6042,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         const shell=document.getElementById('roleShell'),sw=document.getElementById('roleSwitch');
         roleSubpage=false;settingsPage=null;shell.hidden=false;sw.hidden=!demoRole;shell.classList.toggle('admin-shell',demoRole==='admin');requestAnimationFrame(animateRolePage);
         if(!demoRole){shell.innerHTML='<div class="role-wrap"><h1>LevaZ</h1><p>Escolha seu perfil de acesso</p><div class="role-grid">'+Object.entries(ROLE_PROFILES).map(([key,[name,desc,icon]])=>'<button type="button" data-role="'+key+'"><span class="role-tile-icon" aria-hidden="true">'+ROLE_SYMBOLS[key]+'</span><strong>'+name+'</strong><small>'+desc+'</small></button>').join('')+'</div><p>Ambiente de demonstração · sem autenticação real</p></div>';shell.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{demoRole=b.dataset.role;driverService=false;storeRole(demoRole);roleScreen()});return;}
-        if(demoRole==='client'){shell.hidden=true;sw.hidden=false;return;}
+        if(demoRole==='client'){shell.hidden=true;sw.hidden=false;centerMapOnEntry();return;}
         const [name,desc,icon,items]=ROLE_PROFILES[demoRole];
         const top='<div class="role-top"><h1>'+icon+' '+name+'</h1></div>';
         if(demoRole==='driver'&&!driverService){
