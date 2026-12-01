@@ -1184,8 +1184,9 @@
         }
       ],
       "release": {
-        "version": "1.0.109",
+        "version": "1.0.110",
         "changes": [
+          "Botão de foco GPS compacto no tamanho padrão dos controles",
           "Foco GPS com retorno após 30 segundos e estados visuais explícitos",
           "Controle único de localização e acompanhamento GPS",
           "Seletor de usuário flutuante independente dos menus",
@@ -2030,11 +2031,11 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 #roleSwitch{position:fixed;top:auto;right:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:100001;width:48px;height:48px;display:grid;place-items:center;padding:0;border-radius:50%;background:#075985;color:#fff;border:1px solid #7dd3fc;box-shadow:0 4px 14px #0005;transition:transform 100ms ease}
 #roleSwitch:active{transform:scale(.94)}
 #roleSwitch[hidden]{display:none!important}
-#gpsFollowButton{width:56px;height:52px;flex-direction:column;gap:3px;border-radius:12px}
-#gpsFollowButton .gps-focus-label{font-size:10px;font-weight:700;line-height:1}
+#gpsFollowButton{width:40px;height:40px;gap:0}
+#gpsFollowButton .gps-focus-label{display:none}
 #gpsFollowButton[data-focus-mode="active"]{background:#047857;color:white;border:2px solid #6ee7b7;box-shadow:0 0 0 3px #34d39944}
 #gpsFollowButton[data-focus-mode="paused"],#gpsFollowButton[data-focus-mode="waiting"]{background:#78350f;color:#fef3c7;border:2px solid #fbbf24}
-#gpsFollowButton[data-focus-mode="active"] svg,#gpsFollowButton[data-focus-mode="paused"] svg,#gpsFollowButton[data-focus-mode="waiting"] svg{color:currentColor;width:20px;height:20px}
+#gpsFollowButton[data-focus-mode="active"] svg,#gpsFollowButton[data-focus-mode="paused"] svg,#gpsFollowButton[data-focus-mode="waiting"] svg{color:currentColor;width:16px;height:16px}
 </style>
 </head>
 <body class="w-screen h-screen overflow-hidden bg-slate-950"><section id="roleShell" aria-label="Acesso LevaZ"><div class="role-wrap"><h1>LevaZ</h1><p>Carregando acesso…</p></div></section><button id="roleSwitch" hidden type="button" aria-label="Trocar usuário" title="Trocar usuário"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2M16 8h5m-2-2 2 2-2 2m2 5h-5m2-2-2 2 2 2"/></svg></button>
