@@ -1184,8 +1184,9 @@
         }
       ],
       "release": {
-        "version": "1.0.107",
+        "version": "1.0.108",
         "changes": [
+          "Controle único de localização e acompanhamento GPS",
           "Seletor de usuário flutuante independente dos menus",
           "Administração compacta e configurações em lista hierárquica com navegação de retorno",
           "Administração com 13 módulos agrupados por usuários, infraestrutura logística e gestão",
@@ -2074,9 +2075,6 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       </button>
       <button type="button" onclick="RotaApp.zoom(-0.18)" title="Afastar zoom" aria-label="Afastar zoom" class="rpg-btn rpg-btn-dark pointer-events-auto w-10 h-10 flex items-center justify-center">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-minus"></use></svg>
-      </button>
-      <button type="button" onclick="RotaApp.locateUser()" title="Mostrar onde estou" aria-label="Mostrar onde estou" class="rpg-btn rpg-btn-emerald pointer-events-auto w-10 h-10 flex items-center justify-center">
-        <svg class="w-4 h-4 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-wifi"></use></svg>
       </button>
     </aside>
 
@@ -3074,16 +3072,16 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         if (!button) return;
         const enabled = state.gpsFollowEnabled;
         const paused = enabled && (state.isPanning || state.pinchStartDist !== null || Date.now() < state.gpsFollowPausedUntil);
-        const label = !enabled ? 'Ativar acompanhamento GPS' : paused ? 'Acompanhamento pausado temporariamente' : 'Desativar acompanhamento GPS';
+        const label = !enabled ? 'Localizar e acompanhar' : !state.hasRealLocation ? 'Aguardando localização GPS' : paused ? 'Acompanhamento pausado durante gesto' : 'Desativar acompanhamento GPS';
         button.setAttribute('aria-pressed', String(enabled));
         button.setAttribute('aria-label', label);
         button.title = label;
-        button.style.outline = enabled ? '2px solid ' + (paused ? '#fbbf24' : '#34d399') : '';
+        button.style.outline = enabled ? '2px solid ' + (paused || !state.hasRealLocation ? '#fbbf24' : '#34d399') : '';button.style.background=enabled?'#065f46':'';
       }
 
       function pauseGpsFollow() {
         if (!state.gpsFollowEnabled) return;
-        state.gpsFollowPausedUntil = Date.now() + 30000;
+        state.gpsFollowPausedUntil = 0;
         updateFollowButton();
       }
 
@@ -3099,9 +3097,9 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         state.gpsFollowEnabled = !state.gpsFollowEnabled;
         state.gpsFollowPausedUntil = 0;
         if (state.gpsFollowEnabled) {
-          if (!state.hasRealLocation) startGpsWatch();
+          state.targetZoom = 1.15;
           syncGpsFollow();
-          toast(state.hasRealLocation ? 'Acompanhamento GPS ativado' : 'Acompanhamento ativado • aguardando GPS');
+          locateUser();
         } else toast('Acompanhamento GPS desativado');
         updateFollowButton();
       }
@@ -3996,22 +3994,21 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       }
 
       function locateUser() {
-        if (!navigator.geolocation) { toast('GPS indisponível neste dispositivo'); return; }
+        if (!navigator.geolocation) { state.gpsFollowEnabled=false; updateFollowButton(); toast('GPS indisponível neste dispositivo'); return; }
         toast('Buscando sua localização...');
         try {
           navigator.geolocation.getCurrentPosition(
             pos => {
               if (!applyGpsPosition(pos) && !state.hasRealLocation) { toast('Localização inválida'); return; }
-              setAnchor(state.userLatLng, 'Localização atualizada');
-              state.targetZoom = 1.15;
+              if(state.gpsFollowEnabled){setAnchor(state.userLatLng, 'Localização atualizada');state.targetZoom = 1.15;}
               state.gpsFollowPausedUntil = 0;
               updateFollowButton();
               startGpsWatch();
             },
-            err => { toast(err.code === 1 ? 'Permissão de localização negada' : 'Não foi possível obter a localização'); },
+            err => { if(err.code===1){state.gpsFollowEnabled=false;updateFollowButton();}else startGpsWatch(); toast(err.code === 1 ? 'Permissão de localização negada' : 'Não foi possível obter a localização'); },
             { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
           );
-        } catch (_) { toast('GPS indisponível'); }
+        } catch (_) { state.gpsFollowEnabled=false;updateFollowButton();toast('GPS indisponível'); }
       }
 
       // LEVAZ MODULE: JS.GPS | END
