@@ -1179,7 +1179,7 @@
         }
       ],
       "release": {
-        "version": "1.0.230",
+        "version": "1.0.231",
         "changes": [
           "Avatar e setas dos marcadores agrupados padronizados com os individuais",
           "Ponta do balão agrupado alinhada à esquerda no padrão dos marcadores individuais",
@@ -3429,7 +3429,7 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
         if (!button) return;
         const enabled = state.gpsFollowEnabled;
         const paused = enabled && Date.now() < state.gpsFollowPausedUntil;
-        const label = !enabled ? 'Localizar e acompanhar' : !state.hasRealLocation ? 'Aguardando localização GPS' : paused ? 'Foco ativo · retorno automático após 60 segundos' : 'Centralizar no GPS';
+        const label = !enabled ? 'Localizar e acompanhar' : !state.hasRealLocation ? 'Aguardando localização GPS' : paused ? (driverNav?'Foco ativo · retorno automático após 5 segundos':'Foco ativo · retorno automático após 60 segundos') : 'Centralizar no GPS';
         button.setAttribute('aria-pressed', String(enabled));
         button.setAttribute('aria-label', label);
         button.title = label;
@@ -3440,7 +3440,7 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
       function pauseGpsFollow() {
         initialGpsCenterPending=false;
         if (!state.gpsFollowEnabled) return;
-        state.gpsFollowPausedUntil = Date.now() + 60000;
+        if(driverNav&&driverMapActive()&&!driverOffer){if(!driverNav.manualUntil)driverNav.manualZoom=state.targetZoom;driverNav.manualUntil=Date.now()+5000;state.gpsFollowPausedUntil=driverNav.manualUntil;}else state.gpsFollowPausedUntil=Date.now()+60000;
         updateFollowButton();
       }
 
@@ -3454,7 +3454,7 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
       let cameraGpsFrame=null;
       function syncGpsFollow(){updateFollowButton();}
       function updateGpsCameraFrame(){
-        const mode=gpsCameraMode(),heading=visualGpsHeading(),target=mode==='navigation'?(heading??navAngle):0;
+        if(driverNav?.manualUntil&&!driverOffer&&!state.isPanning&&state.pinchStartDist===null&&Date.now()>=driverNav.manualUntil){state.targetZoom=driverNav.manualZoom||state.targetZoom;driverNav.manualUntil=0;state.gpsFollowEnabled=true;state.gpsFollowPausedUntil=0;}const mode=gpsCameraMode(),heading=visualGpsHeading(),target=mode==='navigation'?(heading??navAngle):0;
         navAngle+=Math.atan2(Math.sin(target-navAngle),Math.cos(target-navAngle))*(1-Math.pow(.86,state.frameScale));
         if(mode!=='navigation'&&Math.abs(navAngle)<.005)navAngle=0;
         state.zoom=settleCameraValue(state.zoom,state.targetZoom,.00001);
@@ -6205,6 +6205,7 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
               const dy = e.touches[0].clientY - e.touches[1].clientY;
               const dist = Math.hypot(dx, dy);
               const factor = dist / state.pinchStartDist;
+              if(driverNav&&driverMapActive())pauseGpsFollow();
               state.targetZoom = Math.max(MIN_MAP_SCALE, Math.min(MAX_MAP_SCALE, state.pinchStartZoom * factor));
               scheduleTileZoomUpdate();
             }
@@ -6213,9 +6214,9 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
         );
 
         canvas.addEventListener('touchend', (e) => {
-          if (state.pinchStartDist === null && state.isPanning && state.panMoved) pauseGpsFollow();
+          if ((state.pinchStartDist === null && state.isPanning && state.panMoved)||(driverNav&&state.pinchStartDist!==null)) pauseGpsFollow();
           if (e.touches.length < 2) state.pinchStartDist = null;
-          if (e.touches.length === 0) state.isPanning = false;
+          if (e.touches.length === 0){state.isPanning = false;if(driverNav?.manualUntil)pauseGpsFollow();}
         });
 
         canvas.addEventListener('touchcancel', () => {
