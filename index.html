@@ -1184,8 +1184,9 @@
         }
       ],
       "release": {
-        "version": "1.0.111",
+        "version": "1.0.112",
         "changes": [
+          "Busca Google Places com chave configurável localmente",
           "Histórico sem banners superiores e sem gerador de pedidos fictícios",
           "Botão de foco GPS compacto no tamanho padrão dos controles",
           "Foco GPS com retorno após 30 segundos e estados visuais explícitos",
@@ -4384,6 +4385,28 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         flowSearchResults=[];
         advanceAfterAddressSelection();
       }
+      let googlePlacesLoader=null;
+      function loadGooglePlaces(){
+        if(window.google?.maps?.importLibrary)return google.maps.importLibrary('places');
+        if(googlePlacesLoader)return googlePlacesLoader;
+        let key='';try{key=localStorage.getItem('levaz.google.places.key')||''}catch(_){}
+        if(!key)return Promise.reject(Error('configure-key'));
+        googlePlacesLoader=new Promise((resolve,reject)=>{
+          const script=document.createElement('script'),callback='levazGooglePlacesReady';
+          const timer=setTimeout(()=>fail(),15000);
+          function fail(){clearTimeout(timer);delete window[callback];script.remove();googlePlacesLoader=null;reject(Error('google-load'));}
+          window[callback]=()=>{clearTimeout(timer);delete window[callback];google.maps.importLibrary('places').then(resolve,reject);};
+          script.onerror=fail;script.async=true;script.src='https://maps.googleapis.com/maps/api/js?'+new URLSearchParams({key,v:'weekly',loading:'async',callback,language:'pt-BR',region:'BR'});document.head.appendChild(script);
+        });
+        return googlePlacesLoader;
+      }
+      async function searchGooglePlaces(query){
+        const {Place}=await loadGooglePlaces();
+        const request={textQuery:query,fields:['id','displayName','formattedAddress','location'],language:'pt-BR',region:'br',maxResultCount:8};
+        if(state.hasRealLocation&&validCoordinates(state.userLatLng))request.locationBias={center:{lat:state.userLatLng[0],lng:state.userLatLng[1]},radius:50000};
+        const {places}=await Place.searchByText(request);
+        return places.map(p=>({name:p.displayName||query,label:p.formattedAddress||query,coords:[p.location?.lat(),p.location?.lng()],placeId:p.id})).filter(p=>validCoordinates(p.coords));
+      }
       async function searchFlowField(field) {
         if (!['origin','dest','third'].includes(field)) return;
         const query=state.flow[field+'Text'].trim();
@@ -4398,20 +4421,13 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         host.innerHTML='<div role="status" class="rounded-2xl border border-sky-500/30 bg-slate-800 p-4 flex items-center gap-3"><span class="w-6 h-6 border-2 border-sky-400 border-t-transparent rounded-full animate-spin"></span><div><p class="text-sm font-bold text-white">Buscando locais...</p><p class="text-xs text-slate-400">'+(state.hasRealLocation?'Priorizando sua região':'Pesquisando endereços no Brasil')+'</p></div></div>';
         const active=()=>seq===flowSearchSequence && state.flow.step===2 && flowAddressTarget===field && state.flow[field+'Text'].trim()===query && !document.getElementById('modalOverlay').classList.contains('hidden') && document.getElementById('flowAddressHistory')===host;
         try {
-          const params=new URLSearchParams({format:'jsonv2',limit:'8',countrycodes:'br',addressdetails:'1',q:query,'accept-language':'pt-BR'});
-          if(state.hasRealLocation && validCoordinates(state.userLatLng)){
-            const [lat,lng]=state.userLatLng;
-            params.set('viewbox',[lng-.5,lat+.5,lng+.5,lat-.5].join(','));
-          }
-          const response=await fetch('https://nominatim.openstreetmap.org/search?'+params.toString(),{headers:{Accept:'application/json'},signal:AbortSignal.timeout(12000)});
-          if(!response.ok)throw Error('search');
-          const data=await response.json();
+          const results=await searchGooglePlaces(query);
           if(!active())return;
-          flowSearchResults=(Array.isArray(data)?data:[]).map(x=>({label:String(x.display_name||query),name:String(x.name||String(x.display_name||query).split(',')[0]),coords:[Number(x.lat),Number(x.lon)]})).filter(x=>validCoordinates(x.coords));
+          flowSearchResults=results;
           if(state.hasRealLocation)flowSearchResults.sort((a,b)=>flowDistance(a.coords)-flowDistance(b.coords));
-          host.innerHTML='<div class="flex items-center justify-between"><h3 class="text-sm font-bold text-white">Resultados · '+flowSearchResults.length+'</h3><button type="button" onclick="RotaApp.focusFlowAddress(\''+field+'\')" class="text-xs text-sky-300">Voltar aos salvos</button></div>'+ (flowSearchResults.map((x,i)=>'<button type="button" onclick="RotaApp.chooseFlowSearchResult('+i+')" class="levaz-compact-result w-full text-left flex items-center gap-2 border-b border-slate-700/60"><span class="w-8 h-8 rounded-lg bg-sky-950 text-sky-300 flex items-center justify-center shrink-0">'+svgIcon('pin','w-5 h-5')+'</span><span class="flex-1 min-w-0"><span class="block text-sm font-bold text-white">'+escapeHtml(x.name)+'</span><span class="block text-xs text-slate-400">'+escapeHtml(x.label.split(',').slice(1).join(',').trim() || x.label)+'</span></span><span class="text-xs text-sky-300 shrink-0">'+flowDistanceLabel(x.coords)+'</span></button>').join('')||'<p class="text-sm text-slate-400 py-4">Nenhum local encontrado. Tente incluir a cidade ou o bairro.</p>');
-        }catch(_){
-          if(active())host.innerHTML='<p role="status" class="text-sm text-slate-300 py-4">Não foi possível pesquisar agora. Tente novamente.</p><button type="button" onclick="RotaApp.focusFlowAddress(\''+field+'\')" class="text-sky-300 text-sm">Voltar aos salvos</button>';
+          host.innerHTML='<div class="flex items-center justify-between"><h3 class="text-sm font-bold text-white">Google Maps · '+flowSearchResults.length+'</h3><button type="button" onclick="RotaApp.focusFlowAddress(\''+field+'\')" class="text-xs text-sky-300">Voltar aos salvos</button></div>'+ (flowSearchResults.map((x,i)=>'<button type="button" onclick="RotaApp.chooseFlowSearchResult('+i+')" class="levaz-compact-result w-full text-left flex items-center gap-2 border-b border-slate-700/60"><span class="w-8 h-8 rounded-lg bg-sky-950 text-sky-300 flex items-center justify-center shrink-0">'+svgIcon('pin','w-5 h-5')+'</span><span class="flex-1 min-w-0"><span class="block text-sm font-bold text-white">'+escapeHtml(x.name)+'</span><span class="block text-xs text-slate-400">'+escapeHtml(x.label)+'</span></span><span class="text-xs text-sky-300 shrink-0">'+flowDistanceLabel(x.coords)+'</span></button>').join('')||'<p class="text-sm text-slate-400 py-4">Nenhum local encontrado. Tente incluir a cidade ou o bairro.</p>');
+        }catch(err){
+          if(active())host.innerHTML='<p role="status" class="text-sm text-slate-300 py-4">'+(err.message==='configure-key'?'Configure a chave Google Places na administração, em Configurações → Integrações.':'Não foi possível pesquisar no Google. Verifique a chave e as APIs habilitadas.')+'</p><button type="button" onclick="RotaApp.focusFlowAddress(\''+field+'\')" class="text-sky-300 text-sm">Voltar aos salvos</button>';
         }
       }
 
@@ -5942,7 +5958,8 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         settingsPage=entry?key:'root';roleSubpage=true;
         const header='<div class="settings-top"><button type="button" data-settings-back aria-label="Voltar">'+svgIcon('chevron')+'</button><h1>'+ (entry?entry[1]:'Configurações')+'</h1></div>';
         const body=entry?'<p>'+entry[3]+'</p><div class="settings-list">'+entry[4].map(label=>'<div class="settings-option"><span>'+label+'</span><small>Planejado</small></div>').join('')+'</div><p>Configurações ainda não conectadas à operação. Nenhuma regra foi alterada.</p>':ADMIN_SETTINGS.map(([title,items])=>'<section class="settings-group"><h2>'+title+'</h2><div class="settings-list">'+items.map(([id,label,icon,desc])=>'<button type="button" data-setting="'+id+'"><span class="settings-icon">'+svgIcon(icon)+'</span><span class="settings-copy"><strong>'+label+'</strong><small>'+desc+'</small></span>'+svgIcon('chevron')+'</button>').join('')+'</div></section>').join('');
-        shell.innerHTML='<div class="role-wrap">'+header+body+adminFooter()+'</div>';
+        shell.innerHTML='<div class="role-wrap">'+header+body+(key==='integrations'?'<div class="role-card"><label for="googlePlacesKey">Chave Google Places (teste local)</label><input id="googlePlacesKey" type="password" autocomplete="off" class="w-full bg-slate-900 p-3 rounded-lg" placeholder="Cole a chave"><button type="button" id="saveGooglePlacesKey">Salvar chave neste navegador</button><p>Use uma chave restrita ao domínio do aplicativo. Recarregue após alterar.</p></div>':'')+adminFooter()+'</div>';
+        const keyInput=shell.querySelector('#googlePlacesKey');if(keyInput){shell.querySelector('#saveGooglePlacesKey').onclick=()=>{try{localStorage.setItem('levaz.google.places.key',keyInput.value.trim());keyInput.value='';toast('Chave salva. Recarregue a página.')}catch(_){toast('Não foi possível salvar a chave')}};}
         shell.querySelector('[data-settings-back]').onclick=()=>entry?openAdminSettings():roleScreen();
         shell.querySelectorAll('[data-setting]').forEach(b=>b.onclick=()=>openAdminSettings(b.dataset.setting));
         shell.scrollTop=0;animateRolePage();
