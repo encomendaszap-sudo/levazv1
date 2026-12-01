@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.134",
+        "version": "1.0.135",
         "changes": [
+          "Quantidade de serviços concluídos antes do valor de ganhos",
           "Marcador de ganhos no topo do mapa do motorista",
           "Seleção de veículo com destaque visual e indicador de confirmação",
           "Tela de ativação do motorista fullscreen responsiva",
@@ -2108,6 +2109,10 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 #driverEarningsBadge[hidden]{display:none!important}
 #driverEarningsBadge{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:7px 15px;border-radius:999px;background:#334155ed;border:1px solid #64748b;color:#fff;font-size:clamp(20px,5.5vw,28px);font-weight:700;line-height:1;white-space:nowrap;box-shadow:0 3px 10px #0003;pointer-events:auto;font-variant-numeric:tabular-nums}
 #driverEarningsBadge .earnings-currency{color:#6ee7b7}
+#driverEarningsBadge .earnings-count{display:flex;align-items:center;gap:4px;padding-right:8px;border-right:1px solid #94a3b8;font-size:.8em;color:#e2e8f0}
+#driverEarningsBadge .earnings-count svg{color:#6ee7b7}
+#driverEarningsBadge{gap:5px;padding-inline:10px;font-size:clamp(17px,5vw,26px);max-width:calc(100vw - 156px)}
+@media(max-width:360px){#driverEarningsBadge .earnings-count{padding-right:4px;gap:2px}#driverEarningsBadge .earnings-count svg{width:12px}#driverEarningsBadge{gap:3px;padding-inline:7px;font-size:16px}}
 #driverEarningsBadge svg{width:15px;height:15px;flex:none}
 #driverEarningsBadge:active{background:#475569}
 #driverEarningsBadge:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
@@ -2221,7 +2226,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
     <!-- HUD SUPERIOR (BARRA DE APLICATIVO) -->
     <header class="fixed top-0 left-0 right-0 z-30 px-3.5 py-2 flex items-start justify-between pointer-events-none">
       <button id="levazVersion" type="button" onclick="RotaApp.openVersion()" aria-label="Consultar versão do LevaZ" class="pointer-events-auto rounded-md bg-slate-950/80 border border-slate-600/60 px-2 py-1 text-xs font-semibold text-slate-200 shadow-sm">v…</button>
-      <button id="driverEarningsBadge" type="button" hidden onclick="RotaApp.openDriverTab('earnings')" aria-label="Ganhos do motorista: zero reais, abrir detalhes"><span class="earnings-currency">R$</span><span>0,00</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button id="driverEarningsBadge" type="button" hidden onclick="RotaApp.openDriverTab('earnings')" aria-label="Zero serviços concluídos, ganhos de zero reais, abrir detalhes"><span class="earnings-count"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m4 12 5 5L20 6"/></svg><span>0</span></span><span class="earnings-currency">R$</span><span>0,00</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       <button id="hudProfileAvatar" type="button" onclick="RotaApp.openProfile()" aria-label="Abrir meu perfil" title="Meu perfil" class="pointer-events-auto w-11 h-11 rounded-full border-2 border-sky-400/70 bg-slate-900 shadow-lg overflow-hidden flex items-center justify-center text-sky-300">
         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="#levaz-icon-user"></use></svg>
       </button>
@@ -6261,7 +6266,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         closeDriverOffer();
         if(tab==='home'){closeModal();centerMapOnEntry();return;}
         if(tab==='orders'){openModal({iconKind:'list',title:'Pedidos do motorista',fullscreen:true,body:'<div class="driver-panel"><h2>Serviços disponíveis</h2><p>Nenhum serviço atribuído. As solicitações reais dependem da integração com o servidor.</p></div>'});return;}
-        if(tab==='earnings'){openModal({iconKind:'coin',title:'Ganhos',fullscreen:true,body:'<div class="driver-panel"><h2>Ganhos do motorista</h2><p>Sem dados financeiros disponíveis nesta demonstração.</p></div>'});return;}
+        if(tab==='earnings'){openModal({iconKind:'coin',title:'Ganhos',fullscreen:true,body:'<div class="driver-panel"><h2>Ganhos do motorista</h2><p>Serviços concluídos: 0 · Ganhos: R$ 0,00. Sem dados reais disponíveis nesta demonstração.</p></div>'});return;}
         if(tab==='menu'){openModal({iconKind:'list',title:'Menu do motorista',body:'<div class="driver-panel"><button onclick="RotaApp.openProfile()">Meu perfil</button><button onclick="RotaApp.openDriverTab(\'orders\')">Meus pedidos</button><button onclick="RotaApp.openDriverTab(\'earnings\')">Meus ganhos</button><button onclick="RotaApp.driverSoundAction()">Tocar som</button><button onclick="RotaApp.openQuickSettings()">Configurações rápidas</button><button class="driver-offline-action" onclick="RotaApp.openDriverServicePanel()">Controle do serviço</button></div>'});}
       }
       function endDriverService(){if(!driverMapActive())return;closeModal();driverService=false;driverStartedAt=0;saveDriverSession();updateDriverClock();state.gpsFollowEnabled=false;updateFollowButton();roleScreen();}
