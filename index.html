@@ -1184,8 +1184,9 @@
         }
       ],
       "release": {
-        "version": "1.0.79",
+        "version": "1.0.80",
         "changes": [
+          "Correção da rolagem dos formulários e ajuste ao teclado móvel",
           "Expansão do painel por gestos sobre o conteúdo e rolagem interna",
           "Painel de acompanhamento com três níveis e gestos verticais",
           "Mapa de acompanhamento em tela cheia com painel inferior flutuante",
@@ -1820,7 +1821,12 @@
       animation: storeProfileIn 110ms cubic-bezier(.16,1,.3,1) both;
     }
     /* LEVAZ MODULE: CSS.STORE_PROFILE | END */
-  #modalOverlay.levaz-fullscreen { padding:0; }
+  #modalOverlay.levaz-fullscreen { padding:0; height:var(--levaz-visible-height,100dvh); bottom:auto; }
+#modalContent:not(.tracking-content){flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scroll-padding-bottom:20px}
+#modalContent .cargo-fields{min-width:0}
+#modalContent .cargo-field{min-width:0}
+#modalContent .cargo-field input,#modalContent .cargo-field textarea{scroll-margin-block:16px}
+.track-scroll{flex:1 1 0;min-height:0;touch-action:pan-y}.track-scroll>*{flex-shrink:0}
 #modalOverlay.levaz-fullscreen #modalBox { max-width:none; max-height:none; height:100%; border:0; border-radius:0; background:#0f172a; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
 #modalOverlay.levaz-fullscreen #modalHandle { display:none; }
 #modalOverlay.levaz-fullscreen #modalContent { padding:0 16px 12px; }
@@ -4704,6 +4710,8 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         const box = document.getElementById('modalBox');
         const overlay = document.getElementById('modalOverlay');
         overlay.classList.toggle('levaz-fullscreen', fullscreen);
+        const viewport=window.visualViewport;
+        if(viewport)overlay.style.setProperty('--levaz-visible-height',viewport.height+'px');
         if (overlay.classList.contains('hidden')) {
           box.style.transform = '';
           box.style.transition = '';
@@ -4732,6 +4740,8 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         const overlay = document.getElementById('modalOverlay');
         const box = document.getElementById('modalBox');
         const surfaces = [document.getElementById('modalHandle'), document.getElementById('modalDragHeader')];
+        if(window.visualViewport){window.visualViewport.addEventListener('resize',()=>{overlay.style.setProperty('--levaz-visible-height',window.visualViewport.height+'px');const field=document.activeElement;if(!overlay.classList.contains('hidden')&&field&&field.matches('input,textarea,select')&&overlay.contains(field)){field.scrollIntoView({block:'nearest',inline:'nearest'});}});}
+
         let drag = null;
         let closing = false;
         let timer = null;
@@ -4774,7 +4784,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         }
         for (const surface of surfaces) {
           surface.addEventListener('pointerdown', e => {
-            if (closing || drag || !e.isPrimary || e.button !== 0 || e.target.closest('button,input,select,textarea,a')) return;
+            if (overlay.classList.contains('levaz-fullscreen') || closing || drag || !e.isPrimary || e.button !== 0 || e.target.closest('button,input,select,textarea,a')) return;
             const now = performance.now();
             drag = {id:e.pointerId, startY:e.clientY, lastY:e.clientY, lastTime:now, distance:0, velocity:0};
             box.classList.remove('modal-float-enter');
