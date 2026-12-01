@@ -138,7 +138,9 @@
         },
         {
           "id": "HTML.MAP_CONTROLS",
-          "domIds": []
+          "domIds": [
+            "gpsFollowButton"
+          ]
         },
         {
           "id": "HTML.TOAST",
@@ -289,7 +291,8 @@
             "refreshStoresPositions"
           ],
           "functionCallCandidates": [
-            "JS.GEO_TILES"
+            "JS.GEO_TILES",
+            "JS.MODAL"
           ],
           "publicFunctions": [],
           "internalFunctions": [
@@ -310,13 +313,17 @@
             "zoom",
             "setAnchor",
             "focusUser",
-            "goHome"
+            "goHome",
+            "updateFollowButton",
+            "pauseGpsFollow",
+            "syncGpsFollow"
           ],
           "functionCallCandidates": [
             "JS.GEO_TILES",
             "JS.HUD",
-            "JS.MODAL",
-            "JS.STORE_DATA"
+            "JS.STORE_DATA",
+            "JS.GPS",
+            "JS.MODAL"
           ],
           "publicFunctions": [
             "zoom",
@@ -326,11 +333,19 @@
           "internalFunctions": [
             "pickTileZoom",
             "scheduleTileZoomUpdate",
-            "setAnchor"
+            "setAnchor",
+            "updateFollowButton",
+            "pauseGpsFollow",
+            "syncGpsFollow"
           ],
           "stateFieldReferences": [
             "activeTileZoom",
             "anchorLatLng",
+            "gpsFollowEnabled",
+            "gpsFollowPausedUntil",
+            "hasRealLocation",
+            "isPanning",
+            "pinchStartDist",
             "targetCamX",
             "targetCamY",
             "targetZoom",
@@ -373,9 +388,9 @@
             "openStoresList"
           ],
           "functionCallCandidates": [
-            "JS.CART",
             "JS.HUD",
-            "JS.MODAL"
+            "JS.MODAL",
+            "JS.CART"
           ],
           "publicFunctions": [
             "openItemDetail",
@@ -405,10 +420,10 @@
             "startGpsWatch"
           ],
           "functionCallCandidates": [
-            "JS.CAMERA",
             "JS.HUD",
-            "JS.MODAL",
-            "JS.GEO_SERVICES"
+            "JS.CAMERA",
+            "JS.GEO_SERVICES",
+            "JS.MODAL"
           ],
           "publicFunctions": [
             "recenterGoiania",
@@ -424,6 +439,7 @@
             "currentCityId",
             "flow",
             "gpsAccuracy",
+            "gpsFollowPausedUntil",
             "gpsTimestamp",
             "gpsWatchId",
             "hasRealLocation",
@@ -442,10 +458,10 @@
             "setVehicle"
           ],
           "functionCallCandidates": [
+            "JS.ICONS",
+            "JS.HUD",
             "JS.CAMERA",
             "JS.GEO_SERVICES",
-            "JS.HUD",
-            "JS.ICONS",
             "JS.MODAL"
           ],
           "publicFunctions": [
@@ -469,10 +485,10 @@
             "closePixScreen"
           ],
           "functionCallCandidates": [
-            "JS.HUD",
             "JS.ICONS",
-            "JS.MODAL",
-            "JS.TRANSPORT"
+            "JS.HUD",
+            "JS.TRANSPORT",
+            "JS.MODAL"
           ],
           "publicFunctions": [
             "openPixScreen",
@@ -491,8 +507,8 @@
           ],
           "functionCallCandidates": [
             "JS.GEO_SERVICES",
-            "JS.MISSION",
-            "JS.MODAL"
+            "JS.MODAL",
+            "JS.MISSION"
           ],
           "publicFunctions": [
             "finishFlow"
@@ -572,8 +588,8 @@
             "syncRenderVisibility"
           ],
           "functionCallCandidates": [
-            "JS.CAMERA",
-            "JS.GEO_TILES"
+            "JS.GEO_TILES",
+            "JS.CAMERA"
           ],
           "publicFunctions": [],
           "internalFunctions": [
@@ -626,8 +642,8 @@
             "bindCanvasEvents"
           ],
           "functionCallCandidates": [
-            "JS.CAMERA",
             "JS.HUD",
+            "JS.CAMERA",
             "JS.STORE_UI"
           ],
           "publicFunctions": [],
@@ -660,9 +676,9 @@
             "startMission"
           ],
           "functionCallCandidates": [
-            "JS.GEO_SERVICES",
             "JS.GEO_TILES",
-            "JS.HUD"
+            "JS.HUD",
+            "JS.GEO_SERVICES"
           ],
           "publicFunctions": [],
           "internalFunctions": [
@@ -684,9 +700,9 @@
             "validCartChange"
           ],
           "functionCallCandidates": [
-            "JS.MISSION",
+            "JS.STORE_UI",
             "JS.MODAL",
-            "JS.STORE_UI"
+            "JS.MISSION"
           ],
           "publicFunctions": [
             "changeCartDetail",
@@ -710,15 +726,15 @@
             "restoreMapPosition"
           ],
           "functionCallCandidates": [
-            "JS.CAMERA",
-            "JS.GEO_SERVICES",
             "JS.GEO_TILES",
             "JS.HUD",
-            "JS.MAP_EVENTS",
-            "JS.MAP_RENDER",
-            "JS.MODAL",
             "JS.STORE_DATA",
-            "JS.GPS"
+            "JS.CAMERA",
+            "JS.GPS",
+            "JS.GEO_SERVICES",
+            "JS.MODAL",
+            "JS.MAP_RENDER",
+            "JS.MAP_EVENTS"
           ],
           "publicFunctions": [],
           "internalFunctions": [
@@ -1040,13 +1056,12 @@
         }
       ],
       "release": {
-        "version": "1.0.23",
+        "version": "1.0.24",
         "changes": [
-          "Monitoramento GPS contínuo em primeiro plano",
-          "Localização independente da câmera",
-          "Validação de coordenadas, precisão e ordem temporal",
-          "Suspensão do GPS em segundo plano",
-          "Marcador exibido somente após localização real"
+          "Botão de acompanhamento GPS alternável",
+          "Pausa durante navegação manual",
+          "Retomada após 30 segundos de inatividade",
+          "Indicador visual de acompanhamento ativo ou pausado"
         ]
       },
       "componentStyles": [
@@ -1072,7 +1087,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 79,
+        "functionCount": 82,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1091,7 +1106,9 @@
             "currentCityId",
             "gpsWatchId",
             "gpsAccuracy",
-            "gpsTimestamp"
+            "gpsTimestamp",
+            "gpsFollowEnabled",
+            "gpsFollowPausedUntil"
           ],
           "camera": [
             "camX",
@@ -1145,7 +1162,7 @@
             "flow"
           ]
         },
-        "fieldCount": 48,
+        "fieldCount": 50,
         "persistence": "Camera center and zoom persisted locally under levaz.map.position.v1; other state remains in memory.",
         "referenceMethod": "Direct lexical state.field references; dynamic access and aliases not covered."
       }
@@ -1476,7 +1493,7 @@
       <button type="button" onclick="RotaApp.zoom(0.18)" title="Aproximar zoom" aria-label="Aproximar zoom" class="rpg-btn rpg-btn-dark pointer-events-auto w-10 h-10 flex items-center justify-center">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
       </button>
-      <button type="button" onclick="RotaApp.focusUser()" title="Aproximar na localização" aria-label="Aproximar na localização" class="rpg-btn rpg-btn-cyan pointer-events-auto w-10 h-10 flex items-center justify-center">
+      <button type="button" id="gpsFollowButton" onclick="RotaApp.focusUser()" title="Ativar acompanhamento GPS" aria-label="Ativar acompanhamento GPS" aria-pressed="false" class="rpg-btn rpg-btn-cyan pointer-events-auto w-10 h-10 flex items-center justify-center">
         <svg class="w-4 h-4 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
       </button>
       <button type="button" onclick="RotaApp.zoom(-0.18)" title="Afastar zoom" aria-label="Afastar zoom" class="rpg-btn rpg-btn-dark pointer-events-auto w-10 h-10 flex items-center justify-center">
@@ -2032,6 +2049,8 @@
         gpsWatchId: null,
         gpsAccuracy: null,
         gpsTimestamp: 0,
+        gpsFollowEnabled: false,
+        gpsFollowPausedUntil: 0,
         currentCityId: 'goiania',
         // STATE: camera
         camX: 0,
@@ -2501,12 +2520,14 @@
       }
 
       function zoom(delta) {
+        pauseGpsFollow();
         const step = delta * (state.targetZoom < 0.25 ? 0.35 : 1);
         state.targetZoom = Math.max(0.25, Math.min(2.2, state.targetZoom + step));
         scheduleTileZoomUpdate();
       }
 
       function setAnchor(coords, msg) {
+        pauseGpsFollow();
         state.anchorLatLng = [...coords];
         state.targetCamX = 0;
         state.targetCamY = 0;
@@ -2515,12 +2536,41 @@
         if (msg) toast(msg);
       }
 
-      function focusUser() {
+      function updateFollowButton() {
+        const button = document.getElementById('gpsFollowButton');
+        if (!button) return;
+        const enabled = state.gpsFollowEnabled;
+        const paused = enabled && (state.isPanning || state.pinchStartDist !== null || Date.now() < state.gpsFollowPausedUntil);
+        const label = !enabled ? 'Ativar acompanhamento GPS' : paused ? 'Acompanhamento pausado temporariamente' : 'Desativar acompanhamento GPS';
+        button.setAttribute('aria-pressed', String(enabled));
+        button.setAttribute('aria-label', label);
+        button.title = label;
+        button.style.outline = enabled ? '2px solid ' + (paused ? '#fbbf24' : '#34d399') : '';
+      }
+
+      function pauseGpsFollow() {
+        if (!state.gpsFollowEnabled) return;
+        state.gpsFollowPausedUntil = Date.now() + 30000;
+        updateFollowButton();
+      }
+
+      function syncGpsFollow() {
+        if (!state.gpsFollowEnabled || !state.hasRealLocation || state.isPanning || state.pinchStartDist !== null || Date.now() < state.gpsFollowPausedUntil) return;
         const pt = latLngToWorld(state.userLatLng);
         state.targetCamX = pt.x;
         state.targetCamY = pt.y;
-        state.targetZoom = 1;
-        toast('Focado na sua localização');
+        updateFollowButton();
+      }
+
+      function focusUser() {
+        state.gpsFollowEnabled = !state.gpsFollowEnabled;
+        state.gpsFollowPausedUntil = 0;
+        if (state.gpsFollowEnabled) {
+          if (!state.hasRealLocation) startGpsWatch();
+          syncGpsFollow();
+          toast(state.hasRealLocation ? 'Acompanhamento GPS ativado' : 'Acompanhamento ativado • aguardando GPS');
+        } else toast('Acompanhamento GPS desativado');
+        updateFollowButton();
       }
 
       function goHome() {
@@ -2815,6 +2865,8 @@
               if (!applyGpsPosition(pos) && !state.hasRealLocation) { toast('Localização inválida'); return; }
               setAnchor(state.userLatLng, 'Localização atualizada');
               state.targetZoom = 1.15;
+              state.gpsFollowPausedUntil = 0;
+              updateFollowButton();
               startGpsWatch();
             },
             err => { toast(err.code === 1 ? 'Permissão de localização negada' : 'Não foi possível obter a localização'); },
@@ -3572,6 +3624,7 @@
         if (document.hidden) { state.frameTime = null; return; }
         state.frameScale = state.frameTime === null ? 1 : Math.max(0, Math.min(3, (timestamp - state.frameTime) / (1000 / 60)));
         state.frameTime = timestamp;
+        syncGpsFollow();
         state.pulse += 0.06 * state.frameScale;
         state.camX = settleCameraValue(state.camX, state.targetCamX, 0.01);
         state.camY = settleCameraValue(state.camY, state.targetCamY, 0.01);
@@ -3605,11 +3658,13 @@
           if (gestureDistance > 3) state.panMoved = true;
           state.lastX = e.clientX;
           state.lastY = e.clientY;
+          pauseGpsFollow();
           state.targetCamX -= dx / state.zoom;
           state.targetCamY -= dy / state.zoom;
         });
 
         window.addEventListener('mouseup', () => {
+          if (state.isPanning && state.panMoved) pauseGpsFollow();
           state.isPanning = false;
         });
 
@@ -3740,12 +3795,14 @@
               if (gestureDistance > 3) state.panMoved = true;
               state.lastX = x;
               state.lastY = y;
+              pauseGpsFollow();
               state.targetCamX -= dx / state.zoom;
               state.targetCamY -= dy / state.zoom;
             } else if (e.touches.length === 2 && state.pinchStartDist) {
               const dx = e.touches[0].clientX - e.touches[1].clientX;
               const dy = e.touches[0].clientY - e.touches[1].clientY;
               const dist = Math.hypot(dx, dy);
+              pauseGpsFollow();
               const factor = dist / state.pinchStartDist;
               state.targetZoom = Math.max(0.25, Math.min(2.2, state.pinchStartZoom * factor));
               scheduleTileZoomUpdate();
@@ -3755,6 +3812,7 @@
         );
 
         canvas.addEventListener('touchend', (e) => {
+          if (state.pinchStartDist !== null || (state.isPanning && state.panMoved)) pauseGpsFollow();
           if (e.touches.length < 2) state.pinchStartDist = null;
           if (e.touches.length === 0) state.isPanning = false;
         });
