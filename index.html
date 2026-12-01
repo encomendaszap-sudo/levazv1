@@ -1184,11 +1184,11 @@
         }
       ],
       "release": {
-        "version": "1.0.70",
+        "version": "1.0.71",
         "changes": [
-          "Seleção de veículos em cartões horizontais com preço e capacidade",
-          "Campos de encomenda acessíveis com rótulos, exemplos e sugestões rápidas",
-          "Seleção de veículo sem reconstruir formulário ou perder posição"
+          "Etapas separadas para mercadoria e responsável",
+          "Validação obrigatória na etapa de responsável e instruções",
+          "Navegação entre cinco etapas preservando os dados"
         ]
       },
       "componentStyles": [
@@ -3817,7 +3817,8 @@
           1: 'Escolha o serviço',
           2: f.type + ' · Endereços',
           3: 'Dados da encomenda',
-          4: 'Confirmar pedido'
+          4: 'Responsável e instruções',
+          5: 'Confirmar pedido'
         };
 
         let bodyHtml = '';
@@ -3844,20 +3845,23 @@
           bodyHtml='<div class="levaz-cargo"><section><h3>Qual o tamanho da encomenda?</h3><p class="cargo-help">Escolha o veículo conforme o tamanho e peso.</p><div class="cargo-vehicles" role="group" aria-label="Tamanho da encomenda">'+Object.values(VEHICLES).map(v=>{
             const s=sizes[v.id], selected=f.vehicle===v.id;
             return '<button type="button" data-cargo-vehicle="'+v.id+'" aria-pressed="'+selected+'" onclick="RotaApp.setVehicle(\''+v.id+'\')" class="cargo-vehicle"><span class="cargo-vehicle-icon">'+svgIcon(v.kind,'w-8 h-8')+'</span><span class="cargo-vehicle-info"><strong>'+s[0]+' <small>· '+s[1]+'</small></strong><span>Até '+s[2]+'</span><span>Até '+s[3]+'</span></span><span class="cargo-vehicle-price"><strong>'+v.price.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+'</strong><span class="cargo-radio">'+svgIcon('check','w-3.5 h-3.5')+'</span></span></button>';
-          }).join('')+'</div><p class="cargo-help">Limites indicativos de capacidade.</p></section><section class="cargo-fields"><h3>Informações para o transporte</h3><div class="cargo-field"><label for="flowCargoItem">'+svgIcon('box','w-5 h-5')+' O que vamos transportar? <small>Opcional</small></label><input id="flowCargoItem" list="flowCargoOptions" maxlength="120" value="'+escapeHtml(f.item)+'" oninput="RotaApp._setFlowField(\'item\',this.value)" placeholder="Selecione ou digite a mercadoria"><datalist id="flowCargoOptions"><option value="Documentos"><option value="Roupas"><option value="Peças"><option value="Compras"><option value="Caixas"></datalist><div class="cargo-chips">'+['Documentos','Roupas','Peças','Compras','Caixas'].map(x=>'<button type="button" data-cargo-item="'+x+'" aria-pressed="'+(f.item===x)+'" onclick="RotaApp._setFlowField(\'item\',this.dataset.cargoItem);document.getElementById(\'flowCargoItem\').value=this.dataset.cargoItem">'+x+'</button>').join('')+'</div></div><div class="cargo-field"><label for="flowResponsible">'+svgIcon('user','w-5 h-5')+' Nome do responsável <small class="required">Obrigatório</small></label><p class="cargo-help" id="cargoResponsibleHelp">Quem estará no local para entregar ou receber a encomenda?</p><input id="flowResponsible" aria-describedby="cargoResponsibleHelp" required maxlength="120" value="'+escapeHtml(f.responsible)+'" oninput="RotaApp._setFlowField(\'responsible\',this.value)" placeholder="Ex.: Maria Silva" autocomplete="off"></div><div class="cargo-field"><label for="flowDriverNotes">'+svgIcon('list','w-5 h-5')+' Instruções ao motorista <small class="required">Obrigatório</small></label><p class="cargo-help" id="cargoNotesHelp">Como encontrar o local e com quem falar?</p><textarea id="flowDriverNotes" aria-describedby="cargoNotesHelp" required maxlength="1000" rows="3" oninput="RotaApp._setFlowField(\'driverNotes\',this.value)" placeholder="Ex.: portão azul, tocar interfone 02, procurar João na recepção.">'+escapeHtml(f.driverNotes)+'</textarea></div></section></div>';
+          }).join('')+'</div><p class="cargo-help">Limites indicativos de capacidade.</p></section><section class="cargo-fields"><h3>Informações para o transporte</h3><div class="cargo-field"><label for="flowCargoItem">'+svgIcon('box','w-5 h-5')+' O que vamos transportar? <small>Opcional</small></label><input id="flowCargoItem" list="flowCargoOptions" maxlength="120" value="'+escapeHtml(f.item)+'" oninput="RotaApp._setFlowField(\'item\',this.value)" placeholder="Selecione ou digite a mercadoria"><datalist id="flowCargoOptions"><option value="Documentos"><option value="Roupas"><option value="Peças"><option value="Compras"><option value="Caixas"></datalist><div class="cargo-chips">'+['Documentos','Roupas','Peças','Compras','Caixas'].map(x=>'<button type="button" data-cargo-item="'+x+'" aria-pressed="'+(f.item===x)+'" onclick="RotaApp._setFlowField(\'item\',this.dataset.cargoItem);document.getElementById(\'flowCargoItem\').value=this.dataset.cargoItem">'+x+'</button>').join('')+'</div></div></section></div>';
           footerHtml='<div class="flex gap-2"><button type="button" onclick="RotaApp.goFlowStep(2)" class="rpg-btn rpg-btn-dark px-4 py-3" aria-label="Voltar"><svg class="w-4 h-4 inline-block align-middle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-back"></use></svg></button><button type="button" onclick="RotaApp.goFlowStep(4)" class="rpg-btn rpg-btn-cyan flex-1 py-3 text-sm">Avançar <svg class="w-4 h-4 inline-block align-middle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-next"></use></svg></button></div>';
+        } else if(f.step===4) {
+          bodyHtml='<div class="levaz-cargo"><section class="cargo-fields"><div><h3>Quem estará no local?</h3><p class="cargo-help">Informe os dados para facilitar o atendimento do motorista.</p></div><div class="cargo-field"><label for="flowResponsible">'+svgIcon('user','w-5 h-5')+' Nome do responsável <small class="required">Obrigatório</small></label><p class="cargo-help" id="cargoResponsibleHelp">Quem estará no local para entregar ou receber a encomenda?</p><input id="flowResponsible" aria-describedby="cargoResponsibleHelp" required maxlength="120" value="'+escapeHtml(f.responsible)+'" oninput="RotaApp._setFlowField(\'responsible\',this.value)" placeholder="Ex.: Maria Silva" autocomplete="off"></div><div class="cargo-field"><label for="flowDriverNotes">'+svgIcon('list','w-5 h-5')+' Instruções ao motorista <small class="required">Obrigatório</small></label><p class="cargo-help" id="cargoNotesHelp">Como encontrar o local e com quem falar?</p><textarea id="flowDriverNotes" aria-describedby="cargoNotesHelp" required maxlength="1000" rows="3" oninput="RotaApp._setFlowField(\'driverNotes\',this.value)" placeholder="Ex.: portão azul, tocar interfone 02, procurar João na recepção.">'+escapeHtml(f.driverNotes)+'</textarea></div></section></div>';
+          footerHtml='<div class="flex gap-2"><button type="button" onclick="RotaApp.goFlowStep(3)" class="rpg-btn rpg-btn-dark px-4 py-3" aria-label="Voltar"><svg class="w-4 h-4 inline-block align-middle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-back"></use></svg></button><button type="button" onclick="RotaApp.goFlowStep(5)" class="rpg-btn rpg-btn-cyan flex-1 py-3 text-sm">Avançar <svg class="w-4 h-4 inline-block align-middle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-next"></use></svg></button></div>';
         } else {
           const v=VEHICLES[f.vehicle];
           bodyHtml='<div class="space-y-3 text-sm text-slate-200"><div class="rounded-xl bg-slate-800 p-3"><b>'+escapeHtml(f.type)+'</b><p>Coleta: '+escapeHtml(f.originText)+'</p><p>Entrega: '+escapeHtml(f.destText)+'</p>'+(f.type==='Troca'?'<p>Retorno: '+escapeHtml(f.thirdText)+'</p>':'')+'</div><div class="rounded-xl bg-slate-800 p-3"><p>'+escapeHtml(v.name)+' · '+v.price.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+'</p><p>Responsável: '+escapeHtml(f.responsible)+'</p><p>Instruções: '+escapeHtml(f.driverNotes)+'</p>'+(f.item?'<p>Mercadoria: '+escapeHtml(f.item)+'</p>':'')+'</div></div>';
-          footerHtml='<div class="flex gap-2"><button type="button" onclick="RotaApp.goFlowStep(3)" class="rpg-btn rpg-btn-dark px-3 py-3" aria-label="Voltar"><svg class="w-4 h-4 inline-block align-middle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-back"></use></svg></button><button type="button" onclick="RotaApp.openPixScreen()" class="rpg-btn rpg-btn-amber px-3 py-3">Pix</button><button type="button" onclick="RotaApp.finishFlow()" class="rpg-btn rpg-btn-cyan flex-1 py-3">Confirmar</button></div>';
+          footerHtml='<div class="flex gap-2"><button type="button" onclick="RotaApp.goFlowStep(4)" class="rpg-btn rpg-btn-dark px-3 py-3" aria-label="Voltar"><svg class="w-4 h-4 inline-block align-middle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-back"></use></svg></button><button type="button" onclick="RotaApp.openPixScreen()" class="rpg-btn rpg-btn-amber px-3 py-3">Pix</button><button type="button" onclick="RotaApp.finishFlow()" class="rpg-btn rpg-btn-cyan flex-1 py-3">Confirmar</button></div>';
         }
 
         openModal({
-          iconKind: f.step === 2 ? MISSION_META[f.type].icon : 'box',
+          iconKind: f.step === 2 ? MISSION_META[f.type].icon : f.step===4?'user':f.step===5?'check':'box',
           title: stepTitles[f.step] || 'Coleta e Entrega',
           body: bodyHtml,
           footer: footerHtml,
-          fullscreen: f.step === 2 || f.step === 3
+          fullscreen: f.step >= 2 && f.step <= 5
         });
         if (f.step === 2) renderFlowAddressHistory();
       }
@@ -3998,11 +4002,13 @@
         return '';
       }
       function goFlowStep(step) {
-        if (![1, 2, 3, 4].includes(step)) return;
+        if (![1, 2, 3, 4, 5].includes(step)) return;
         if (step >= 3) { const error = validateFlowAddresses(); if (error) { toast(error); return; } }
-        if(step===4){const error=validateFlowCargo();if(error){toast(error);document.getElementById(!state.flow.responsible.trim()?'flowResponsible':'flowDriverNotes')?.focus();return;}}
+        if(step===4&&!Object.prototype.hasOwnProperty.call(VEHICLES,state.flow.vehicle)){toast('Escolha o tamanho da encomenda');return;}
+        if(step===5){const error=validateFlowCargo();if(error){toast(error);document.getElementById(!state.flow.responsible.trim()?'flowResponsible':'flowDriverNotes')?.focus();return;}}
         state.flow.step = step;
         openDeliveryFlow();
+        const content=document.getElementById('modalContent');if(content)content.scrollTop=0;
       }
 
       let flowSearchSequence = 0;
@@ -4073,7 +4079,7 @@
       function openPixScreen() {
         const error = validateFlowAddresses();
         if (error) { toast(error); state.flow.step = 2; openDeliveryFlow(); return; }
-        const cargoError=validateFlowCargo();if(cargoError){toast(cargoError);goFlowStep(3);return;}
+        const cargoError=validateFlowCargo();if(cargoError){toast(cargoError);goFlowStep(4);return;}
         const chosen = VEHICLES[state.flow.vehicle] || VEHICLES.moto;
         openModal({
           iconKind: 'pix',
@@ -4109,7 +4115,7 @@
         const f = state.flow;
         const error = validateFlowAddresses();
         if (error) { toast(error); f.step = 2; openDeliveryFlow(); return; }
-        const cargoError=validateFlowCargo();if(cargoError){toast(cargoError);goFlowStep(3);return;}
+        const cargoError=validateFlowCargo();if(cargoError){toast(cargoError);goFlowStep(4);return;}
         const dest = [...f.destLatLng];
 
         const itemLabel = f.item.trim() ? ` • ${f.item.trim()}` : '';
