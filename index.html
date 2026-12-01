@@ -1179,7 +1179,7 @@
         }
       ],
       "release": {
-        "version": "1.0.212",
+        "version": "1.0.213",
         "changes": [
           "Avatar e setas dos marcadores agrupados padronizados com os individuais",
           "Ponta do balão agrupado alinhada à esquerda no padrão dos marcadores individuais",
@@ -2400,6 +2400,8 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
 #modalContent:has(.driver-destination){padding:0 12px 12px;scroll-padding-top:54px}#modalBox:has(.driver-destination) #modalHandle{padding-top:7px;padding-bottom:5px}#modalBox:has(.driver-destination) #modalDragHeader{padding:3px 12px 7px}#modalBox:has(.driver-destination) #modalHeading{font-size:16px}.driver-destination{gap:3px}.destination-search{gap:6px;padding:5px 0 7px;background:#0f172a}.destination-search input{height:42px;padding:0 11px;border-radius:10px;font-size:16px;outline:none}.destination-search input:focus{border-color:#38bdf8;box-shadow:0 0 0 1px #38bdf833}.destination-search button{width:42px;height:42px;flex:none;display:grid;place-items:center;padding:0;border:1px solid #475569;border-radius:10px}.destination-search button svg{width:22px;height:22px}.driver-destination h3{font-size:11px;line-height:16px;text-transform:uppercase;letter-spacing:.055em;margin:9px 0 2px;font-weight:700}.destination-row{gap:4px;min-height:48px}.destination-choice{gap:8px;padding:6px 0;min-height:48px}.destination-choice svg{width:20px;height:20px}.destination-choice span{gap:2px}.destination-choice strong{font-size:14px;line-height:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.destination-choice small{font-size:11px;line-height:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.destination-choice b{font-size:11px}.destination-favorite{width:32px;height:36px;flex:none;background:transparent;padding:0;color:#fbbf24;font-size:20px}.destination-choice:active,.destination-search button:active{background:#1e3a50}
 
 #modalBox:has(.driver-destination) #modalHandle,#modalBox:has(.driver-destination) #modalDragHeader{display:none}#modalContent:has(.driver-destination){padding:0 8px 8px}.destination-search{position:sticky;top:0;padding:6px 0;gap:5px}.destination-search input{padding-right:36px}.destination-search #driverDestClear{position:absolute;right:96px;top:12px;width:30px;height:30px;border:0;background:transparent;color:#94a3b8}.destination-search #driverDestClear[hidden]{display:none!important}.destination-search #driverDestClear svg{width:17px;height:17px}.destination-search #driverDestClose{color:#94a3b8;background:transparent;border-color:#334155}.destination-search #driverDestClose svg{width:20px;height:20px}
+
+#driverNavigationPanel{top:auto;bottom:calc(112px + env(safe-area-inset-bottom,0px));transition:width .2s,padding .2s;z-index:29}#driverNavigationPanel.nav-minimized{width:44px;height:44px;left:14px;translate:none;padding:0;border-radius:50%;justify-content:center}#driverNavigationPanel.nav-minimized>div{width:100%;height:100%;justify-content:center;cursor:pointer}#driverNavigationPanel.nav-minimized span,#driverNavigationPanel.nav-minimized>button{display:none}#driverNavigationPanel>div{cursor:pointer}
 </style>
 </head>
 <body class="w-screen h-screen overflow-hidden bg-slate-950"><section id="roleShell" aria-label="Acesso LevaZ"><div class="role-wrap"><h1>LevaZ</h1><p>Carregando acesso…</p></div></section><button id="roleSwitch" hidden type="button" aria-label="Configurações rápidas" aria-expanded="false" title="Configurações rápidas"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 2-1 3-3 1-3-1-1 3 2 2v4l-2 2 1 3 3-1 3 1 1 3h4l1-3 3-1 3 1 1-3-2-2v-4l2-2-1-3-3 1-3-1-1-3z"/><circle cx="12" cy="12" r="3"/></svg></button><div id="quickSettings" hidden role="group" aria-label="Configurações rápidas"></div>
@@ -3441,8 +3443,9 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
       function syncGpsFollow() {
         if (!state.gpsFollowEnabled || ['unavailable', 'stale'].includes(gpsQuality()) || state.isPanning || state.pinchStartDist !== null || Date.now() < state.gpsFollowPausedUntil) return;
         const pt = latLngToWorld(visualGpsPosition());
-        state.targetCamX = pt.x;
-        state.targetCamY = pt.y;
+        const offset=navRotationActive()?innerHeight*.20/Math.max(.02,state.targetZoom):0;
+        state.targetCamX = pt.x-Math.sin(navAngle)*offset;
+        state.targetCamY = pt.y-Math.cos(navAngle)*offset;
         updateFollowButton();
       }
 
@@ -5907,8 +5910,7 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
       function drawUserMarker(w, h) {
         if (!state.hasRealLocation) return;
         const pt = latLngToWorld(visualGpsPosition());
-        const sx = w * 0.5 + (pt.x - state.camX) * state.zoom;
-        const sy = h * 0.5 + (pt.y - state.camY) * state.zoom;
+        const dx=(pt.x-state.camX)*state.zoom,dy=(pt.y-state.camY)*state.zoom;const sx=w/2+dx*Math.cos(navAngle)+dy*Math.sin(navAngle),sy=h/2-dx*Math.sin(navAngle)+dy*Math.cos(navAngle);
 
         ctx.save();
         const quality = gpsQuality();
@@ -5930,7 +5932,7 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
         ctx.arc(sx, sy, pulseR, 0, Math.PI * 2);
         ctx.stroke();
 
-        const heading=visualGpsHeading();
+        if(navRotationActive()){ctx.translate(sx,sy);ctx.beginPath();ctx.moveTo(0,-19);ctx.lineTo(13,15);ctx.lineTo(0,8);ctx.lineTo(-13,15);ctx.closePath();ctx.fillStyle="#38bdf8";ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2.5;ctx.stroke();ctx.restore();return;}const heading=visualGpsHeading();
         if(heading!==null&&quality!=='stale'){
           ctx.save();ctx.translate(sx,sy);ctx.rotate(heading);ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(9,-19);ctx.lineTo(0,-23);ctx.lineTo(-9,-19);ctx.closePath();ctx.fillStyle='#38bdf8';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.lineJoin='round';ctx.stroke();ctx.restore();
         }
@@ -5979,9 +5981,13 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
       function renderScene() {
         const w = window.innerWidth;
         const h = window.innerHeight;
-        drawMap(w, h);
-        if(driverOffer&&driverMapActive())drawDriverOffer(w,h);else if(driverNav&&driverMapActive())drawDriverNavigation(w,h);else drawRoute(w, h);updateAcceptedMarker(w,h);
-        drawUserMarker(w, h);
+        const rotating=navRotationActive();const heading=visualGpsHeading();const target=rotating?(heading??navAngle):0;navAngle+=Math.atan2(Math.sin(target-navAngle),Math.cos(target-navAngle))*.14;if(!rotating&&Math.abs(navAngle)<.005)navAngle=0;
+        if(Math.abs(navAngle)>.001){const d=Math.ceil(Math.hypot(w,h));ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-navAngle);ctx.translate(-d/2,-d/2);drawMap(d,d);ctx.restore();ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-navAngle);ctx.translate(-w/2,-h/2);}else drawMap(w,h);
+        if(driverOffer&&driverMapActive())drawDriverOffer(w,h);else if(driverNav&&driverMapActive())drawDriverNavigation(w,h);else drawRoute(w,h);
+        if(Math.abs(navAngle)>.001)ctx.restore();
+        updateAcceptedMarker(w,h);
+        if(Math.abs(navAngle)>.001){for(const m of document.querySelectorAll('.driverPickupMarker,.completed-pickup-marker')){const x=parseFloat(m.style.left)-w/2,y=parseFloat(m.style.top)-h/2;if(Number.isFinite(x)&&Number.isFinite(y)){const px=w/2+x*Math.cos(navAngle)+y*Math.sin(navAngle),py=h/2-x*Math.sin(navAngle)+y*Math.cos(navAngle);m.style.left=px+'px';m.style.top=py+'px';m.hidden=px<0||px>w||py<0||py>h;}}}
+        drawUserMarker(w,h);
         if(!driverMapActive())drawStores(w, h);
         drawParticles(w, h);
       }
@@ -6491,7 +6497,7 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
         const root=document.getElementById('modalContent');root.querySelector('[data-week-prev]').onclick=()=>openDriverEarnings(offset-1);root.querySelector('[data-week-next]').onclick=()=>{if(offset<0)openDriverEarnings(offset+1);};root.querySelectorAll('[data-earn-day]').forEach(b=>b.onclick=()=>openDriverEarnings(offset,Number(b.dataset.earnDay)));root.querySelector('[data-earn-all]').onclick=()=>openDriverEarnings(offset);
       }
       
-      let driverNav=null;
+      let driverNav=null,navAngle=0;function navRotationActive(){return !!(driverNav&&!driverNav.overview&&!driverOffer&&driverMapActive()&&state.gpsFollowEnabled&&!state.isPanning&&state.pinchStartDist===null&&Date.now()>=state.gpsFollowPausedUntil);}
       function openDriverDestination(){
         openModal({iconKind:'pin',title:'Para onde vamos?',fullscreen:true,body:'<div class="driver-destination"><div class="destination-search"><input id="driverDestInput" placeholder="Para onde vamos?" autocomplete="off"><button id="driverDestClear" type="button" aria-label="Limpar busca" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button><button id="driverDestGoogle" type="button" aria-label="Buscar no Google" title="Buscar no Google"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg></button><button id="driverDestClose" type="button" aria-label="Fechar busca"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg></button></div><div id="driverDestResults"></div></div>'});
         const input=document.getElementById('driverDestInput'),host=document.getElementById('driverDestResults');let seq=0;
@@ -6501,12 +6507,12 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
         const google=async()=>{const q=input.value.trim();if(q.length<3){toast('Digite pelo menos 3 caracteres');return;}const n=++seq;host.textContent='Buscando no Google…';try{const rows=await searchGooglePlaces(q);if(n!==seq||!host.isConnected)return;render();group('Google Maps',rows.sort((a,b)=>dist(a)-dist(b)));if(!rows.length)toast('Nenhum resultado no Google');}catch(e){if(n===seq&&host.isConnected){render();toast('Busca Google indisponível');}}};
         const clear=document.getElementById("driverDestClear");input.oninput=()=>{clear.hidden=!input.value;render();};clear.onclick=()=>{input.value="";input.oninput();input.focus();};document.getElementById("driverDestClose").onclick=closeModal;input.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();google();}};document.getElementById('driverDestGoogle').onclick=google;render();input.focus({preventScroll:true});
       }
-      function stopDriverNavigation(){if(driverNav?.overviewTimer)clearTimeout(driverNav.overviewTimer);if(driverNav?.overview){state.gpsFollowEnabled=true;state.gpsFollowPausedUntil=0;}driverNav=null;document.getElementById('driverNavigationPanel')?.remove();}
+      function stopDriverNavigation(){if(driverNav?.overviewTimer)clearTimeout(driverNav.overviewTimer);if(driverNav?.panelTimer)clearTimeout(driverNav.panelTimer);if(driverNav?.overview){state.gpsFollowEnabled=true;state.gpsFollowPausedUntil=0;}driverNav=null;document.getElementById('driverNavigationPanel')?.remove();}
       async function refreshDriverNavigation(n){if(n!==driverNav||n.loading)return;n.loading=true;n.lastRequest=Date.now();n.origin=[...state.userLatLng];try{const c=[n.origin,n.dest].map(p=>p[1]+','+p[0]).join(';');const res=await fetch('https://router.project-osrm.org/route/v1/driving/'+c+'?overview=full&geometries=geojson&steps=true');if(!res.ok)throw Error('route');const route=(await res.json()).routes?.[0];if(!route?.geometry?.coordinates?.length)throw Error('route');if(n!==driverNav)return;n.line=route.geometry.coordinates.map(p=>[p[1],p[0]]);n.meters=route.distance;n.seconds=route.duration;n.steps=route.legs.flatMap(l=>l.steps||[]);n.failed=false;n.progress=0;n.projected=null;if(!n.previewed){n.previewed=true;showDriverRouteOverview(n);}}catch(_){if(n!==driverNav)return;n.failed=true;}finally{n.loading=false;if(n===driverNav)updateDriverNavigation();}}
       function finishDriverRouteOverview(n){if(n!==driverNav||!n.overview)return;clearTimeout(n.overviewTimer);n.overview=false;state.targetZoom=n.followZoom;state.gpsFollowEnabled=true;state.gpsFollowPausedUntil=0;syncGpsFollow();}
       function showDriverRouteOverview(n){const points=n.line.map(latLngToWorld);let minX=Infinity,minY=Infinity,maxX=-Infinity,maxY=-Infinity;for(const p of points){minX=Math.min(minX,p.x);maxX=Math.max(maxX,p.x);minY=Math.min(minY,p.y);maxY=Math.max(maxY,p.y);}n.followZoom=Math.max(.8,state.targetZoom||1);n.overview=true;n.previewOrigin=[...state.userLatLng];state.gpsFollowEnabled=false;state.targetZoom=Math.max(.02,Math.min(1.3,(innerWidth-70)/Math.max(1,maxX-minX),Math.max(80,innerHeight-280)/Math.max(1,maxY-minY)));state.targetCamX=(minX+maxX)/2;state.targetCamY=(minY+maxY)/2;n.overviewTimer=setTimeout(()=>finishDriverRouteOverview(n),7000);}
       function updateDriverNavigation(){const n=driverNav;if(!n||!driverMapActive()||!state.hasRealLocation)return;const panel=document.getElementById('driverNavigationPanel');if(!panel)return;const direct=distanceMeters(state.userLatLng,n.dest);if(n.overview&&state.gpsAccuracy<=35&&distanceMeters(n.previewOrigin,state.userLatLng)>Math.max(20,state.gpsAccuracy))finishDriverRouteOverview(n);let nearest=Infinity,index=0,projected=null;if(n.line){const u=state.userLatLng,scale=Math.cos(u[0]*Math.PI/180);for(let i=0;i<n.line.length-1;i++){const a=n.line[i],b=n.line[i+1],dx=(b[1]-a[1])*scale,dy=b[0]-a[0],den=dx*dx+dy*dy,t=den?Math.max(0,Math.min(1,((u[1]-a[1])*scale*dx+(u[0]-a[0])*dy)/den)):0;const p=[a[0]+t*(b[0]-a[0]),a[1]+t*(b[1]-a[1])],d=distanceMeters(u,p);if(d<nearest){nearest=d;index=i+t;projected=p;}}if(state.gpsAccuracy<=50&&nearest<=Math.max(35,state.gpsAccuracy)&&index>=(n.progress||0)){n.progress=index;n.projected=projected;}}let remaining=direct;if(n.line&&n.projected){const i=Math.floor(n.progress);remaining=0;if(i+1<n.line.length){remaining=distanceMeters(n.projected,n.line[i+1]);for(let j=i+2;j<n.line.length;j++)remaining+=distanceMeters(n.line[j-1],n.line[j]);}}const arrived=direct<30&&state.gpsAccuracy<=30;panel.querySelector('small').textContent=arrived?'Você chegou ao destino':n.loading?'Calculando rota…':n.failed?'Rota indisponível · tentando novamente':(remaining/1000).toFixed(1).replace('.',',')+' km restantes · '+Math.max(1,Math.round(n.seconds*remaining/Math.max(1,n.meters)/60))+' min estimados';if(!arrived&&!n.loading&&state.gpsAccuracy<=50&&Date.now()-n.lastRequest>30000&&(nearest>80||n.failed))refreshDriverNavigation(n);}
-      function startDriverNavigation(p){if(!state.hasRealLocation||gpsQuality()==='stale'){startGpsWatch();toast('Aguarde a localização GPS');return;}rememberFlowAddress({...p,label:p.name||p.label});closeModal();closeDriverOffer();stopDriverNavigation();const n=driverNav={dest:[...p.coords],name:p.name||p.label,loading:false,lastRequest:0};const panel=document.createElement('section');panel.id='driverNavigationPanel';panel.innerHTML='<div>'+svgIcon('route')+'<span><strong>'+escapeHtml(n.name)+'</strong><small>Calculando rota…</small></span></div><button aria-label="Encerrar navegação">'+svgIcon('close')+'</button>';panel.querySelector('button').onclick=stopDriverNavigation;document.body.append(panel);state.gpsFollowEnabled=true;state.gpsFollowPausedUntil=0;syncGpsFollow();refreshDriverNavigation(n);}
+      function startDriverNavigation(p){if(!state.hasRealLocation||gpsQuality()==='stale'){startGpsWatch();toast('Aguarde a localização GPS');return;}rememberFlowAddress({...p,label:p.name||p.label});closeModal();closeDriverOffer();stopDriverNavigation();const n=driverNav={dest:[...p.coords],name:p.name||p.label,loading:false,lastRequest:0};const panel=document.createElement('section');panel.id='driverNavigationPanel';panel.innerHTML='<div>'+svgIcon('route')+'<span><strong>'+escapeHtml(n.name)+'</strong><small>Calculando rota…</small></span></div><button aria-label="Encerrar navegação">'+svgIcon('close')+'</button>';panel.querySelector('button').onclick=stopDriverNavigation;document.body.append(panel);panel.querySelector("div").onclick=()=>{panel.classList.remove("nav-minimized");clearTimeout(n.panelTimer);n.panelTimer=setTimeout(()=>panel.classList.add("nav-minimized"),10000);};n.panelTimer=setTimeout(()=>panel.classList.add("nav-minimized"),10000);state.gpsFollowEnabled=true;state.gpsFollowPausedUntil=0;syncGpsFollow();refreshDriverNavigation(n);}
       function drawDriverNavigation(w,h){const n=driverNav;if(!n)return;const screen=p=>{const q=latLngToWorld(p);return [w/2+(q.x-state.camX)*state.zoom,h/2+(q.y-state.camY)*state.zoom];};ctx.save();if(n.line){ctx.beginPath();const visible=!n.overview&&n.projected?[n.projected,...n.line.slice(Math.floor(n.progress)+1)]:n.line;visible.forEach((p,i)=>{const [x,y]=screen(p);i?ctx.lineTo(x,y):ctx.moveTo(x,y);});ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle='#0f172a';ctx.lineWidth=10;ctx.stroke();ctx.strokeStyle='#38bdf8';ctx.lineWidth=6;ctx.stroke();}const [x,y]=screen(n.dest);ctx.beginPath();ctx.arc(x,y,12,0,Math.PI*2);ctx.fillStyle='#059669';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.stroke();ctx.restore();}
 function openDriverTab(tab){
         if(!driverMapActive())return;
