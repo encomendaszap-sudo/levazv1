@@ -306,7 +306,6 @@
           "id": "JS.CAMERA",
           "functions": [
             "pickTileZoom",
-            "warmupTilesAroundAnchor",
             "scheduleTileZoomUpdate",
             "zoom",
             "setAnchor",
@@ -326,7 +325,6 @@
           ],
           "internalFunctions": [
             "pickTileZoom",
-            "warmupTilesAroundAnchor",
             "scheduleTileZoomUpdate",
             "setAnchor"
           ],
@@ -1018,11 +1016,11 @@
         }
       ],
       "release": {
-        "version": "1.0.19",
+        "version": "1.0.20",
         "changes": [
-          "Animações normalizadas pelo tempo entre quadros",
-          "Suspensão do Canvas quando a página está oculta",
-          "Retomada sem acumular tempo em segundo plano"
+          "Remoção do pré-carregamento fixo de 49 tiles por nível de zoom",
+          "Solicitação de tiles conforme a área visível e margem existente",
+          "Renderização de apenas um nível de tiles por quadro"
         ]
       },
       "componentStyles": [
@@ -1048,7 +1046,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 75,
+        "functionCount": 74,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -2462,27 +2460,11 @@
         return 11;
       }
 
-      function warmupTilesAroundAnchor(tz) {
-        const n = Math.pow(2, tz);
-        const cLat = (state.anchorLatLng[0] * Math.PI) / 180;
-        const cTx = Math.floor(((state.anchorLatLng[1] + 180) / 360) * n);
-        const cTy = Math.floor(((1 - Math.log(Math.tan(cLat) + 1 / Math.cos(cLat)) / Math.PI) / 2) * n);
-        for (let dy = -3; dy <= 3; dy++) {
-          for (let dx = -3; dx <= 3; dx++) {
-            getTile(cTx + dx, cTy + dy, tz);
-          }
-        }
-      }
-
+      // Os tiles são solicitados apenas pela área visível em drawTileLayer.
       function scheduleTileZoomUpdate() {
         clearTimeout(state.zoomSettleTimer);
-        const targetTz = pickTileZoom(Math.max(0.025, state.targetZoom));
-        warmupTilesAroundAnchor(targetTz);
-
         state.zoomSettleTimer = setTimeout(() => {
-          const settledTz = pickTileZoom(Math.max(0.025, state.zoom));
-          warmupTilesAroundAnchor(settledTz);
-          state.activeTileZoom = settledTz;
+          state.activeTileZoom = pickTileZoom(Math.max(0.025, state.targetZoom));
         }, 180);
       }
 
@@ -3185,12 +3167,8 @@
         bCtx.fillStyle = '#050814';
         bCtx.fillRect(0, 0, w, h);
 
-        drawTileLayer(bCtx, w, h, state.activeTileZoom);
-
         const desiredTz = pickTileZoom(Math.max(0.025, state.zoom));
-        if (desiredTz !== state.activeTileZoom) {
-          drawTileLayer(bCtx, w, h, desiredTz);
-        }
+        drawTileLayer(bCtx, w, h, desiredTz);
 
         ctx.drawImage(state.mapBufferCanvas, 0, 0, w, h);
         state.hasMapBuffer = true;
