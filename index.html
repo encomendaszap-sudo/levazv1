@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.148",
+        "version": "1.0.149",
         "changes": [
+          "Atualização compartilhada de distância e chegada nos diálogos do motorista",
           "Mapa sem indicador online e destaque de distância, chegada e fechamento na oferta",
           "Histórico de permanência com encerramento por saída, finalização ou cancelamento",
           "Contador persistente de permanência no local de coleta",
@@ -6383,7 +6384,15 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();navigateBack()}});
       }
       function closeQuickSettings(){document.getElementById('quickSettings').hidden=true;document.getElementById('roleSwitch').setAttribute('aria-expanded','false');}
-      let driverOffer=null,driverAccepted=null;
+      let driverOffer=null,driverAccepted=null,offerRefreshBusy=false;
+      async function refreshVisibleOffer(){
+        const card=document.getElementById('driverOfferCard'),o=driverAccepted||driverOffer;
+        if(!card||!o||!driverMapActive()||gpsQuality()!=='good'||offerRefreshBusy)return;
+        offerRefreshBusy=true;
+        try{const points=[state.userLatLng,o.pickup,o.dest];const response=await fetch('https://router.project-osrm.org/route/v1/driving/'+points.map(p=>p[1]+','+p[0]).join(';')+'?overview=false');if(!response.ok)throw Error('route');const route=(await response.json()).routes?.[0];if(!route?.legs?.length)throw Error('route');if(!card.isConnected||(driverAccepted||driverOffer)!==o)return;
+        card.querySelector('[data-km]').textContent=(route.legs[0].distance/1000).toFixed(1)+' km';card.querySelector('[data-eta]').textContent=Math.max(1,Math.round(route.legs[0].duration/60))+' min';card.querySelector('[data-route-total]').textContent='Percurso total: '+(route.distance/1000).toFixed(1)+' km · estimativa atualizada';['#offerPickup','#offerDest'].forEach((id,i)=>{const leg=route.legs[i];if(leg)card.querySelector(id).textContent=Math.round(leg.duration/60)+' min · '+(leg.distance/1000).toFixed(1)+' km · ponto simulado';});
+        }catch(_){if(card.isConnected){card.querySelector('[data-km]').textContent='—';card.querySelector('[data-eta]').textContent='—';card.querySelector('[data-route-total]').textContent='Rota temporariamente indisponível';}}finally{offerRefreshBusy=false;}
+      }
       function saveAccepted(){try{if(driverAccepted)localStorage.setItem("levaz.driver.accepted",JSON.stringify(driverAccepted));else localStorage.removeItem("levaz.driver.accepted");}catch(_){}}
       function restoreAccepted(){try{const o=JSON.parse(localStorage.getItem("levaz.driver.accepted")||"null");if(o&&Array.isArray(o.pickup)&&o.customer&&typeof o.details==="string"){o.id=o.id||crypto.randomUUID();driverAccepted=o;saveAccepted();}}catch(_){}}
       function stopPickupDwell(o,reason){if(!o?.arrivedAt)return true;const end=Date.now(),event={id:o.id+":"+o.arrivedAt,orderId:o.id,stage:"pickup",location:o.pickup,locationName:o.pickupName,startedAt:new Date(o.arrivedAt).toISOString(),endedAt:new Date(end).toISOString(),durationMs:Math.max(0,end-o.arrivedAt),reason};try{localStorage.setItem("levaz.dwell."+event.id,JSON.stringify(event));}catch(_){toast("Não foi possível salvar o tempo de permanência");return false;}o.dwellHistory=[...(o.dwellHistory||[]),event];o.lastDwellMs=event.durationMs;o.arrivedAt=0;saveAccepted();return true;}
@@ -6423,7 +6432,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         if(!driverAccepted||!driverMapActive())return;
         closeDriverOffer();const o=driverAccepted,card=document.createElement('section');card.id='driverOfferCard';card.setAttribute('aria-label','Pedido aceito');card.classList.add('offer-accepted');
         card.innerHTML=o.details;
-        card.querySelector('.offer-head span').textContent='Pedido aceito';const dwell=document.createElement('div');dwell.id='pickupDwell';dwell.hidden=true;dwell.innerHTML='<div><b>Tempo no local</b><small>No local de coleta</small></div><strong>00:00:00</strong>';card.querySelector('#offerMetrics').after(dwell);card.querySelector('[data-offer-customer]').textContent=o.customer.name;
+        card.querySelector('.offer-head span').textContent='Pedido aceito';if(!card.querySelector('[data-km]'))card.querySelector('#offerMetrics').innerHTML='<div><small>Distância até coleta</small><strong data-km>—</strong></div><div><small>Chegada estimada</small><strong data-eta>—</strong></div><small data-route-total>Calculando rota…</small>';const dwell=document.createElement('div');dwell.id='pickupDwell';dwell.hidden=true;dwell.innerHTML='<div><b>Tempo no local</b><small>No local de coleta</small></div><strong>00:00:00</strong>';card.querySelector('#offerMetrics').after(dwell);card.querySelector('[data-offer-customer]').textContent=o.customer.name;card.querySelectorAll('.offer-stop').forEach((stop,i)=>{let el=stop.querySelector('.offer-closing');if(!el){el=document.createElement('span');el.className='offer-closing';stop.lastElementChild.append(el);}el.textContent='Fechamento: '+((i===0?o.pickupClosing:o.destClosing)||'não informado');});
         const dismiss=card.querySelector('[data-dismiss]');dismiss.setAttribute('aria-label','Fechar detalhes');dismiss.onclick=closeDriverOffer;
         const action=card.querySelector('[data-interest]');action.textContent='Coletar';action.onclick=()=>openPickupCamera(o);
         const navRow=document.createElement('div');navRow.className='offer-nav-row';
@@ -6434,7 +6443,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         select.onchange=()=>{try{localStorage.setItem('levaz.driver.navigation',select.value);}catch(_){}refreshNav();};
         nav.onclick=()=>{const coords=encodeURIComponent(o.pickup.join(','));const url=select.value==='waze'?'https://waze.com/ul?ll='+coords+'&navigate=yes':'https://www.google.com/maps/dir/?api=1&destination='+coords+'&travelmode=driving&dir_action=navigate';window.open(url,'_blank','noopener,noreferrer');};
         const picker=document.createElement('div');picker.className='offer-nav-picker';picker.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';picker.append(select);navRow.append(nav,picker);action.before(navRow);
-        card.querySelector(':scope > small').textContent='Pedido simulado · sem integração com servidor';document.body.appendChild(card);updatePickupDwell();
+        card.querySelector(':scope > small').textContent='Pedido simulado · sem integração com servidor';document.body.appendChild(card);updatePickupDwell();refreshVisibleOffer();
       }
       function fitDriverOffer(){
         if(!driverOffer)return;const card=document.getElementById('driverOfferCard');if(!card)return;
@@ -6482,7 +6491,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         b.onclick=e=>{if(suppress&&e.detail!==0){suppress=false;return;}suppress=false;openQuickSettings()};
         document.addEventListener('pointerdown',e=>{if(!e.target.closest('#roleSwitch,#quickSettings'))closeQuickSettings()});
       }
-      function initRoles(){try{const saved=localStorage.getItem('levaz.demo.role');if(Object.hasOwn(ROLE_PROFILES,saved))demoRole=saved}catch(_){}restoreDriverSession();restoreAccepted();setInterval(updatePickupDwell,1000);bindQuickSettings();bindDriverPanelGesture();roleScreen();updateDriverClock();setInterval(updateDriverClock,1000);initBackNavigation()}
+      function initRoles(){try{const saved=localStorage.getItem('levaz.demo.role');if(Object.hasOwn(ROLE_PROFILES,saved))demoRole=saved}catch(_){}restoreDriverSession();restoreAccepted();setInterval(updatePickupDwell,1000);setInterval(refreshVisibleOffer,30000);bindQuickSettings();bindDriverPanelGesture();roleScreen();updateDriverClock();setInterval(updateDriverClock,1000);initBackNavigation()}
       window.addEventListener('DOMContentLoaded',()=>{init();initRoles()});
       // LEVAZ MODULE: JS.ROLE_DEMO | END
       window.addEventListener('resize', () => {
