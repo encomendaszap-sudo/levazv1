@@ -1,0 +1,7 @@
+{
+  "status": "success",
+  "exit_code": 0,
+  "run_id": "46563504121",
+  "commit": "14ea87c203e0771d0f8e7cd87bc1a33da9364768",
+  "output": "\nadded 130 packages in 11s\n\n> build\n> vite build\n\n\u001b[36mvite v6.4.6 \u001b[32mbuilding for production...\u001b[36m\u001b[39m\ntransforming...\n\u001b[32m\u2713\u001b[39m 28 modules transformed.\nrendering chunks...\ncomputing gzip size...\n\u001b[2mdist/\u001b[22m\u001b[32mindex.html                 \u001b[39m\u001b[1m\u001b[2m 17.84 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m \u2502 gzip:  5.14 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[2massets/\u001b[22m\u001b[35mindex-BlTPtBub.css  \u001b[39m\u001b[1m\u001b[2m 24.89 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m \u2502 gzip:  5.52 kB\u001b[22m\n\u001b[2mdist/\u001b[22m\u001b[2massets/\u001b[22m\u001b[36mindex-Dd7KACUq.js   \u001b[39m\u001b[1m\u001b[2m204.07 kB\u001b[22m\u001b[1m\u001b[22m\u001b[2m \u2502 gzip: 64.48 kB\u001b[22m\n\u001b[32m\u2713 built in 1.15s\u001b[39m\ndist/assets/index-Dd7KACUq.js\ndist/assets/index-BlTPtBub.css\ndist/index.html\n"
+}
