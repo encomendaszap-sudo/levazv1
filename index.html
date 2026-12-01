@@ -201,7 +201,8 @@
           "functions": [],
           "functionCallCandidates": [],
           "publicFunctions": [],
-          "internalFunctions": []
+          "internalFunctions": [],
+          "stateFieldReferences": []
         },
         {
           "id": "JS.ICONS",
@@ -212,14 +213,16 @@
           "publicFunctions": [],
           "internalFunctions": [
             "svgIcon"
-          ]
+          ],
+          "stateFieldReferences": []
         },
         {
           "id": "JS.STATE",
           "functions": [],
           "functionCallCandidates": [],
           "publicFunctions": [],
-          "internalFunctions": []
+          "internalFunctions": [],
+          "stateFieldReferences": []
         },
         {
           "id": "JS.GEO_TILES",
@@ -236,6 +239,13 @@
             "worldToLatLng",
             "getTile",
             "detectNearestCity"
+          ],
+          "stateFieldReferences": [
+            "anchorLatLng",
+            "camX",
+            "camY",
+            "currentCityId",
+            "tiles"
           ]
         },
         {
@@ -258,6 +268,14 @@
             "toast",
             "addParticles",
             "rewardPlayer"
+          ],
+          "stateFieldReferences": [
+            "coins",
+            "currentCityId",
+            "level",
+            "particles",
+            "toastTimer",
+            "xp"
           ]
         },
         {
@@ -275,6 +293,10 @@
             "createNearbyStores",
             "loadMarkerPhoto",
             "refreshStoresPositions"
+          ],
+          "stateFieldReferences": [
+            "markerImages",
+            "stores"
           ]
         },
         {
@@ -304,6 +326,16 @@
             "warmupTilesAroundAnchor",
             "scheduleTileZoomUpdate",
             "setAnchor"
+          ],
+          "stateFieldReferences": [
+            "activeTileZoom",
+            "anchorLatLng",
+            "targetCamX",
+            "targetCamY",
+            "targetZoom",
+            "userLatLng",
+            "zoom",
+            "zoomSettleTimer"
           ]
         },
         {
@@ -319,7 +351,15 @@
             "openOrdersList",
             "openProfile"
           ],
-          "internalFunctions": []
+          "internalFunctions": [],
+          "stateFieldReferences": [
+            "coins",
+            "currentCityId",
+            "level",
+            "orders",
+            "userAvatarUrl",
+            "xp"
+          ]
         },
         {
           "id": "JS.STORE_UI",
@@ -346,7 +386,13 @@
             "toggleFavoriteStore",
             "openStoresList"
           ],
-          "internalFunctions": []
+          "internalFunctions": [],
+          "stateFieldReferences": [
+            "cart",
+            "favoriteStores",
+            "likedStores",
+            "stores"
+          ]
         },
         {
           "id": "JS.GPS",
@@ -365,7 +411,14 @@
             "focusCity",
             "locateUser"
           ],
-          "internalFunctions": []
+          "internalFunctions": [],
+          "stateFieldReferences": [
+            "currentCityId",
+            "flow",
+            "hasRealLocation",
+            "targetZoom",
+            "userLatLng"
+          ]
         },
         {
           "id": "JS.TRANSPORT",
@@ -392,7 +445,10 @@
             "searchFlowField",
             "setVehicle"
           ],
-          "internalFunctions": []
+          "internalFunctions": [],
+          "stateFieldReferences": [
+            "flow"
+          ]
         },
         {
           "id": "JS.PIX",
@@ -412,7 +468,10 @@
             "copyPix",
             "closePixScreen"
           ],
-          "internalFunctions": []
+          "internalFunctions": [],
+          "stateFieldReferences": [
+            "flow"
+          ]
         },
         {
           "id": "JS.TRANSPORT_SUBMIT",
@@ -427,7 +486,12 @@
           "publicFunctions": [
             "finishFlow"
           ],
-          "internalFunctions": []
+          "internalFunctions": [],
+          "stateFieldReferences": [
+            "anchorLatLng",
+            "flow",
+            "stores"
+          ]
         },
         {
           "id": "JS.GEO_SERVICES",
@@ -440,6 +504,11 @@
           "internalFunctions": [
             "geocodeAddress",
             "computeRoute"
+          ],
+          "stateFieldReferences": [
+            "anchorLatLng",
+            "routePoints",
+            "userLatLng"
           ]
         },
         {
@@ -460,7 +529,8 @@
             "renderTemplate",
             "openModal",
             "bindModalGestures"
-          ]
+          ],
+          "stateFieldReferences": []
         },
         {
           "id": "JS.MAP_RENDER",
@@ -492,6 +562,29 @@
             "drawParticles",
             "renderScene",
             "loop"
+          ],
+          "stateFieldReferences": [
+            "activeMapChipId",
+            "activeTileZoom",
+            "anchorLatLng",
+            "camX",
+            "camY",
+            "favoriteStores",
+            "hasMapBuffer",
+            "likedStores",
+            "mapBufferCanvas",
+            "mapBufferCtx",
+            "mapChipExpand",
+            "markerImages",
+            "particles",
+            "pulse",
+            "routePoints",
+            "stores",
+            "targetCamX",
+            "targetCamY",
+            "targetZoom",
+            "userLatLng",
+            "zoom"
           ]
         },
         {
@@ -507,6 +600,24 @@
           "publicFunctions": [],
           "internalFunctions": [
             "bindCanvasEvents"
+          ],
+          "stateFieldReferences": [
+            "activeMapChipId",
+            "camX",
+            "camY",
+            "favoriteStores",
+            "isPanning",
+            "lastX",
+            "lastY",
+            "likedStores",
+            "panMoved",
+            "pinchStartDist",
+            "pinchStartZoom",
+            "stores",
+            "targetCamX",
+            "targetCamY",
+            "targetZoom",
+            "zoom"
           ]
         },
         {
@@ -522,6 +633,12 @@
           "publicFunctions": [],
           "internalFunctions": [
             "startMission"
+          ],
+          "stateFieldReferences": [
+            "flow",
+            "orders",
+            "questTimer",
+            "routePoints"
           ]
         },
         {
@@ -541,7 +658,11 @@
             "changeCart",
             "sendStoreOrder"
           ],
-          "internalFunctions": []
+          "internalFunctions": [],
+          "stateFieldReferences": [
+            "cart",
+            "stores"
+          ]
         },
         {
           "id": "JS.INIT",
@@ -561,6 +682,14 @@
           "internalFunctions": [
             "resize",
             "init"
+          ],
+          "stateFieldReferences": [
+            "anchorLatLng",
+            "flow",
+            "hasRealLocation",
+            "stores",
+            "userAvatarUrl",
+            "userLatLng"
           ]
         },
         {
@@ -632,7 +761,8 @@
             "sendStoreOrder": "JS.CART",
             "closeModal": "JS.MODAL",
             "_setFlowField": "JS.TRANSPORT"
-          }
+          },
+          "stateFieldReferences": []
         },
         {
           "id": "HTML.TEMPLATE.PROFILE_BODY",
@@ -861,11 +991,11 @@
         }
       ],
       "release": {
-        "version": "1.0.11",
+        "version": "1.0.12",
         "changes": [
-          "Contrato público RotaApp documentado por módulo",
-          "Funções públicas e internas identificadas",
-          "Comentários de responsabilidade na interface pública"
+          "Estado compartilhado organizado em nove grupos",
+          "Inventário de campos e referências por módulo",
+          "Estrutura e valores de execução preservados"
         ]
       },
       "componentStyles": [
@@ -894,6 +1024,71 @@
         "functionCount": 65,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
+      },
+      "stateInventory": {
+        "groups": {
+          "player": [
+            "level",
+            "xp",
+            "coins"
+          ],
+          "location": [
+            "anchorLatLng",
+            "userLatLng",
+            "userAvatarUrl",
+            "hasRealLocation",
+            "currentCityId"
+          ],
+          "camera": [
+            "camX",
+            "camY",
+            "targetCamX",
+            "targetCamY",
+            "zoom",
+            "targetZoom",
+            "activeTileZoom",
+            "zoomSettleTimer"
+          ],
+          "gesture": [
+            "isPanning",
+            "panMoved",
+            "lastX",
+            "lastY",
+            "pinchStartDist",
+            "pinchStartZoom"
+          ],
+          "render": [
+            "pulse",
+            "tiles",
+            "markerImages",
+            "mapBufferCanvas",
+            "mapBufferCtx",
+            "hasMapBuffer"
+          ],
+          "stores": [
+            "stores",
+            "activeMapChipId",
+            "mapChipExpand",
+            "cart",
+            "likedStores",
+            "favoriteStores"
+          ],
+          "orders": [
+            "orders"
+          ],
+          "effects": [
+            "particles",
+            "routePoints",
+            "questTimer",
+            "toastTimer"
+          ],
+          "transport": [
+            "flow"
+          ]
+        },
+        "fieldCount": 40,
+        "persistence": "In-memory only; no session persistence added.",
+        "referenceMethod": "Direct lexical state.field references; dynamic access and aliases not covered."
       }
     }
   </script>
@@ -1766,14 +1961,17 @@
       // LEVAZ MODULE: JS.ICONS | END
       // LEVAZ MODULE: JS.STATE | BEGIN
       const state = {
+        // STATE: player
         level: 4,
         xp: 65,
         coins: 240,
+        // STATE: location
         anchorLatLng: [...GOIANIA_CENTER],
         userLatLng: [...GOIANIA_CENTER],
         userAvatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=240&q=80',
         hasRealLocation: false,
         currentCityId: 'goiania',
+        // STATE: camera
         camX: 0,
         camY: 0,
         targetCamX: 0,
@@ -1782,24 +1980,28 @@
         targetZoom: 1,
         activeTileZoom: MAP_ZOOM,
         zoomSettleTimer: null,
+        // STATE: gesture
         isPanning: false,
         panMoved: false,
         lastX: 0,
         lastY: 0,
         pinchStartDist: null,
         pinchStartZoom: 1,
+        // STATE: render
         pulse: 0,
         tiles: {},
         markerImages: {},
         mapBufferCanvas: null,
         mapBufferCtx: null,
         hasMapBuffer: false,
+        // STATE: stores
         stores: [],
         activeMapChipId: null,
         mapChipExpand: 0,
         cart: {},
         likedStores: {},
         favoriteStores: {},
+        // STATE: orders
         orders: [
           {
             id: 'PED-104',
@@ -1810,10 +2012,12 @@
             time: 'Hoje, 14:20'
           }
         ],
+        // STATE: effects
         particles: [],
         routePoints: null,
         questTimer: null,
         toastTimer: null,
+        // STATE: transport
         flow: {
           step: 1,
           type: 'Coleta',
