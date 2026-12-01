@@ -485,14 +485,68 @@
           "dependencies": [
             "JS.MODAL"
           ]
+        },
+        {
+          "id": "HTML.TEMPLATE.PRODUCT_PHOTO",
+          "domIds": [
+            "tpl-product-photo"
+          ],
+          "dependencies": [
+            "JS.MODAL"
+          ]
+        },
+        {
+          "id": "HTML.TEMPLATE.PRODUCT_GALLERY",
+          "domIds": [
+            "tpl-product-gallery"
+          ],
+          "dependencies": [
+            "JS.MODAL"
+          ]
+        },
+        {
+          "id": "HTML.TEMPLATE.PRODUCT_DETAIL",
+          "domIds": [
+            "tpl-product-detail"
+          ],
+          "dependencies": [
+            "JS.MODAL"
+          ]
+        },
+        {
+          "id": "HTML.TEMPLATE.PRODUCT_FOOTER",
+          "domIds": [
+            "tpl-product-footer"
+          ],
+          "dependencies": [
+            "JS.MODAL"
+          ]
+        },
+        {
+          "id": "HTML.TEMPLATE.STORE_QUICK",
+          "domIds": [
+            "tpl-store-quick"
+          ],
+          "dependencies": [
+            "JS.MODAL"
+          ]
+        },
+        {
+          "id": "HTML.TEMPLATE.STORE_LIST_CARD",
+          "domIds": [
+            "tpl-store-list-card"
+          ],
+          "dependencies": [
+            "JS.MODAL"
+          ]
         }
       ],
       "release": {
-        "version": "1.0.4",
+        "version": "1.0.5",
         "changes": [
-          "Templates de seleção de tipo e veículo",
-          "Templates dos cartões de pedidos",
-          "Separação das telas de transporte"
+          "Templates de detalhes e galeria de produtos",
+          "Controles do carrinho no detalhe",
+          "Cartões e lista de lojas"
         ]
       }
     }
@@ -1164,6 +1218,94 @@
                   </template>
   <!-- LEVAZ MODULE: HTML.TEMPLATE.ORDERS_CARD | END -->
 
+  <!-- LEVAZ MODULE: HTML.TEMPLATE.PRODUCT_PHOTO | BEGIN -->
+  <template id="tpl-product-photo">
+                            <button type="button" onclick="RotaApp.openItemDetail('{{slot0}}','{{slot1}}',{{slot2}})" class="rounded-xl overflow-hidden border {{slot3}} bg-slate-950 h-14">
+                              <img src="{{slot4}}" alt="Foto {{slot5}} de {{slot6}}" onerror="this.onerror=null;this.src='https://placehold.co/200x140/1e293b/94a3b8?text=Foto';" class="w-full h-full object-cover" />
+                            </button>
+                          </template>
+  <!-- LEVAZ MODULE: HTML.TEMPLATE.PRODUCT_PHOTO | END -->
+  <!-- LEVAZ MODULE: HTML.TEMPLATE.PRODUCT_GALLERY | BEGIN -->
+  <template id="tpl-product-gallery"><div class="grid grid-cols-3 gap-2">
+                      {{slot0}}
+                    </div></template>
+  <!-- LEVAZ MODULE: HTML.TEMPLATE.PRODUCT_GALLERY | END -->
+  <!-- LEVAZ MODULE: HTML.TEMPLATE.PRODUCT_DETAIL | BEGIN -->
+  <template id="tpl-product-detail">
+            <div class="space-y-3">
+              <div class="rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-950">
+                <img src="{{slot0}}" alt="{{slot1}}" onerror="this.onerror=null;this.src='https://placehold.co/600x400/1e293b/38bdf8?text=Item';" class="w-full h-44 object-cover" />
+              </div>
+              {{slot2}}
+              <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-3 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-semibold text-sky-300">{{slot3}} • {{slot4}}</span>
+                  <span class="text-sm font-bold text-emerald-400">R$ {{slot5}}</span>
+                </div>
+                <p class="text-[13px] text-slate-300 leading-relaxed">{{slot6}}</p>
+              </div>
+            </div>
+          </template>
+  <!-- LEVAZ MODULE: HTML.TEMPLATE.PRODUCT_DETAIL | END -->
+  <!-- LEVAZ MODULE: HTML.TEMPLATE.PRODUCT_FOOTER | BEGIN -->
+  <template id="tpl-product-footer">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2">
+                <button type="button" onclick="RotaApp.changeCartDetail('{{slot0}}','{{slot1}}',{{slot2}},-1)" class="rpg-btn rpg-btn-dark w-9 h-9 text-base">-</button>
+                <span class="w-6 text-center text-sm font-bold text-white">{{slot3}}</span>
+                <button type="button" onclick="RotaApp.changeCartDetail('{{slot4}}','{{slot5}}',{{slot6}},1)" class="rpg-btn rpg-btn-cyan w-9 h-9 text-base">+</button>
+              </div>
+              <button type="button" onclick="RotaApp.openSingleStore('{{slot7}}')" class="rpg-btn rpg-btn-emerald px-4 py-2.5 text-[13px]">
+                Voltar para a Loja
+              </button>
+            </div>
+          </template>
+  <!-- LEVAZ MODULE: HTML.TEMPLATE.PRODUCT_FOOTER | END -->
+  <!-- LEVAZ MODULE: HTML.TEMPLATE.STORE_QUICK | BEGIN -->
+  <template id="tpl-store-quick">
+            <div class="space-y-3">
+              <div class="flex items-center gap-3 bg-slate-800/80 border border-slate-700/75 rounded-2xl p-3">
+                <img src="{{slot0}}" alt="{{slot1}}" onerror="this.onerror=null;this.src='https://placehold.co/160x160/1e293b/f8fafc?text=Loja';" class="w-14 h-14 rounded-2xl object-cover border-2 shrink-0" style="border-color:{{slot2}}" />
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-bold text-sky-300">{{slot3}}</span>
+                    <span class="text-xs text-slate-400">•</span>
+                    <span class="text-xs text-slate-300">{{slot4}}</span>
+                  </div>
+                  <p class="text-xs text-slate-300 mt-1 leading-snug">{{slot5}}</p>
+                  <p class="text-[11px] text-emerald-300 mt-1 font-semibold">Responsável: {{slot6}} • 4.9 ★</p>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="RotaApp.openSingleStore('{{slot7}}')" class="rpg-btn rpg-btn-cyan py-2.5 px-2 text-xs flex flex-col items-center justify-center gap-1">
+                  <span>Visitar</span>
+                </button>
+                <button type="button" onclick="RotaApp.toggleLikeStore('{{slot8}}')" class="rpg-btn {{slot9}} py-2.5 px-2 text-xs flex flex-col items-center justify-center gap-1">
+                  <span>{{slot10}}</span>
+                </button>
+                <button type="button" onclick="RotaApp.toggleFavoriteStore('{{slot11}}')" class="rpg-btn {{slot12}} py-2.5 px-2 text-xs flex flex-col items-center justify-center gap-1">
+                  <span>{{slot13}}</span>
+                </button>
+              </div>
+            </div>
+          </template>
+  <!-- LEVAZ MODULE: HTML.TEMPLATE.STORE_QUICK | END -->
+  <!-- LEVAZ MODULE: HTML.TEMPLATE.STORE_LIST_CARD | BEGIN -->
+  <template id="tpl-store-list-card">
+                <button type="button" onclick="RotaApp.openSingleStore('{{slot0}}')" class="w-full text-left bg-slate-800/80 hover:bg-slate-800 border border-slate-700/70 rounded-2xl p-3 flex items-center justify-between gap-3 transition">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <img src="{{slot1}}" alt="{{slot2}}" onerror="this.onerror=null;this.src='https://placehold.co/120x120/1e293b/f8fafc?text=Loja';" class="w-11 h-11 rounded-xl object-cover border border-slate-600 shrink-0" />
+                    <div class="min-w-0">
+                      <p class="text-[13px] font-bold text-white truncate">{{slot3}}</p>
+                      <p class="text-xs text-slate-300 truncate">{{slot4}} • {{slot5}}</p>
+                    </div>
+                  </div>
+                  <span class="text-xs font-bold text-sky-300 shrink-0">Abrir →</span>
+                </button>
+              </template>
+  <!-- LEVAZ MODULE: HTML.TEMPLATE.STORE_LIST_CARD | END -->
+
   <script>
     const RotaApp = (() => {
       const canvas = document.getElementById('gameCanvas');
@@ -1769,52 +1911,19 @@
         const safeIdx = Math.max(0, Math.min(photos.length - 1, photoIdx));
         const activePhoto = photos[safeIdx];
 
+        const galleryHtml = photos.length > 1
+                  ? renderTemplate('tpl-product-gallery', {slot0: photos
+                        .map(
+                          (p, idx) => renderTemplate('tpl-product-photo', {slot0: store.id, slot1: item.id, slot2: idx, slot3: idx === safeIdx ? 'border-sky-400 ring-2 ring-sky-400/30' : 'border-slate-700 opacity-75 hover:opacity-100', slot4: p, slot5: idx + 1, slot6: item.name})
+                        )
+                        .join('')})
+                  : '';
+
         openModal({
           iconKind: store.icon,
           title: item.name,
-          body: `
-            <div class="space-y-3">
-              <div class="rounded-2xl overflow-hidden border border-slate-700/80 bg-slate-950">
-                <img src="${activePhoto}" alt="${item.name}" onerror="this.onerror=null;this.src='https://placehold.co/600x400/1e293b/38bdf8?text=Item';" class="w-full h-44 object-cover" />
-              </div>
-              ${
-                photos.length > 1
-                  ? `<div class="grid grid-cols-3 gap-2">
-                      ${photos
-                        .map(
-                          (p, idx) => `
-                            <button type="button" onclick="RotaApp.openItemDetail('${store.id}','${item.id}',${idx})" class="rounded-xl overflow-hidden border ${
-                              idx === safeIdx ? 'border-sky-400 ring-2 ring-sky-400/30' : 'border-slate-700 opacity-75 hover:opacity-100'
-                            } bg-slate-950 h-14">
-                              <img src="${p}" alt="Foto ${idx + 1} de ${item.name}" onerror="this.onerror=null;this.src='https://placehold.co/200x140/1e293b/94a3b8?text=Foto';" class="w-full h-full object-cover" />
-                            </button>
-                          `
-                        )
-                        .join('')}
-                    </div>`
-                  : ''
-              }
-              <div class="bg-slate-800/80 border border-slate-700/70 rounded-2xl p-3 space-y-1.5">
-                <div class="flex items-center justify-between gap-2">
-                  <span class="text-xs font-semibold text-sky-300">${store.name} • ${item.info}</span>
-                  <span class="text-sm font-bold text-emerald-400">R$ ${item.price.toFixed(2)}</span>
-                </div>
-                <p class="text-[13px] text-slate-300 leading-relaxed">${item.desc}</p>
-              </div>
-            </div>
-          `,
-          footer: `
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2">
-                <button type="button" onclick="RotaApp.changeCartDetail('${store.id}','${item.id}',${safeIdx},-1)" class="rpg-btn rpg-btn-dark w-9 h-9 text-base">-</button>
-                <span class="w-6 text-center text-sm font-bold text-white">${qty}</span>
-                <button type="button" onclick="RotaApp.changeCartDetail('${store.id}','${item.id}',${safeIdx},1)" class="rpg-btn rpg-btn-cyan w-9 h-9 text-base">+</button>
-              </div>
-              <button type="button" onclick="RotaApp.openSingleStore('${store.id}')" class="rpg-btn rpg-btn-emerald px-4 py-2.5 text-[13px]">
-                Voltar para a Loja
-              </button>
-            </div>
-          `
+          body: renderTemplate('tpl-product-detail', {slot0: activePhoto, slot1: item.name, slot2: galleryHtml, slot3: store.name, slot4: item.info, slot5: item.price.toFixed(2), slot6: item.desc}),
+          footer: renderTemplate('tpl-product-footer', {slot0: store.id, slot1: item.id, slot2: safeIdx, slot3: qty, slot4: store.id, slot5: item.id, slot6: safeIdx, slot7: store.id})
         });
       }
 
@@ -1943,38 +2052,7 @@
         openModal({
           iconKind: store.icon,
           title: store.name,
-          body: `
-            <div class="space-y-3">
-              <div class="flex items-center gap-3 bg-slate-800/80 border border-slate-700/75 rounded-2xl p-3">
-                <img src="${store.photo}" alt="${store.name}" onerror="this.onerror=null;this.src='https://placehold.co/160x160/1e293b/f8fafc?text=Loja';" class="w-14 h-14 rounded-2xl object-cover border-2 shrink-0" style="border-color:${store.accent}" />
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="text-xs font-bold text-sky-300">${store.tag}</span>
-                    <span class="text-xs text-slate-400">•</span>
-                    <span class="text-xs text-slate-300">${store.district || 'Goiânia'}</span>
-                  </div>
-                  <p class="text-xs text-slate-300 mt-1 leading-snug">${store.line}</p>
-                  <p class="text-[11px] text-emerald-300 mt-1 font-semibold">Responsável: ${store.npc} • 4.9 ★</p>
-                </div>
-              </div>
-
-              <div class="grid grid-cols-3 gap-2">
-                <button type="button" onclick="RotaApp.openSingleStore('${store.id}')" class="rpg-btn rpg-btn-cyan py-2.5 px-2 text-xs flex flex-col items-center justify-center gap-1">
-                  <span>Visitar</span>
-                </button>
-                <button type="button" onclick="RotaApp.toggleLikeStore('${store.id}')" class="rpg-btn ${
-                  liked ? 'rpg-btn-emerald ring-1 ring-emerald-400/50' : 'rpg-btn-dark'
-                } py-2.5 px-2 text-xs flex flex-col items-center justify-center gap-1">
-                  <span>${liked ? 'Curtido' : 'Curtir'}</span>
-                </button>
-                <button type="button" onclick="RotaApp.toggleFavoriteStore('${store.id}')" class="rpg-btn ${
-                  favorited ? 'rpg-btn-amber ring-1 ring-amber-300/60 text-amber-200' : 'rpg-btn-dark'
-                } py-2.5 px-2 text-xs flex flex-col items-center justify-center gap-1">
-                  <span>${favorited ? 'Favorito' : 'Favoritar'}</span>
-                </button>
-              </div>
-            </div>
-          `
+          body: renderTemplate('tpl-store-quick', {slot0: store.photo, slot1: store.name, slot2: store.accent, slot3: store.tag, slot4: store.district || 'Goiânia', slot5: store.line, slot6: store.npc, slot7: store.id, slot8: store.id, slot9: liked ? 'rpg-btn-emerald ring-1 ring-emerald-400/50' : 'rpg-btn-dark', slot10: liked ? 'Curtido' : 'Curtir', slot11: store.id, slot12: favorited ? 'rpg-btn-amber ring-1 ring-amber-300/60 text-amber-200' : 'rpg-btn-dark', slot13: favorited ? 'Favorito' : 'Favoritar'})
         });
       }
 
@@ -2004,18 +2082,7 @@
           title: 'Lojas no Mapa',
           body: state.stores
             .map(
-              (s) => `
-                <button type="button" onclick="RotaApp.openSingleStore('${s.id}')" class="w-full text-left bg-slate-800/80 hover:bg-slate-800 border border-slate-700/70 rounded-2xl p-3 flex items-center justify-between gap-3 transition">
-                  <div class="flex items-center gap-3 min-w-0">
-                    <img src="${s.photo}" alt="${s.name}" onerror="this.onerror=null;this.src='https://placehold.co/120x120/1e293b/f8fafc?text=Loja';" class="w-11 h-11 rounded-xl object-cover border border-slate-600 shrink-0" />
-                    <div class="min-w-0">
-                      <p class="text-[13px] font-bold text-white truncate">${s.name}</p>
-                      <p class="text-xs text-slate-300 truncate">${s.tag} • ${s.npc}</p>
-                    </div>
-                  </div>
-                  <span class="text-xs font-bold text-sky-300 shrink-0">Abrir →</span>
-                </button>
-              `
+              (s) => renderTemplate('tpl-store-list-card', {slot0: s.id, slot1: s.photo, slot2: s.name, slot3: s.name, slot4: s.tag, slot5: s.npc})
             )
             .join('')
         });
