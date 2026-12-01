@@ -1184,8 +1184,9 @@
         }
       ],
       "release": {
-        "version": "1.0.103",
+        "version": "1.0.104",
         "changes": [
+          "Administração com resumo local e rodapé de versão sincronizado ao manifesto",
           "Navegação voltar do Android, troca de perfil e correção de referência no formulário",
           "Menus de perfis redesenhados com resposta ao toque e transições rápidas",
           "Login demonstrativo persistente com seis perfis e ativação de serviço do motorista",
@@ -1984,6 +1985,18 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 #roleShell .role-top button{font-size:11px;padding:7px 10px;min-height:36px;border-radius:9px}
 #roleShell .role-card{background:#24364b;border:1px solid #41566c}
 @media(prefers-reduced-motion:reduce){#roleShell button{transition:none!important}#roleShell button:active{transform:none}}
+#roleShell.admin-shell .role-wrap{min-height:calc(100dvh - 36px);display:flex;flex-direction:column;gap:12px}
+#roleShell .admin-overview{background:#20354a;border:1px solid #41566c;border-radius:14px;padding:12px}
+#roleShell .admin-overview-title{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;font-size:14px}
+#roleShell .admin-overview-title small{font-size:11px;color:#cbd5e1}
+#roleShell .admin-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+#roleShell .admin-metrics>div{background:#14263a;border-radius:9px;padding:8px;display:grid;gap:3px}
+#roleShell .admin-metrics b{font-size:22px;color:#7dd3fc;line-height:1.1}
+#roleShell .admin-metrics>div:last-child b{color:#fdba74}
+#roleShell .admin-metrics span{font-size:11px;color:#cbd5e1}
+#roleShell .admin-menu-title{font-size:14px;color:#e2e8f0;margin:0}
+#roleShell .admin-footer{margin-top:auto;padding:14px 0 max(8px,env(safe-area-inset-bottom));border-top:1px solid #334155;display:flex;flex-wrap:wrap;justify-content:space-between;gap:5px 10px;font-size:11px;color:#94a3b8}
+#roleShell .admin-footer b,#roleShell .admin-footer strong{color:#e2e8f0}
 </style>
 </head>
 <body class="w-screen h-screen overflow-hidden bg-slate-950"><section id="roleShell" aria-label="Acesso LevaZ"><div class="role-wrap"><h1>LevaZ</h1><p>Carregando acesso…</p></div></section><button id="roleSwitch" hidden type="button">Trocar perfil</button>
@@ -5881,9 +5894,17 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         const wrap=document.querySelector('#roleShell .role-wrap');
         if(wrap&&!window.matchMedia('(prefers-reduced-motion: reduce)').matches&&wrap.animate)wrap.animate([{opacity:.65,transform:'translateX(9px)'},{opacity:1,transform:'translateX(0)'}],{duration:160,easing:'cubic-bezier(.2,.75,.25,1)'});
       }
+      function adminFooter(){
+        const version=JSON.parse(document.getElementById('levaz-manifest').textContent).release.version;
+        return '<footer class="admin-footer"><span><strong>LevaZ</strong> · Administração geral</span><span>Versão <b>'+escapeHtml(version)+'</b> · Demonstração</span></footer>';
+      }
+      function adminOverview(){
+        const orders=state.orders,active=orders.filter(isActiveOrder).length,pending=orders.filter(hasPendingPayment).length;
+        return '<section class="admin-overview"><div class="admin-overview-title"><strong>Visão geral</strong><small>Dados locais</small></div><div class="admin-metrics"><div><b>'+orders.length+'</b><span>Pedidos</span></div><div><b>'+active+'</b><span>Ativos</span></div><div><b>'+pending+'</b><span>Pix pendente</span></div></div></section><h2 class="admin-menu-title">Gerenciamento</h2>';
+      }
       function roleScreen(){
         const shell=document.getElementById('roleShell'),sw=document.getElementById('roleSwitch');
-        roleSubpage=false;shell.hidden=false;sw.hidden=true;requestAnimationFrame(animateRolePage);
+        roleSubpage=false;shell.hidden=false;sw.hidden=true;shell.classList.toggle('admin-shell',demoRole==='admin');requestAnimationFrame(animateRolePage);
         if(!demoRole){shell.innerHTML='<div class="role-wrap"><h1>LevaZ</h1><p>Escolha seu perfil de acesso</p><div class="role-grid">'+Object.entries(ROLE_PROFILES).map(([key,[name,desc,icon]])=>'<button type="button" data-role="'+key+'"><span class="role-tile-icon" aria-hidden="true">'+ROLE_SYMBOLS[key]+'</span><strong>'+name+'</strong><small>'+desc+'</small></button>').join('')+'</div><p>Ambiente de demonstração · sem autenticação real</p></div>';shell.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{demoRole=b.dataset.role;driverService=false;storeRole(demoRole);roleScreen()});return;}
         if(demoRole==='client'){shell.hidden=true;sw.hidden=false;return;}
         const [name,desc,icon,items]=ROLE_PROFILES[demoRole];
@@ -5898,8 +5919,8 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
           thumb.onpointercancel=()=>{start=null;thumb.style.transform=''};
           thumb.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();activate()}};
         }else{
-          shell.innerHTML='<div class="role-wrap">'+top+'<p>'+desc+' · demonstração</p>'+(demoRole==='driver'?'<div class="role-card"><strong>🟢 Serviço ativo</strong><p>Disponível para receber solicitações de exemplo</p></div>':'')+'<div class="role-grid">'+items.map(([label,detail],i)=>'<button type="button" data-module="'+i+'"><span class="role-tile-icon" aria-hidden="true">'+(MODULE_SYMBOLS[label]||'›')+'</span><strong>'+label+'</strong><small>'+detail+'</small></button>').join('')+'</div>'+(demoRole==='merchant'?'<button data-client>Voltar à área do cliente</button>':'')+'</div>';
-          shell.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>{const [label,detail]=items[Number(b.dataset.module)];if(label==='Encerrar serviço'){driverService=false;roleScreen();return;}if(label==='Novo pedido'||label==='Pedidos'){roleReturn=true;shell.hidden=true;sw.hidden=false;if(label==='Novo pedido')startNewOrder();else{showDemoOrders=true;openOrdersList()}return;}roleSubpage=true;shell.querySelector('.role-wrap').innerHTML=top+'<div class="role-card"><h2>'+label+'</h2><p>'+detail+'</p><p>Área demonstrativa. Integração e cadastro real ainda não implementados.</p><button data-back>Voltar</button></div>';animateRolePage();shell.querySelector('[data-back]').onclick=roleScreen;shell.querySelector('[data-switch]').onclick=chooseRole;});
+          shell.innerHTML='<div class="role-wrap">'+top+'<p>'+desc+' · demonstração</p>'+(demoRole==='admin'?adminOverview():'')+(demoRole==='driver'?'<div class="role-card"><strong>🟢 Serviço ativo</strong><p>Disponível para receber solicitações de exemplo</p></div>':'')+'<div class="role-grid">'+items.map(([label,detail],i)=>'<button type="button" data-module="'+i+'"><span class="role-tile-icon" aria-hidden="true">'+(MODULE_SYMBOLS[label]||'›')+'</span><strong>'+label+'</strong><small>'+detail+'</small></button>').join('')+'</div>'+(demoRole==='merchant'?'<button data-client>Voltar à área do cliente</button>':'')+(demoRole==='admin'?adminFooter():'')+'</div>';
+          shell.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>{const [label,detail]=items[Number(b.dataset.module)];if(label==='Encerrar serviço'){driverService=false;roleScreen();return;}if(label==='Novo pedido'||label==='Pedidos'){roleReturn=true;shell.hidden=true;sw.hidden=false;if(label==='Novo pedido')startNewOrder();else{showDemoOrders=true;openOrdersList()}return;}roleSubpage=true;shell.querySelector('.role-wrap').innerHTML=top+'<div class="role-card"><h2>'+label+'</h2><p>'+detail+'</p><p>Área demonstrativa. Integração e cadastro real ainda não implementados.</p><button data-back>Voltar</button></div>'+(demoRole==='admin'?adminFooter():'');animateRolePage();shell.querySelector('[data-back]').onclick=roleScreen;shell.querySelector('[data-switch]').onclick=chooseRole;});
           const client=shell.querySelector('[data-client]');if(client)client.onclick=()=>{demoRole='client';storeRole(demoRole);roleScreen()};
         }
         shell.querySelector('[data-switch]').onclick=chooseRole;
