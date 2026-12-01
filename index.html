@@ -539,14 +539,41 @@
           "dependencies": [
             "JS.MODAL"
           ]
+        },
+        {
+          "id": "HTML.TEMPLATE.STORE_PRODUCT_CARD",
+          "domIds": [
+            "tpl-store-product-card"
+          ],
+          "dependencies": [
+            "JS.MODAL"
+          ]
+        },
+        {
+          "id": "HTML.TEMPLATE.STORE_LIKE_ICON",
+          "domIds": [
+            "tpl-store-like-icon"
+          ],
+          "dependencies": [
+            "JS.MODAL"
+          ]
+        },
+        {
+          "id": "HTML.TEMPLATE.STORE_FAVORITE_ICON",
+          "domIds": [
+            "tpl-store-favorite-icon"
+          ],
+          "dependencies": [
+            "JS.MODAL"
+          ]
         }
       ],
       "release": {
-        "version": "1.0.5",
+        "version": "1.0.6",
         "changes": [
-          "Templates de detalhes e galeria de produtos",
-          "Controles do carrinho no detalhe",
-          "Cartões e lista de lojas"
+          "Template de produto da vitrine principal",
+          "Templates de ícones de curtida e favorito",
+          "Separação dos componentes comerciais"
         ]
       }
     }
@@ -1306,6 +1333,32 @@
               </template>
   <!-- LEVAZ MODULE: HTML.TEMPLATE.STORE_LIST_CARD | END -->
 
+  <!-- LEVAZ MODULE: HTML.TEMPLATE.STORE_PRODUCT_CARD | BEGIN -->
+  <template id="tpl-store-product-card">
+              <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3">
+                <button type="button" onclick="RotaApp.openItemDetail('{{slot0}}','{{slot1}}',0)" class="flex items-center gap-3 text-left min-w-0 flex-1 group">
+                  <img src="{{slot2}}" alt="{{slot3}}" onerror="this.onerror=null;this.src='https://placehold.co/160x160/1e293b/38bdf8?text=Item';" class="w-14 h-14 rounded-xl object-cover border border-slate-700/80 shrink-0 group-hover:border-sky-400/60 transition" />
+                  <div class="min-w-0">
+                    <p class="text-[13px] font-bold text-white truncate group-hover:text-sky-300 transition">{{slot4}}</p>
+                    <p class="text-[11px] text-slate-400 truncate">{{slot5}}</p>
+                    <p class="text-xs font-extrabold text-emerald-400 mt-0.5">R$ {{slot6}}</p>
+                  </div>
+                </button>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" onclick="RotaApp.changeCart('{{slot7}}','{{slot8}}',-1)" class="rpg-btn rpg-btn-dark w-8 h-8 text-sm">-</button>
+                  <span class="w-5 text-center text-xs font-bold text-white">{{slot9}}</span>
+                  <button type="button" onclick="RotaApp.changeCart('{{slot10}}','{{slot11}}',1)" class="rpg-btn rpg-btn-cyan w-8 h-8 text-sm">+</button>
+                </div>
+              </div>
+            </template>
+  <!-- LEVAZ MODULE: HTML.TEMPLATE.STORE_PRODUCT_CARD | END -->
+  <!-- LEVAZ MODULE: HTML.TEMPLATE.STORE_LIKE_ICON | BEGIN -->
+  <template id="tpl-store-like-icon"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="{{slot0}}" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.5-9.2C.7 8.1 3.2 4 7.2 4c2.1 0 3.8 1 4.8 2.5C13 5 14.7 4 16.8 4c4 0 6.5 4.1 4.7 7.8C19 16.5 12 21 12 21z"/></svg></template>
+  <!-- LEVAZ MODULE: HTML.TEMPLATE.STORE_LIKE_ICON | END -->
+  <!-- LEVAZ MODULE: HTML.TEMPLATE.STORE_FAVORITE_ICON | BEGIN -->
+  <template id="tpl-store-favorite-icon"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="{{slot0}}" stroke="currentColor" stroke-width="2"><polygon points="12 2.5 15.09 8.8 22 9.81 17 14.68 18.18 21.56 12 18.31 5.82 21.56 7 14.68 2 9.81 8.91 8.8 12 2.5"/></svg></template>
+  <!-- LEVAZ MODULE: HTML.TEMPLATE.STORE_FAVORITE_ICON | END -->
+
   <script>
     const RotaApp = (() => {
       const canvas = document.getElementById('gameCanvas');
@@ -1961,9 +2014,7 @@
         document.getElementById('storeProfileSelectedCount').textContent = `${totalItems} no pedido`;
 
         const likeTopBtn = document.getElementById('storeProfileLikeTopBtn');
-        likeTopBtn.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="${
-          liked ? 'currentColor' : 'none'
-        }" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.5-9.2C.7 8.1 3.2 4 7.2 4c2.1 0 3.8 1 4.8 2.5C13 5 14.7 4 16.8 4c4 0 6.5 4.1 4.7 7.8C19 16.5 12 21 12 21z"/></svg>`;
+        likeTopBtn.innerHTML = renderTemplate('tpl-store-like-icon', {slot0: liked ? 'currentColor' : 'none'});
         likeTopBtn.title = liked ? 'Curtido' : 'Curtir';
         likeTopBtn.className = `rpg-btn ${
           liked
@@ -1977,9 +2028,7 @@
         };
 
         const favTopBtn = document.getElementById('storeProfileFavTopBtn');
-        favTopBtn.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="${
-          favorited ? 'currentColor' : 'none'
-        }" stroke="currentColor" stroke-width="2"><polygon points="12 2.5 15.09 8.8 22 9.81 17 14.68 18.18 21.56 12 18.31 5.82 21.56 7 14.68 2 9.81 8.91 8.8 12 2.5"/></svg>`;
+        favTopBtn.innerHTML = renderTemplate('tpl-store-favorite-icon', {slot0: favorited ? 'currentColor' : 'none'});
         favTopBtn.title = favorited ? 'Favorito' : 'Favoritar';
         favTopBtn.className = `rpg-btn ${
           favorited
@@ -2003,23 +2052,7 @@
           .map((it) => {
             const qty = state.cart[store.id][it.id] || 0;
             const thumb = (it.photos && it.photos[0]) || store.photo;
-            return `
-              <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3">
-                <button type="button" onclick="RotaApp.openItemDetail('${store.id}','${it.id}',0)" class="flex items-center gap-3 text-left min-w-0 flex-1 group">
-                  <img src="${thumb}" alt="${it.name}" onerror="this.onerror=null;this.src='https://placehold.co/160x160/1e293b/38bdf8?text=Item';" class="w-14 h-14 rounded-xl object-cover border border-slate-700/80 shrink-0 group-hover:border-sky-400/60 transition" />
-                  <div class="min-w-0">
-                    <p class="text-[13px] font-bold text-white truncate group-hover:text-sky-300 transition">${it.name}</p>
-                    <p class="text-[11px] text-slate-400 truncate">${it.info}</p>
-                    <p class="text-xs font-extrabold text-emerald-400 mt-0.5">R$ ${it.price.toFixed(2)}</p>
-                  </div>
-                </button>
-                <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" onclick="RotaApp.changeCart('${store.id}','${it.id}',-1)" class="rpg-btn rpg-btn-dark w-8 h-8 text-sm">-</button>
-                  <span class="w-5 text-center text-xs font-bold text-white">${qty}</span>
-                  <button type="button" onclick="RotaApp.changeCart('${store.id}','${it.id}',1)" class="rpg-btn rpg-btn-cyan w-8 h-8 text-sm">+</button>
-                </div>
-              </div>
-            `;
+            return renderTemplate('tpl-store-product-card', {slot0: store.id, slot1: it.id, slot2: thumb, slot3: it.name, slot4: it.name, slot5: it.info, slot6: it.price.toFixed(2), slot7: store.id, slot8: it.id, slot9: qty, slot10: store.id, slot11: it.id});
           })
           .join('');
 
