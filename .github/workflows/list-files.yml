@@ -13,6 +13,9 @@ jobs:
       - uses: actions/checkout@v4
       - name: Listar arquivos do projeto
         run: |
+          echo 'Teste de terminal Levaz - nova conta'
           pwd
+          node --version
+          git --version
           git ls-files
           git ls-files >> "$GITHUB_STEP_SUMMARY"
