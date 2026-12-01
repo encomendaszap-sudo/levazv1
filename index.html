@@ -1184,8 +1184,9 @@
         }
       ],
       "release": {
-        "version": "1.0.78",
+        "version": "1.0.79",
         "changes": [
+          "Expansão do painel por gestos sobre o conteúdo e rolagem interna",
           "Painel de acompanhamento com três níveis e gestos verticais",
           "Mapa de acompanhamento em tela cheia com painel inferior flutuante",
           "Rota viária OSRM com enquadramento acima do painel",
@@ -3898,6 +3899,26 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         grip.addEventListener('pointerup',e=>{if(!start||start.id!==e.pointerId)return;const dy=e.clientY-start.y;start=null;if(Math.abs(dy)>=35){suppress=true;setTrackingLevel(panel,Number(panel.dataset.level||0)+(dy<0?1:-1));}});
         grip.addEventListener('pointercancel',()=>{start=null;suppress=false;});
         grip.addEventListener('click',e=>{if(suppress){suppress=false;e.preventDefault();e.stopImmediatePropagation();}},true);
+        const scroll=panel.querySelector('.track-scroll');
+        let touch=null, consumed=false;
+        scroll.addEventListener('touchstart',e=>{
+          if(e.touches.length!==1){touch=null;return;}
+          const p=e.touches[0];touch={x:p.clientX,y:p.clientY,top:scroll.scrollTop,level:Number(panel.dataset.level||0)};consumed=false;
+        },{passive:true});
+        scroll.addEventListener('touchmove',e=>{
+          if(!touch||e.touches.length!==1)return;
+          if(consumed){if(e.cancelable)e.preventDefault();return;}
+          const p=e.touches[0],dy=p.clientY-touch.y,dx=p.clientX-touch.x;
+          if(Math.abs(dx)>Math.abs(dy))return;
+          const expand=dy<0&&touch.level<2;
+          const collapse=dy>0&&touch.level>0&&touch.top<=1;
+          if((expand||collapse)&&Math.abs(dy)>8){
+            if(e.cancelable)e.preventDefault();
+            if(Math.abs(dy)>=32){consumed=true;setTrackingLevel(panel,touch.level+(expand?1:-1));}
+          }
+        },{passive:false});
+        scroll.addEventListener('touchend',()=>{touch=null;},{passive:true});
+        scroll.addEventListener('touchcancel',()=>{touch=null;consumed=false;},{passive:true});
         grip.addEventListener('keydown',e=>{if(e.key==='ArrowUp'||e.key==='ArrowDown'){e.preventDefault();setTrackingLevel(panel,Number(panel.dataset.level||0)+(e.key==='ArrowUp'?1:-1));}});
       }
 
