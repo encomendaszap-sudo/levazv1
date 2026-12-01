@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.144",
+        "version": "1.0.145",
         "changes": [
+          "Remoção do contador de tempo online do mapa do motorista",
           "Câmera imersiva com controles flutuantes, troca de câmera e zoom",
           "Diálogo de pedido aceito ampliado e adaptado à altura da tela",
           "Centralização e exibição imediata do marcador de coleta após aceitar simulação",
@@ -2334,7 +2335,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-user"></use></svg>
         </button>
       </nav>
-      <button type="button" id="driverOnlineStatus" hidden aria-label="Abrir controle do serviço"><i></i> Online <span data-driver-clock>00:00:00</span> <span aria-hidden="true">⌃</span></button>
+      <button type="button" id="driverOnlineStatus" hidden aria-label="Abrir controle do serviço"><i></i> Online <span aria-hidden="true">⌃</span></button>
       <nav id="driverBottomNav" hidden aria-label="Navegação do motorista" class="bottom-nav-bar"><button type="button" class="nav-item-btn" onclick="RotaApp.openDriverTab('home')" aria-label="Início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="#levaz-icon-home"></use></svg><span>Início</span></button><button type="button" class="nav-item-btn" onclick="RotaApp.openDriverTab('orders')" aria-label="Pedidos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="#levaz-icon-list"></use></svg><span>Pedidos</span></button><button type="button" class="nav-item-btn" onclick="RotaApp.openDriverTab('earnings')" aria-label="Ganhos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="#levaz-icon-coin"></use></svg><span>Ganhos</span></button><button type="button" class="nav-item-btn" onclick="RotaApp.openDriverTab('menu')" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="#levaz-icon-burger"></use></svg><span>Menu</span></button></nav>
     </div>
   <!-- LEVAZ MODULE: HTML.NAVIGATION | END -->
