@@ -24,7 +24,7 @@
           "Tailwind CDN",
           "Google Fonts",
           "OSM/CARTO",
-          "Nominatim",
+          "Google Places",
           "OSRM",
           "Unsplash",
           "placehold.co"
@@ -1184,8 +1184,9 @@
         }
       ],
       "release": {
-        "version": "1.0.112",
+        "version": "1.0.113",
         "changes": [
+          "Catálogo estruturado de locais e serviço Google Places unificado",
           "Busca Google Places com chave configurável localmente",
           "Histórico sem banners superiores e sem gerador de pedidos fictícios",
           "Botão de foco GPS compacto no tamanho padrão dos controles",
@@ -4223,7 +4224,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         const key = found.coords.map(n=>n.toFixed(5)).join(',');
         const list = readFlowAddresses();
         const old = list.find(x=>x.key===key);
-        saveFlowAddresses([{key,label:found.label,coords:[...found.coords],favorite:!!old?.favorite},...list.filter(x=>x.key!==key)]);
+        saveFlowAddresses([{...old,...found,key,label:found.label,coords:[...found.coords],favorite:!!old?.favorite},...list.filter(x=>x.key!==key)]);
       }
       function clearFlowAddress(field){
         if(state.flow.step!==2||!['origin','dest','third'].includes(field))return;
@@ -4402,10 +4403,17 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       }
       async function searchGooglePlaces(query){
         const {Place}=await loadGooglePlaces();
-        const request={textQuery:query,fields:['id','displayName','formattedAddress','location'],language:'pt-BR',region:'br',maxResultCount:8};
+        const request={textQuery:query,fields:['id','displayName','formattedAddress','location','primaryType','types','addressComponents','businessStatus'],language:'pt-BR',region:'br',maxResultCount:8};
         if(state.hasRealLocation&&validCoordinates(state.userLatLng))request.locationBias={center:{lat:state.userLatLng[0],lng:state.userLatLng[1]},radius:50000};
         const {places}=await Place.searchByText(request);
-        return places.map(p=>({name:p.displayName||query,label:p.formattedAddress||query,coords:[p.location?.lat(),p.location?.lng()],placeId:p.id})).filter(p=>validCoordinates(p.coords));
+        const results=places.map(p=>{
+          const components=(p.addressComponents||[]).map(c=>({longText:c.longText||'',shortText:c.shortText||'',types:c.types||[]}));
+          const part=(type,short=false)=>{const c=components.find(x=>x.types.includes(type));return c?(short?c.shortText:c.longText):null;};
+          const latitude=p.location?.lat(),longitude=p.location?.lng();
+          return {source:'google_places',placeId:p.id,name:p.displayName||query,label:p.formattedAddress||query,formattedAddress:p.formattedAddress||null,primaryType:p.primaryType||null,types:p.types||[],street:part('route'),number:part('street_number'),neighborhood:part('sublocality_level_1')||part('neighborhood'),city:part('administrative_area_level_2')||part('locality'),state:part('administrative_area_level_1',true),postalCode:part('postal_code'),country:part('country'),countryCode:part('country',true),latitude,longitude,coords:[latitude,longitude],businessStatus:p.businessStatus||null,addressComponents:components,fetchedAt:new Date().toISOString()};
+        }).filter(p=>validCoordinates(p.coords));
+        try{const old=JSON.parse(localStorage.getItem('levaz.places.v1')||'[]');const index=new Map((Array.isArray(old)?old:[]).filter(x=>x?.placeId).map(x=>[x.placeId,x]));for(const p of results)if(p.placeId){index.delete(p.placeId);index.set(p.placeId,p);}localStorage.setItem('levaz.places.v1',JSON.stringify([...index.values()].slice(-500)));}catch(_){console.warn('LevaZ: catálogo local indisponível');}
+        return results;
       }
       async function searchFlowField(field) {
         if (!['origin','dest','third'].includes(field)) return;
@@ -4854,19 +4862,8 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       async function geocodeAddress(query) {
         if (typeof query !== 'string' || !query.trim()) return null;
         try {
-          const url = `https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q=${encodeURIComponent(
-            `${query}, Goiás, Brasil`
-          )}`;
-          const res = await fetch(url, { headers: { Accept: 'application/json' } });
-          if (!res.ok) return null;
-          const data = await res.json();
-          if (!Array.isArray(data) || !data.length) return null;
-          const hit = data[0];
-          if (!hit || typeof hit !== 'object') return null;
-          const coords = [parseFloat(hit.lat), parseFloat(hit.lon)];
-          if (!validCoordinates(coords)) return null;
-          const name = typeof hit.display_name === 'string' && hit.display_name.trim() ? hit.display_name : query;
-          return { label: name.split(',').slice(0, 2).join(',').trim(), coords };
+          const results=await searchGooglePlaces(query.trim());
+          return results[0]||null;
         } catch (_) {
           return null;
         }
