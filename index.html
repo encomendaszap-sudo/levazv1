@@ -378,7 +378,8 @@
             "allSegmentsDelivered",
             "bypassOptionalCenter",
             "orderActionCard",
-            "runOrderAction"
+            "runOrderAction",
+            "applyMovementBatch"
           ],
           "functionCallCandidates": [
             "JS.HUD",
@@ -410,7 +411,8 @@
             "planRouteStops",
             "allSegmentsDelivered",
             "bypassOptionalCenter",
-            "orderActionCard"
+            "orderActionCard",
+            "applyMovementBatch"
           ],
           "stateFieldReferences": [
             "coins",
@@ -1135,12 +1137,12 @@
         }
       ],
       "release": {
-        "version": "1.0.37",
+        "version": "1.0.38",
         "changes": [
-          "Botões de coleta e entrega na lista de pedidos simulados",
-          "Confirmação explícita do local planejado",
-          "Substituição da execução automática por ações manuais",
-          "Entrega operacional aguarda finalização administrativa"
+          "Motor interno de movimentações em lote",
+          "Validação de local e responsável",
+          "Rejeição de pedidos duplicados",
+          "Persistência conjunta após validação integral"
         ]
       },
       "componentStyles": [
@@ -1166,7 +1168,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 109,
+        "functionCount": 110,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1259,7 +1261,8 @@
         "handoff": "Receiving authorized driver closes previous custody; production requires atomic server authorization",
         "finalization": "Manual default; automatic and timed policies planned; confirmed final delivery required",
         "gps": "Suggestion only: good GPS, radius 100m, manual fallback; unplanned centers require replanning; no custody mutation.",
-        "pickupOffers": "Local candidate filter: active driver, matching vehicle, available unassigned segment, released dependency, due schedule, good GPS, configurable radius default 1000m. Server authorization, notifications, deduplication and acceptance pending."
+        "pickupOffers": "Local candidate filter: active driver, matching vehicle, available unassigned segment, released dependency, due schedule, good GPS, configurable radius default 1000m. Server authorization, notifications, deduplication and acceptance pending.",
+        "batch": "Local all-or-nothing batch pickup/delivery at same planned point, or transfer to same receiving driver at supplied point; duplicate orders rejected; production transactions and UI pending."
       },
       "centerRegistry": {
         "storage": "levaz.centers.v1",
@@ -2971,6 +2974,42 @@
         order.events.push({kind:'Replanejamento',at,actor:driverId,segmentId:current.id,
           dispensedSegmentId:next.id,skippedStop:skipped,newDestination:replacement,reason:reason.trim(),simulated:true});
         order.updatedAt = at;
+        return true;
+      }
+
+      // Atomic local prototype: commit only after every selected order validates.
+      function applyMovementBatch(entries, action, driverId, location = null) {
+        if (!Array.isArray(entries) || !entries.length || typeof driverId !== 'string' || !driverId.trim() ||
+            !['pickup','delivery','transfer'].includes(action)) return false;
+        const copies = JSON.parse(JSON.stringify(state.orders));
+        const seen = new Set();
+        let commonPoint = null;
+        for (const entry of entries) {
+          if (!entry || seen.has(entry.orderId)) return false;
+          seen.add(entry.orderId);
+          const order = copies.find(o => o.id === entry.orderId);
+          const t = order?.segments?.find(x => x.id === entry.segmentId);
+          if (!t || order.simulated !== true || order.status !== 'Em andamento') return false;
+          if (action === 'transfer') {
+            if (!collectFromDriver(order,t.id,entry.nextId,driverId,location)) return false;
+            continue;
+          }
+          const point = action === 'pickup' ? t.pickup : t.delivery;
+          if (!validCoordinates(point?.coords)) return false;
+          const key = JSON.stringify([point.centerId || null,point.coords]);
+          if (commonPoint !== null && key !== commonPoint) return false;
+          commonPoint = key;
+          if (t.assignedDriverId && t.assignedDriverId !== driverId) return false;
+          if (action === 'delivery' && (order.custody?.type !== 'Motorista' || order.custody.holderId !== driverId)) return false;
+          if (action === 'pickup' && order.custody?.type === 'Motorista') return false;
+          const steps = action === 'pickup' ? ['Disponível','Aceito','A caminho da coleta','Coletado'] : ['Coletado','Em trânsito','Aguardando recebimento','Entregue'];
+          const index = steps.indexOf(t.status);
+          if (index < 0 || index === steps.length-1) return false;
+          for (const next of steps.slice(index+1)) if (!transitionSegment(order,t.id,next,driverId)) return false;
+        }
+        try { localStorage.setItem('levaz.orders.v1',JSON.stringify(copies.slice(0,200))); }
+        catch (_) { return false; }
+        state.orders = copies;
         return true;
       }
 
