@@ -1184,8 +1184,9 @@
         }
       ],
       "release": {
-        "version": "1.0.93",
+        "version": "1.0.94",
         "changes": [
+          "Botão voltar na barra superior do acompanhamento, sem rodapé",
           "Cartões de pedidos mais densos com endereços lado a lado e ações compactas",
           "Marcadores de rota simplificados e cores padronizadas de coleta, entrega e troca",
           "Lista de pedidos compacta com ícones, filtros e prioridade financeira",
@@ -2034,7 +2035,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       </div>
       <div id="modalDragHeader" class="px-4 pb-3 pt-1 flex items-center justify-between gap-2 shrink-0 touch-none select-none">
         <div class="flex items-center gap-2 min-w-0">
-          <span id="modalEmoji" class="text-slate-300 shrink-0"></span>
+          <button id="modalBackButton" type="button" hidden aria-label="Voltar aos pedidos" title="Voltar aos pedidos" onclick="RotaApp.returnToOrders()" class="rpg-btn rpg-btn-dark shrink-0" style="width:44px;height:44px;align-items:center;justify-content:center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg></button><span id="modalEmoji" class="text-slate-300 shrink-0"></span>
           <h2 id="modalHeading" class="text-[15px] font-bold text-white truncate">Janela</h2>
         </div>
         <button type="button" onclick="RotaApp.closeModal()" aria-label="Fechar janela" class="rpg-btn rpg-btn-dark px-2.5 py-1.5 text-xs shrink-0 inline-flex items-center justify-center">
@@ -3504,7 +3505,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       function openOrderTracking(id){
         const o=state.orders.find(x=>x.id===id);if(!o)return;
         const d=o.cargoDetails||{},f={type:o.type,originLatLng:o.originLatLng,destLatLng:o.destLatLng,thirdLatLng:o.returnLatLng,originText:o.addressLabels?.origin||'Origem',destText:o.addressLabels?.destination||'Destino',thirdText:o.addressLabels?.return||'Retorno',responsible:d.responsible||'Não informado',responsiblePhone:d.responsiblePhone||'',driverNotes:d.driverNotes||'Não informado',item:d.item||''};
-        openModal({iconKind:'route',title:'Acompanhar pedido',body:renderTrackingPreview(f,{name:o.vehicle,price:Number.isSafeInteger(o.finance?.totalCents)?o.finance.totalCents/100:null},o),footer:'<button type="button" class="tracking-copy" onclick="RotaApp.returnToOrders()">Voltar aos pedidos</button>',fullscreen:true});
+        openModal({iconKind:'route',title:'Acompanhar pedido',body:renderTrackingPreview(f,{name:o.vehicle,price:Number.isSafeInteger(o.finance?.totalCents)?o.finance.totalCents/100:null},o),backToOrders:true,fullscreen:true});
         const panel=document.getElementById('trackingFloatingPanel');if(panel)setTrackingLevel(panel,1);
         try{loadTrackingMap(f);}catch(error){console.error('Mapa do pedido',error);const status=document.getElementById('trackingRouteStatus');if(status)status.textContent='Mapa indisponível · detalhes acessíveis';if(panel)setTrackingLevel(panel,2);}
       }
@@ -4786,9 +4787,10 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         return templateCache.get(id).replace(/\{\{(slot\d+)\}\}/g, (_, key) => String(values[key] ?? ''));
       }
 
-      function openModal({ iconKind = 'box', title = 'Janela', body = '', footer = '', fullscreen = false }) {
+      function openModal({ iconKind = 'box', title = 'Janela', body = '', footer = '', fullscreen = false, backToOrders = false }) {
         document.getElementById('modalEmoji').innerHTML = svgIcon(iconKind, 'w-4 h-4 text-sky-400');
         document.getElementById('modalHeading').textContent = title;
+        const back=document.getElementById('modalBackButton');back.hidden=!backToOrders;back.style.display=backToOrders?'inline-flex':'none';
         const content=document.getElementById('modalContent');content.innerHTML=body;content.classList.toggle('tracking-content',!!content.querySelector('.tracking-layout'));content.scrollTop=0;
 
         const bottom = document.getElementById('modalBottom');
