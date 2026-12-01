@@ -1184,11 +1184,11 @@
         }
       ],
       "release": {
-        "version": "1.0.72",
+        "version": "1.0.73",
         "changes": [
-          "Telefone opcional do responsável com máscara brasileira",
-          "Foco automático no nome e validação de telefone quando preenchido",
-          "Telefone preservado no resumo e pedido local"
+          "Prévia de acompanhamento com mapa A/B/C e valor total",
+          "Pix pendente de integração real, sem aprovação fictícia",
+          "Linha de acompanhamento e instruções do responsável"
         ]
       },
       "componentStyles": [
@@ -1879,6 +1879,11 @@
 .cargo-chips button{padding:8px 12px;border:1px solid #475569;border-radius:20px;color:#cbd5e1;font-size:12px;min-height:36px}
 .cargo-chips button[aria-pressed=true]{border-color:#38bdf8;background:#123047;color:#e0f2fe}
 @media(max-width:340px){.cargo-vehicle{grid-template-columns:36px minmax(0,1fr) auto;gap:6px;padding:10px 6px}.cargo-vehicle-icon{width:36px;height:40px}.cargo-vehicle-price{font-size:13px}}
+.tracking-status,.tracking-panel{padding:14px;border:1px solid #334155;border-radius:14px;background:#1e293b}
+.tracking-status{display:flex;gap:12px;align-items:center;color:#fbbf24}.tracking-status .cargo-help{margin:3px 0 0}
+.tracking-pulse{width:12px;height:12px;border-radius:50%;background:#fbbf24;flex:none}
+.tracking-map{position:relative;overflow:hidden;border-radius:14px;background:#dce5e8}.tracking-map svg{width:100%;display:block}.tracking-map a{position:absolute;bottom:0;right:0;font-size:10px;background:white;color:#334155;padding:2px 4px}
+.tracking-addresses{display:grid;gap:10px;margin-top:12px}.tracking-addresses>div{display:flex;gap:10px;align-items:flex-start}.tracking-letter{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#0284c7;flex:none}.tracking-addresses>div:nth-child(2) .tracking-letter{background:#059669}.tracking-addresses>div:nth-child(3) .tracking-letter{background:#d97706}.tracking-addresses p,.tracking-panel p{font-size:13px;color:#cbd5e1;overflow-wrap:anywhere}.tracking-total{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.tracking-total>strong{font-size:25px;color:#6ee7b7}.tracking-copy{display:flex;justify-content:center;align-items:center;gap:8px;width:100%;padding:12px;margin-top:8px;border-radius:10px;background:#075985;color:white}.tracking-copy:disabled{opacity:.5}.tracking-notes{white-space:pre-wrap;margin-top:8px}.tracking-timeline{display:grid;gap:12px;color:#94a3b8;font-size:14px}.tracking-timeline>div{display:flex;gap:10px;align-items:center}.tracking-timeline span{width:10px;height:10px;border-radius:50%;background:#64748b}.tracking-timeline .current{color:#fbbf24}.tracking-timeline .current span{background:#fbbf24}
 </style>
 </head>
 <body class="w-screen h-screen overflow-hidden bg-slate-950">
@@ -3810,6 +3815,24 @@
       // LEVAZ MODULE: JS.GPS | END
       // LEVAZ MODULE: JS.TRANSPORT | BEGIN
       // ---------------- FLUXO DE SOLICITAÇÃO DE TRANSPORTE ----------------
+      function trackingMap(f){
+        const points=[f.originLatLng,f.destLatLng,...(f.type==='Troca'?[f.thirdLatLng]:[])];
+        if(!points.every(validCoordinates))return '';
+        const merc=([lat,lng],z)=>{const n=256*2**z,rad=Math.max(-85,Math.min(85,lat))*Math.PI/180;return [(lng+180)/360*n,(1-Math.asinh(Math.tan(rad))/Math.PI)/2*n];};
+        let z=16,xy;
+        for(;z>2;z--){xy=points.map(p=>merc(p,z));if(Math.max(...xy.map(p=>p[0]))-Math.min(...xy.map(p=>p[0]))<260&&Math.max(...xy.map(p=>p[1]))-Math.min(...xy.map(p=>p[1]))<135)break;}
+        xy=points.map(p=>merc(p,z));const cx=(Math.min(...xy.map(p=>p[0]))+Math.max(...xy.map(p=>p[0])))/2,cy=(Math.min(...xy.map(p=>p[1]))+Math.max(...xy.map(p=>p[1])))/2;
+        const left=cx-180,top=cy-105,n=2**z;let tiles='';
+        for(let x=Math.floor(left/256);x<=Math.floor((left+360)/256);x++)for(let y=Math.floor(top/256);y<=Math.floor((top+210)/256);y++){if(y<0||y>=n)continue;tiles+='<image href="https://tile.openstreetmap.org/'+z+'/'+((x%n+n)%n)+'/'+y+'.png" x="'+(x*256-left)+'" y="'+(y*256-top)+'" width="256" height="256"/>';}
+        const local=xy.map(([x,y])=>[x-left,y-top]);const line=local.map(p=>p.join(',')).join(' ');
+        return '<div class="tracking-map"><svg viewBox="0 0 360 210" role="img" aria-label="Mapa dos endereços de coleta e entrega"><rect width="360" height="210" fill="#dce5e8"/>'+tiles+'<polyline points="'+line+'" fill="none" stroke="#0369a1" stroke-width="3" stroke-dasharray="6 5"/>'+local.map(([x,y],i)=>'<g transform="translate('+x+' '+y+')"><circle r="12" fill="'+['#0284c7','#059669','#d97706'][i]+'" stroke="white" stroke-width="2"/><text text-anchor="middle" y="4" fill="white" font-size="12" font-weight="bold">'+['A','B','C'][i]+'</text></g>').join('')+'</svg><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div><p class="cargo-help">Ligação aproximada entre os pontos, não representa a rota viária.</p>';
+      }
+      function renderTrackingPreview(f,v){
+        const price=v.price.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+        const addresses=[['A','Coleta',f.originText],['B','Entrega',f.destText],...(f.type==='Troca'?[['C','Retorno',f.thirdText]]:[])];
+        return '<div class="levaz-cargo tracking-preview"><section class="tracking-status"><span class="tracking-pulse"></span><div><strong>Aguardando Pix</strong><p class="cargo-help">Ambiente demonstrativo · pagamento real indisponível</p></div></section><section>'+trackingMap(f)+'<div class="tracking-addresses">'+addresses.map(([letter,label,address])=>'<div><span class="tracking-letter">'+letter+'</span><div><strong>'+label+'</strong><p>'+escapeHtml(address)+'</p></div></div>').join('')+'</div></section><section class="tracking-panel"><div class="tracking-total"><div><h3>Valor total</h3><p class="cargo-help">'+escapeHtml(v.name)+'</p></div><strong>'+price+'</strong></div><h3>Pix copia e cola</h3><p class="cargo-help">A chave e o código válidos serão fornecidos pelo servidor. Não efetue pagamento nesta demonstração.</p><button type="button" disabled class="tracking-copy">'+svgIcon('copy')+' Copiar Pix · indisponível</button><button type="button" onclick="RotaApp.closeModal()" class="tracking-copy">Fechar prévia de acompanhamento</button></section><section class="tracking-panel"><h3>Responsável e instruções</h3><p>'+escapeHtml(f.responsible)+'</p>'+(f.responsiblePhone?'<p>'+escapeHtml(f.responsiblePhone)+'</p>':'')+'<p class="tracking-notes">'+escapeHtml(f.driverNotes)+'</p>'+(f.item?'<p>Mercadoria: '+escapeHtml(f.item)+'</p>':'')+'</section><section class="tracking-panel"><h3>Acompanhamento</h3><div class="tracking-timeline">'+['Aguardando Pix','Pagamento aprovado','Coleta','Em transporte','Entrega'].map((x,i)=>'<div class="'+(i===0?'current':'')+'"><span></span>'+x+'</div>').join('')+'</div></section></div>';
+      }
+
       function openDeliveryFlow() {
         const f = state.flow;
         f.pixModal = false;
@@ -3819,7 +3842,7 @@
           2: f.type + ' · Endereços',
           3: 'Dados da encomenda',
           4: 'Responsável e instruções',
-          5: 'Confirmar pedido'
+          5: 'Acompanhar pedido'
         };
 
         let bodyHtml = '';
@@ -3853,8 +3876,9 @@
           footerHtml='<div class="flex gap-2"><button type="button" onclick="RotaApp.goFlowStep(3)" class="rpg-btn rpg-btn-dark px-4 py-3" aria-label="Voltar"><svg class="w-4 h-4 inline-block align-middle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-back"></use></svg></button><button type="button" onclick="RotaApp.goFlowStep(5)" class="rpg-btn rpg-btn-cyan flex-1 py-3 text-sm">Avançar <svg class="w-4 h-4 inline-block align-middle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-next"></use></svg></button></div>';
         } else {
           const v=VEHICLES[f.vehicle];
-          bodyHtml='<div class="space-y-3 text-sm text-slate-200"><div class="rounded-xl bg-slate-800 p-3"><b>'+escapeHtml(f.type)+'</b><p>Coleta: '+escapeHtml(f.originText)+'</p><p>Entrega: '+escapeHtml(f.destText)+'</p>'+(f.type==='Troca'?'<p>Retorno: '+escapeHtml(f.thirdText)+'</p>':'')+'</div><div class="rounded-xl bg-slate-800 p-3"><p>'+escapeHtml(v.name)+' · '+v.price.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+'</p><p>Responsável: '+escapeHtml(f.responsible)+'</p>'+(f.responsiblePhone?'<p>Telefone: '+escapeHtml(f.responsiblePhone)+'</p>':'')+'<p>Instruções: '+escapeHtml(f.driverNotes)+'</p>'+(f.item?'<p>Mercadoria: '+escapeHtml(f.item)+'</p>':'')+'</div></div>';
-          footerHtml='<div class="flex gap-2"><button type="button" onclick="RotaApp.goFlowStep(4)" class="rpg-btn rpg-btn-dark px-3 py-3" aria-label="Voltar"><svg class="w-4 h-4 inline-block align-middle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-back"></use></svg></button><button type="button" onclick="RotaApp.openPixScreen()" class="rpg-btn rpg-btn-amber px-3 py-3">Pix</button><button type="button" onclick="RotaApp.finishFlow()" class="rpg-btn rpg-btn-cyan flex-1 py-3">Confirmar</button></div>';
+          bodyHtml=renderTrackingPreview(f,v);
+          footerHtml='<div class="flex gap-2"><button type="button" onclick="RotaApp.goFlowStep(4)" class="rpg-btn rpg-btn-dark px-4 py-3" aria-label="Voltar">'+svgIcon('back')+'</button><button type="button" onclick="RotaApp.closeModal()" class="rpg-btn rpg-btn-cyan flex-1 py-3">Fechar acompanhamento</button></div>';
+
         }
 
         openModal({
