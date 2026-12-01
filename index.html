@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.130",
+        "version": "1.0.131",
         "changes": [
+          "Seleção persistente de veículo antes de ficar online",
           "Botão Ficar offline no painel do motorista",
           "Painel de serviço deslizante com veículo e sessão online persistente",
           "Tipografia ampliada e controles de toque maiores exclusivos do motorista",
@@ -2161,6 +2162,10 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 .driver-vehicles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 4px;min-height:85px}
 .driver-vehicles button svg{width:32px;height:32px}
 .driver-vehicles button[aria-pressed=true]{background:#064e3b;border-color:#34d399;color:#d1fae5}
+#roleShell .driver-vehicle-choice{width:100%;max-width:360px;text-align:left}
+#roleShell .driver-vehicle-choice h2{font-size:16px;font-weight:800;margin:0 0 8px}
+#roleShell .driver-vehicle-choice .driver-vehicles button{border:1px solid #64748b;border-radius:14px;font-size:16px;font-weight:700;min-height:72px}
+#roleShell .driver-vehicle-choice .driver-vehicles button[aria-pressed=true]{border-color:#34d399}
 .driver-session .driver-offline-action{text-align:center;min-height:64px}
 </style>
 </head>
@@ -6191,10 +6196,12 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       function restoreDriverSession(){try{const v=JSON.parse(localStorage.getItem('levaz.driver.session')||'null');if(v&&Number.isFinite(v.startedAt)&&v.startedAt>0&&v.startedAt<=Date.now()){driverStartedAt=v.startedAt;driverService=true;}if(['moto','carro','van'].includes(v?.vehicle))driverVehicle=v.vehicle;}catch(_){}}
       function saveDriverSession(){try{localStorage.setItem('levaz.driver.session',JSON.stringify({startedAt:driverStartedAt,vehicle:driverVehicle}));}catch(_){}}
       function updateDriverClock(){const n=driverStartedAt?Math.max(0,Math.floor((Date.now()-driverStartedAt)/1000)):0;const t=[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(x=>String(x).padStart(2,'0')).join(':');document.querySelectorAll('[data-driver-clock]').forEach(e=>e.textContent=t);}
+      function renderDriverVehicles(){return [['carro','Carro'],['moto','Moto'],['van','Van']].map(([key,label])=>'<button type="button" data-driver-vehicle="'+key+'" aria-pressed="'+(driverVehicle===key)+'">'+svgIcon(key)+'<span>'+label+'</span></button>').join('');}
+      function bindDriverVehicles(root){root.querySelectorAll('[data-driver-vehicle]').forEach(b=>b.onclick=()=>{driverVehicle=b.dataset.driverVehicle;saveDriverSession();document.querySelectorAll('[data-driver-vehicle]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.driverVehicle===driverVehicle)));});}
       function openDriverServicePanel(){
         if(!driverMapActive())return;closeDriverOffer();
-        openModal({iconKind:'moto',title:'Meu serviço',body:'<div class="driver-panel driver-session"><div class="driver-session-time"><span>Tempo online</span><strong data-driver-clock>00:00:00</strong><small>Disponibilidade ativa · demonstração</small></div><h2>Veículo de trabalho</h2><div class="driver-vehicles">'+[['moto','Moto'],['carro','Carro'],['van','Van']].map(([key,label])=>'<button data-driver-vehicle="'+key+'" aria-pressed="'+(driverVehicle===key)+'">'+svgIcon(key)+'<span>'+label+'</span></button>').join('')+'</div><button class="driver-offline-action" onclick="RotaApp.endDriverService()">Ficar offline</button><p>Fechar esta janela não encerra o serviço.</p></div>'});
-        document.querySelectorAll('[data-driver-vehicle]').forEach(b=>b.onclick=()=>{driverVehicle=b.dataset.driverVehicle;saveDriverSession();document.querySelectorAll('[data-driver-vehicle]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.driverVehicle===driverVehicle)));});updateDriverClock();
+        openModal({iconKind:'moto',title:'Meu serviço',body:'<div class="driver-panel driver-session"><div class="driver-session-time"><span>Tempo online</span><strong data-driver-clock>00:00:00</strong><small>Disponibilidade ativa · demonstração</small></div><h2>Veículo de trabalho</h2><div class="driver-vehicles">'+renderDriverVehicles()+'</div><button class="driver-offline-action" onclick="RotaApp.endDriverService()">Ficar offline</button><p>Fechar esta janela não encerra o serviço.</p></div>'});
+        bindDriverVehicles(document);updateDriverClock();
       }
       function bindDriverPanelGesture(){const dock=document.querySelector('.bottom-action-dock'),status=document.getElementById('driverOnlineStatus');let start=null,suppressUntil=0;
         status.onclick=()=>{if(performance.now()>suppressUntil)openDriverServicePanel()};
@@ -6224,7 +6231,8 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         const [name,desc,icon,items]=ROLE_PROFILES[demoRole];
         const top='<div class="role-top"><h1>'+icon+' '+name+'</h1></div>';
         if(demoRole==='driver'&&!driverService){
-          shell.innerHTML='<div class="role-wrap driver-activation"><header class="driver-top"><span>LevaZ <small>Motorista</small></span><span class="driver-offline"><i></i> Offline</span></header><main class="driver-hero"><div class="driver-orbit"><div class="driver-symbol">'+svgIcon('route')+'</div></div><h1>Pronto para trabalhar?</h1><p>Entre online para ficar disponível para coletas e entregas.</p><div class="driver-info">'+svgIcon('locate')+'<div><strong>Localização</strong><small>'+(state.hasRealLocation?'GPS disponível':'Aguardando sinal GPS')+'</small></div></div><div class="driver-info">'+svgIcon('box')+'<div><strong>Solicitações de serviço</strong><small>Disponíveis após a ativação</small></div></div></main><footer class="driver-bottom"><p>Deslize para começar seu serviço</p><div class="role-slider"><div class="driver-slide-fill"></div><span class="driver-slide-label">FICAR ONLINE <span aria-hidden="true">››</span></span><span class="role-thumb" tabindex="0" role="button" aria-label="Ficar online: deslize ou pressione Enter">'+svgIcon('chevron')+'</span></div><small>Modo demonstração · sem envio de disponibilidade real</small></footer></div>';
+          shell.innerHTML='<div class="role-wrap driver-activation"><header class="driver-top"><span>LevaZ <small>Motorista</small></span><span class="driver-offline"><i></i> Offline</span></header><main class="driver-hero"><div class="driver-orbit"><div class="driver-symbol">'+svgIcon('route')+'</div></div><h1>Pronto para trabalhar?</h1><p>Entre online para ficar disponível para coletas e entregas.</p><div class="driver-info">'+svgIcon('locate')+'<div><strong>Localização</strong><small>'+(state.hasRealLocation?'GPS disponível':'Aguardando sinal GPS')+'</small></div></div><div class="driver-info">'+svgIcon('box')+'<div><strong>Solicitações de serviço</strong><small>Disponíveis após a ativação</small></div></div><section class="driver-vehicle-choice" aria-label="Veículo de trabalho"><h2>Escolha seu veículo</h2><div class="driver-vehicles">'+renderDriverVehicles()+'</div></section></main><footer class="driver-bottom"><p>Deslize para começar seu serviço</p><div class="role-slider"><div class="driver-slide-fill"></div><span class="driver-slide-label">FICAR ONLINE <span aria-hidden="true">››</span></span><span class="role-thumb" tabindex="0" role="button" aria-label="Ficar online: deslize ou pressione Enter">'+svgIcon('chevron')+'</span></div><small>Modo demonstração · sem envio de disponibilidade real</small></footer></div>';
+          bindDriverVehicles(shell);
           const track=shell.querySelector('.role-slider'),thumb=shell.querySelector('.role-thumb'),fill=shell.querySelector('.driver-slide-fill');let start=null,pointer=null;
           const activate=()=>{driverService=true;if(!driverStartedAt)driverStartedAt=Date.now();saveDriverSession();roleScreen();updateDriverClock()};
           const reset=()=>{start=null;pointer=null;thumb.style.transform='';fill.style.width='';track.classList.remove('dragging')};
