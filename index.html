@@ -619,7 +619,8 @@
             "openCoreStorage",
             "createCoreEventEngine",
             "createCoreOutbox",
-            "createCoreSync"
+            "createCoreSync",
+            "createCoreConflictReview"
           ],
           "functionCallCandidates": [
             "JS.HUD"
@@ -635,7 +636,8 @@
             "openCoreStorage",
             "createCoreEventEngine",
             "createCoreOutbox",
-            "createCoreSync"
+            "createCoreSync",
+            "createCoreConflictReview"
           ],
           "stateFieldReferences": [
             "hasRealLocation",
@@ -1172,13 +1174,12 @@
         }
       ],
       "release": {
-        "version": "1.0.49",
+        "version": "1.0.50",
         "changes": [
-          "Motor universal de sincronização",
-          "Envio em lote e validação de respostas",
-          "Recepção paginada com cursor persistente",
-          "Recuo exponencial após falhas",
-          "Proteção contra ciclos simultâneos na mesma instância"
+          "Consulta de comandos conflitantes e rejeitados",
+          "Solicitação local de revisão idempotente",
+          "Preservação de evidências e bloqueio causal",
+          "Isolamento de revisões por identidade"
         ]
       },
       "componentStyles": [
@@ -1204,7 +1205,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 127,
+        "functionCount": 128,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1440,6 +1441,18 @@
             "real transport",
             "retryable outcome backoff",
             "snapshot recovery",
+            "native IndexedDB tests"
+          ]
+        },
+        "conflicts": {
+          "factory": "createCoreConflictReview",
+          "policy": "preserve original command and outcome; no last-write-wins, no automatic replay",
+          "review": "local review request only; does not unblock entity or authorize change",
+          "pending": [
+            "server resolution command",
+            "review UI",
+            "authorization",
+            "dependent command reconciliation",
             "native IndexedDB tests"
           ]
         }
@@ -4099,6 +4112,32 @@
             return running;
           },
           status(){return {running:running!==null,failures,nextAttempt};}
+        });
+      }
+
+      // Conflict review is local bookkeeping, never authorization or automatic replay.
+      function createCoreConflictReview(adapter,identity) {
+        const valid=v=>typeof v==='string'&&v.trim().length>0&&v.length<=128;
+        const {installationId,userId,tenantId}=identity;
+        if(![installationId,userId,tenantId].every(valid))throw Error('Identidade inválida');
+        const collection=JSON.stringify(['outbox',installationId,userId,tenantId]);
+        const reviews=JSON.stringify(['conflictReviews',installationId,userId,tenantId]);
+        return Object.freeze({
+          async list(){
+            return adapter.transaction(async tx=>(await tx.list(collection)).filter(r=>['conflict','rejected'].includes(r.value.status)));
+          },
+          async requestReview(commandId,reason){
+            if(!adapter.durable||!valid(commandId)||typeof reason!=='string'||!reason.trim()||reason.length>2000)throw Error('Revisão inválida');
+            return adapter.transaction(async tx=>{
+              const row=await tx.get(collection,commandId);
+              if(!row?.command||!['conflict','rejected'].includes(row.status))throw Error('Comando não está em conflito');
+              const old=await tx.get(reviews,commandId);
+              if(old)return old;
+              const review={commandId,reason:reason.trim(),requestedAt:new Date().toISOString(),status:'local_review_requested',originalStatus:row.status};
+              await tx.insert(reviews,commandId,review);
+              return review;
+            });
+          }
         });
       }
 
