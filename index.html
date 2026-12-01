@@ -369,7 +369,12 @@
             "validateCenter",
             "restoreCenters",
             "saveCenter",
-            "centerStop"
+            "centerStop",
+            "routeCityKey",
+            "validateRoutePolicy",
+            "restoreRoutePolicies",
+            "saveRoutePolicy",
+            "planRouteStops"
           ],
           "functionCallCandidates": [
             "JS.HUD",
@@ -392,7 +397,12 @@
             "validateCenter",
             "restoreCenters",
             "saveCenter",
-            "centerStop"
+            "centerStop",
+            "routeCityKey",
+            "validateRoutePolicy",
+            "restoreRoutePolicies",
+            "saveRoutePolicy",
+            "planRouteStops"
           ],
           "stateFieldReferences": [
             "coins",
@@ -400,6 +410,7 @@
             "level",
             "logisticsCenters",
             "orders",
+            "routePolicies",
             "userAvatarUrl",
             "xp"
           ]
@@ -1107,12 +1118,13 @@
         }
       ],
       "release": {
-        "version": "1.0.32",
+        "version": "1.0.33",
         "changes": [
-          "Cadastro interno de centrais com identificador, endereço e coordenadas",
-          "Persistência local e validação",
-          "Ativação e desativação sem excluir histórico",
-          "Snapshot de central para planejamento de trechos"
+          "Configurações de rotas por sentido",
+          "Centrais opcionais e obrigatórias em sequência",
+          "Planejamento direto quando não há configuração",
+          "Ajuste individual de planejamento",
+          "Aviso de central obrigatória indisponível"
         ]
       },
       "componentStyles": [
@@ -1138,7 +1150,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 97,
+        "functionCount": 102,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1202,7 +1214,8 @@
           ],
           "orders": [
             "orders",
-            "logisticsCenters"
+            "logisticsCenters",
+            "routePolicies"
           ],
           "effects": [
             "particles",
@@ -1216,8 +1229,8 @@
             "flow"
           ]
         },
-        "fieldCount": 53,
-        "persistence": "Camera center and zoom and up to 200 simulated orders persisted locally; other state remains in memory. Central registry: levaz.centers.v1 (localStorage).",
+        "fieldCount": 54,
+        "persistence": "Camera center and zoom and up to 200 simulated orders persisted locally; other state remains in memory. Central registry: levaz.centers.v1 (localStorage). Route policies: levaz.routes.v1 (localStorage).",
         "referenceMethod": "Direct lexical state.field references; dynamic access and aliases not covered."
       },
       "operationalPolicy": {
@@ -1244,6 +1257,18 @@
         ],
         "stopSnapshot": "centerStop(id) returns active center snapshot; no fictional centers seeded",
         "scope": "Local prototype; server authorization and UI pending"
+      },
+      "routePolicyRegistry": {
+        "storage": "levaz.routes.v1",
+        "directional": true,
+        "centerModes": [
+          "optional",
+          "required"
+        ],
+        "default": "Direct when no matching policy",
+        "override": "Per-order planning snapshot; authorization pending",
+        "unavailableRequired": "requiresReview; caller must resolve before dispatch",
+        "scope": "Planning helpers only; UI and order integration pending"
       }
     }
   </script>
@@ -2168,6 +2193,7 @@
         favoriteStores: {},
         // STATE: orders
         logisticsCenters: [],
+        routePolicies: [],
         orders: [
           {
             id: 'PED-104',
@@ -2827,6 +2853,69 @@
       function centerStop(id) {
         const c = state.logisticsCenters.find(c => c.id === id && c.active);
         return c ? {kind:'central',centerId:c.id,label:c.name,city:c.city,address:c.address,coords:[...c.coords]} : null;
+      }
+
+      function routeCityKey(value) {
+        return typeof value === 'string' ? value.trim().normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ') : '';
+      }
+
+      function validateRoutePolicy(value) {
+        if (!value || !routeCityKey(value.originCity) || !routeCityKey(value.destinationCity) ||
+            typeof value.active !== 'boolean' || !Array.isArray(value.stops)) return false;
+        const seen = new Set();
+        return value.stops.every(p => {
+          if (!p || typeof p.centerId !== 'string' || !p.centerId.trim() || seen.has(p.centerId) ||
+              !['optional','required'].includes(p.mode)) return false;
+          seen.add(p.centerId);
+          return true;
+        });
+      }
+
+      function restoreRoutePolicies() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('levaz.routes.v1') || '[]');
+          if (!Array.isArray(saved)) return;
+          const seen = new Set();
+          state.routePolicies = saved.filter(p => {
+            if (!validateRoutePolicy(p)) return false;
+            const key = JSON.stringify([routeCityKey(p.originCity),routeCityKey(p.destinationCity)]);
+            if (seen.has(key)) return false;
+            seen.add(key);
+            return true;
+          });
+        } catch (_) {}
+      }
+
+      function saveRoutePolicy(value) {
+        if (!validateRoutePolicy(value) || !value.stops.every(p => centerStop(p.centerId))) return false;
+        const policy = {originCity:value.originCity.trim(),destinationCity:value.destinationCity.trim(),
+          active:value.active,stops:value.stops.map(p=>({centerId:p.centerId,mode:p.mode})),updatedAt:new Date().toISOString()};
+        const next = state.routePolicies.filter(p => !(routeCityKey(p.originCity) === routeCityKey(policy.originCity) &&
+          routeCityKey(p.destinationCity) === routeCityKey(policy.destinationCity))).concat(policy);
+        try { localStorage.setItem('levaz.routes.v1',JSON.stringify(next)); } catch (_) { return false; }
+        state.routePolicies = next;
+        return true;
+      }
+
+      function planRouteStops(origin, destination, override = null) {
+        if (!origin || !destination || !validCoordinates(origin.coords) || !validCoordinates(destination.coords)) return null;
+        const match = state.routePolicies.find(p => p.active && routeCityKey(p.originCity) === routeCityKey(origin.city) &&
+          routeCityKey(p.destinationCity) === routeCityKey(destination.city));
+        const policy = override === null ? match : override;
+        if (policy && (!validateRoutePolicy(policy) || routeCityKey(policy.originCity) !== routeCityKey(origin.city) ||
+            routeCityKey(policy.destinationCity) !== routeCityKey(destination.city))) return null;
+        const stops = [{...origin,coords:[...origin.coords],mode:'required'}];
+        const warnings = [];
+        for (const p of policy?.stops || []) {
+          const center = centerStop(p.centerId);
+          if (!center) {
+            warnings.push({centerId:p.centerId,mode:p.mode,reason:'Central indisponível'});
+            continue;
+          }
+          stops.push({...center,mode:p.mode});
+        }
+        stops.push({...destination,coords:[...destination.coords],mode:'required'});
+        return {stops,warnings,requiresReview:warnings.some(w=>w.mode==='required'),policy:policy?JSON.parse(JSON.stringify(policy)):null};
       }
 
       function saveOrders() {
@@ -4311,6 +4400,7 @@
         restoreMapPosition();
         restoreOrders();
         restoreCenters();
+        restoreRoutePolicies();
         document.getElementById('levazVersion').textContent = 'v' + JSON.parse(document.getElementById('levaz-manifest').textContent).release.version;
         resize();
         updateHud();
