@@ -1184,11 +1184,11 @@
         }
       ],
       "release": {
-        "version": "1.0.61",
+        "version": "1.0.62",
         "changes": [
-          "Gestos de diálogo por Pointer Events, com área ampliada no cabeçalho",
-          "Fechamento por distância proporcional ou velocidade, com animação de saída",
-          "Cancelamento seguro do gesto e preservação da rolagem do conteúdo"
+          "Endereços em tela cheia com campos compactos",
+          "Histórico e favoritos locais selecionáveis por campo",
+          "Atalho para localização atual"
         ]
       },
       "componentStyles": [
@@ -1818,7 +1818,10 @@
       animation: storeProfileIn 0.22s var(--levaz-ease-enter) forwards;
     }
     /* LEVAZ MODULE: CSS.STORE_PROFILE | END */
-  </style>
+  #modalOverlay.levaz-fullscreen { padding:0; }
+#modalOverlay.levaz-fullscreen #modalBox { max-width:none; max-height:none; height:100%; border:0; border-radius:0; background:#0f172a; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
+#modalOverlay.levaz-fullscreen #modalHandle { display:none; }
+</style>
 </head>
 <body class="w-screen h-screen overflow-hidden bg-slate-950">
 
@@ -2118,35 +2121,20 @@
   <template id="tpl-transport-third"><div>
                       <label class="block text-xs font-semibold text-slate-300 mb-1 levaz-field-label">Terceiro ponto (opcional)</label>
                       <div class="flex gap-2">
-                        <input id="flowThirdInput" type="text" value="{{slot0}}" oninput="RotaApp._setFlowField('thirdText', this.value)" placeholder="Ponto extra da troca..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-[13px] text-white placeholder-slate-400 focus:outline-none focus:border-sky-400 levaz-field-input" />
+                        <input id="flowThirdInput" onfocus="RotaApp.focusFlowAddress('third')" type="text" value="{{slot0}}" oninput="RotaApp._setFlowField('thirdText', this.value)" placeholder="Ponto extra da troca..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-[13px] text-white placeholder-slate-400 focus:outline-none focus:border-sky-400 levaz-field-input" />
                         <button type="button" onclick="RotaApp.searchFlowField('third')" aria-label="Buscar terceiro ponto" class="rpg-btn rpg-btn-dark px-3 flex items-center justify-center">{{slot1}}</button>
                       </div>
                     </div></template>
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_THIRD | END -->
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_ADDRESSES | BEGIN -->
   <template id="tpl-transport-addresses">
-            <div class="space-y-3">
-              <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1 levaz-field-label">Ponto de partida / coleta</label>
-                <div class="flex gap-2">
-                  <input id="flowOriginInput" type="text" value="{{slot0}}" oninput="RotaApp._setFlowField('originText', this.value)" placeholder="Rua, avenida ou bairro..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-[13px] text-white placeholder-slate-400 focus:outline-none focus:border-sky-400 levaz-field-input" />
-                  <button type="button" onclick="RotaApp.searchFlowField('origin')" aria-label="Buscar origem" class="rpg-btn rpg-btn-dark px-3 flex items-center justify-center">{{slot2}}</button>
-                </div>
-              </div>
-              <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1 levaz-field-label">Ponto de destino / entrega</label>
-                <div class="flex gap-2">
-                  <input id="flowDestInput" type="text" value="{{slot1}}" oninput="RotaApp._setFlowField('destText', this.value)" placeholder="Ex.: Setor Bueno, Goiânia..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-[13px] text-white placeholder-slate-400 focus:outline-none focus:border-sky-400 levaz-field-input" />
-                  <button type="button" onclick="RotaApp.searchFlowField('dest')" aria-label="Buscar destino" class="rpg-btn rpg-btn-cyan px-3 flex items-center justify-center">{{slot2}}</button>
-                </div>
-              </div>
-              {{slot3}}
-              <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1 levaz-field-label">O que será transportado? (opcional)</label>
-                <input id="flowItemInput" type="text" value="{{slot4}}" oninput="RotaApp._setFlowField('item', this.value)" placeholder="Ex.: Encomenda, chaves, sacola..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-[13px] text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
-              </div>
-            </div>
-          </template>
+<div class="sticky top-0 z-10 bg-slate-900 pb-3 space-y-2">
+<div class="flex items-center gap-2"><span class="text-sky-400">●</span><div class="flex-1 min-w-0 rounded-xl bg-slate-800 px-3 py-2"><label for="flowOriginInput" class="block text-[10px] font-bold text-sky-300">COLETA · Onde buscar?</label><input id="flowOriginInput" value="{{slot0}}" onfocus="RotaApp.focusFlowAddress('origin')" oninput="RotaApp._setFlowField('originText',this.value)" placeholder="Local de coleta" class="w-full bg-transparent text-sm text-white outline-none"></div><button type="button" onclick="RotaApp.searchFlowField('origin')" aria-label="Buscar coleta" class="rpg-btn rpg-btn-dark p-3">{{slot2}}</button></div>
+<div class="flex items-center gap-2"><span class="text-emerald-400">■</span><div class="flex-1 min-w-0 rounded-xl bg-slate-800 px-3 py-2"><label for="flowDestInput" class="block text-[10px] font-bold text-emerald-300">ENTREGA · Onde deixar?</label><input id="flowDestInput" value="{{slot1}}" onfocus="RotaApp.focusFlowAddress('dest')" oninput="RotaApp._setFlowField('destText',this.value)" placeholder="Local de entrega" class="w-full bg-transparent text-sm text-white outline-none"></div><button type="button" onclick="RotaApp.searchFlowField('dest')" aria-label="Buscar entrega" class="rpg-btn rpg-btn-dark p-3">{{slot2}}</button></div>
+{{slot3}}
+<input id="flowItemInput" value="{{slot4}}" oninput="RotaApp._setFlowField('item',this.value)" placeholder="Descrição da encomenda (opcional)" class="w-full bg-slate-800 rounded-lg px-3 py-2 text-xs text-white">
+</div><div id="flowAddressHistory"></div>
+</template>
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_ADDRESSES | END -->
   <!-- LEVAZ MODULE: HTML.TEMPLATE.ORDERS_FOOTER | BEGIN -->
   <template id="tpl-orders-footer">
@@ -3833,10 +3821,70 @@
           iconKind: 'box',
           title: stepTitles[f.step] || 'Coleta e Entrega',
           body: bodyHtml,
-          footer: footerHtml
+          footer: footerHtml,
+          fullscreen: f.step === 2
         });
+        if (f.step === 2) renderFlowAddressHistory();
       }
 
+      let flowAddressTarget = 'dest';
+      let flowAddressCache = null;
+      function readFlowAddresses() {
+        if (flowAddressCache) return flowAddressCache;
+        try {
+          const data = JSON.parse(localStorage.getItem('levaz.addresses.v1') || '[]');
+          flowAddressCache = Array.isArray(data) ? data.filter(x => x && typeof x.label === 'string' && validCoordinates(x.coords)).slice(0,60) : [];
+        } catch (_) { flowAddressCache = []; }
+        return flowAddressCache;
+      }
+      function saveFlowAddresses(list) {
+        flowAddressCache = list.slice(0,60);
+        try { localStorage.setItem('levaz.addresses.v1', JSON.stringify(flowAddressCache)); } catch (_) { toast('Endereços disponíveis apenas nesta sessão'); }
+      }
+      function rememberFlowAddress(found) {
+        const key = found.coords.map(n=>n.toFixed(5)).join(',');
+        const list = readFlowAddresses();
+        const old = list.find(x=>x.key===key);
+        saveFlowAddresses([{key,label:found.label,coords:[...found.coords],favorite:!!old?.favorite},...list.filter(x=>x.key!==key)]);
+      }
+      function focusFlowAddress(field) {
+        if (!['origin','dest','third'].includes(field)) return;
+        flowAddressTarget=field;
+        renderFlowAddressHistory();
+      }
+      function renderFlowAddressHistory() {
+        const host=document.getElementById('flowAddressHistory');
+        if (!host) return;
+        const list=readFlowAddresses();
+        const row=x=>{
+          const i=list.indexOf(x);
+          return '<div class="flex items-center gap-2 border-b border-slate-800 py-2"><button type="button" onclick="RotaApp.chooseFlowAddress('+i+')" class="flex-1 text-left text-sm text-white py-2">⌖ '+escapeHtml(x.label)+'</button><button type="button" aria-label="Favorito" aria-pressed="'+!!x.favorite+'" onclick="RotaApp.toggleFlowAddressFavorite('+i+')" class="p-2 text-xl '+(x.favorite?'text-amber-400':'text-slate-400')+'">'+(x.favorite?'★':'☆')+'</button></div>';
+        };
+        const label={origin:'coleta',dest:'entrega',third:'retorno'}[flowAddressTarget];
+        host.innerHTML='<p class="text-xs text-sky-300 mb-2">Selecionando: '+label+'</p><button type="button" onclick="RotaApp.chooseCurrentFlowAddress()" class="w-full text-left py-3 text-sm text-sky-300">◎ Usar minha localização atual</button><h3 class="text-xs font-bold text-amber-300 mt-3">★ Favoritos</h3>'+(list.filter(x=>x.favorite).map(row).join('')||'<p class="text-xs text-slate-400 py-2">Marque uma estrela para salvar.</p>')+'<h3 class="text-xs font-bold text-slate-300 mt-4">Últimos endereços</h3>'+(list.map(row).join('')||'<p class="text-xs text-slate-400 py-2">Os endereços pesquisados aparecerão aqui.</p>');
+      }
+      function chooseFlowAddress(index) {
+        const x=readFlowAddresses()[index];
+        if (!x || state.flow.step!==2) return;
+        state.flow[flowAddressTarget+'Text']=x.label;
+        state.flow[flowAddressTarget+'LatLng']=[...x.coords];
+        rememberFlowAddress(x);
+        if(flowAddressTarget==='origin') flowAddressTarget='dest';
+        else if(flowAddressTarget==='dest' && state.flow.type==='Troca') flowAddressTarget='third';
+        openDeliveryFlow();
+      }
+      function toggleFlowAddressFavorite(index) {
+        const list=readFlowAddresses();
+        if(!list[index]) return;
+        saveFlowAddresses(list.map((x,i)=>i===index?{...x,favorite:!x.favorite}:x));
+        renderFlowAddressHistory();
+      }
+      function chooseCurrentFlowAddress() {
+        if(!state.hasRealLocation){toast('Aguarde a localização GPS');return;}
+        state.flow[flowAddressTarget+'Text']='Minha localização atual';
+        state.flow[flowAddressTarget+'LatLng']=[...state.userLatLng];
+        openDeliveryFlow();
+      }
       function _setFlowField(key, val) {
         if (!['item', 'originText', 'destText', 'thirdText'].includes(key) || typeof val !== 'string') return;
         if (state.flow[key] === val) return;
@@ -3847,6 +3895,7 @@
       function setFlowType(type) {
         if (!['Coleta', 'Entrega', 'Troca'].includes(type)) return;
         state.flow.type = type;
+        flowAddressTarget = 'dest';
         goFlowStep(2);
       }
 
@@ -3886,6 +3935,8 @@
           toast('Endereço não encontrado');
           return;
         }
+        if (document.getElementById('modalOverlay').classList.contains('hidden')) return;
+        rememberFlowAddress(found);
         state.flow[`${field}Text`] = found.label;
         state.flow[`${field}LatLng`] = found.coords;
         if (el) el.value = found.label;
@@ -4399,7 +4450,7 @@
         return template.innerHTML.replace(/\{\{(slot\d+)\}\}/g, (_, key) => String(values[key] ?? ''));
       }
 
-      function openModal({ iconKind = 'box', title = 'Janela', body = '', footer = '' }) {
+      function openModal({ iconKind = 'box', title = 'Janela', body = '', footer = '', fullscreen = false }) {
         document.getElementById('modalEmoji').innerHTML = svgIcon(iconKind, 'w-4 h-4 text-sky-400');
         document.getElementById('modalHeading').textContent = title;
         document.getElementById('modalContent').innerHTML = body;
@@ -4415,6 +4466,7 @@
 
         const box = document.getElementById('modalBox');
         const overlay = document.getElementById('modalOverlay');
+        overlay.classList.toggle('levaz-fullscreen', fullscreen);
         if (overlay.classList.contains('hidden')) {
           box.style.transform = '';
           box.style.transition = '';
@@ -5400,6 +5452,10 @@
         setFlowType,
         goFlowStep,
         searchFlowField,
+        focusFlowAddress,
+        chooseFlowAddress,
+        toggleFlowAddressFavorite,
+        chooseCurrentFlowAddress,
         setVehicle,
         // JS.PIX
         openPixScreen,
