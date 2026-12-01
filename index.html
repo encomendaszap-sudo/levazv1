@@ -560,7 +560,8 @@
             "drawParticles",
             "renderScene",
             "loop",
-            "settleCameraValue"
+            "settleCameraValue",
+            "syncRenderVisibility"
           ],
           "functionCallCandidates": [
             "JS.CAMERA",
@@ -578,7 +579,8 @@
             "drawParticles",
             "renderScene",
             "loop",
-            "settleCameraValue"
+            "settleCameraValue",
+            "syncRenderVisibility"
           ],
           "stateFieldReferences": [
             "activeMapChipId",
@@ -587,6 +589,9 @@
             "camX",
             "camY",
             "favoriteStores",
+            "frameRequest",
+            "frameScale",
+            "frameTime",
             "hasMapBuffer",
             "likedStores",
             "mapBufferCanvas",
@@ -1013,11 +1018,11 @@
         }
       ],
       "release": {
-        "version": "1.0.18",
+        "version": "1.0.19",
         "changes": [
-          "Reutilização do buffer do mapa quando câmera e tiles não mudam",
-          "Invalidação automática ao carregar imagens ou alterar câmera e dimensões",
-          "Finalização precisa da interpolação da câmera"
+          "Animações normalizadas pelo tempo entre quadros",
+          "Suspensão do Canvas quando a página está oculta",
+          "Retomada sem acumular tempo em segundo plano"
         ]
       },
       "componentStyles": [
@@ -1043,7 +1048,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 74,
+        "functionCount": 75,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1087,7 +1092,10 @@
             "mapBufferCtx",
             "hasMapBuffer",
             "mapBufferKey",
-            "tileRevision"
+            "tileRevision",
+            "frameTime",
+            "frameScale",
+            "frameRequest"
           ],
           "stores": [
             "stores",
@@ -1110,7 +1118,7 @@
             "flow"
           ]
         },
-        "fieldCount": 42,
+        "fieldCount": 45,
         "persistence": "In-memory only; no session persistence added.",
         "referenceMethod": "Direct lexical state.field references; dynamic access and aliases not covered."
       }
@@ -2020,6 +2028,9 @@
         hasMapBuffer: false,
         mapBufferKey: null,
         tileRevision: 0,
+        frameTime: null,
+        frameScale: 1,
+        frameRequest: null,
         // STATE: stores
         stores: [],
         activeMapChipId: null,
@@ -3233,7 +3244,7 @@
       function drawStores(w, h) {
         const margin = 190;
         const targetExpand = state.activeMapChipId ? 1 : 0;
-        state.mapChipExpand += (targetExpand - state.mapChipExpand) * 0.24;
+        state.mapChipExpand = settleCameraValue(state.mapChipExpand, targetExpand, 0.001, 0.24);
 
         // Desenha primeiro os marcadores normais e depois o chip ativo por cima de tudo
         const orderedStores = [
@@ -3481,9 +3492,9 @@
       function drawParticles(w, h) {
         for (let i = state.particles.length - 1; i >= 0; i--) {
           const p = state.particles[i];
-          p.x += p.vx;
-          p.y += p.vy;
-          p.life -= 0.03;
+          p.x += p.vx * state.frameScale;
+          p.y += p.vy * state.frameScale;
+          p.life -= 0.03 * state.frameScale;
           if (p.life <= 0) {
             state.particles.splice(i, 1);
             continue;
@@ -3510,12 +3521,27 @@
         drawParticles(w, h);
       }
 
-      function settleCameraValue(current, target, epsilon) {
-        return Math.abs(target - current) <= epsilon ? target : current + (target - current) * 0.16;
+      function settleCameraValue(current, target, epsilon, rate = 0.16) {
+        return Math.abs(target - current) <= epsilon ? target : current + (target - current) * (1 - Math.pow(1 - rate, state.frameScale));
       }
 
-      function loop() {
-        state.pulse += 0.06;
+      function syncRenderVisibility() {
+        if (document.hidden) {
+          if (state.frameRequest !== null) cancelAnimationFrame(state.frameRequest);
+          state.frameRequest = null;
+          state.frameTime = null;
+        } else if (state.frameRequest === null) {
+          state.frameTime = null;
+          state.frameRequest = requestAnimationFrame(loop);
+        }
+      }
+
+      function loop(timestamp) {
+        state.frameRequest = null;
+        if (document.hidden) { state.frameTime = null; return; }
+        state.frameScale = state.frameTime === null ? 1 : Math.max(0, Math.min(3, (timestamp - state.frameTime) / (1000 / 60)));
+        state.frameTime = timestamp;
+        state.pulse += 0.06 * state.frameScale;
         state.camX = settleCameraValue(state.camX, state.targetCamX, 0.01);
         state.camY = settleCameraValue(state.camY, state.targetCamY, 0.01);
         state.zoom = settleCameraValue(state.zoom, state.targetZoom, 0.00001);
@@ -3523,7 +3549,7 @@
         detectNearestCity();
         renderScene();
         pruneTileCache();
-        requestAnimationFrame(loop);
+        state.frameRequest = requestAnimationFrame(loop);
       }
 
       // LEVAZ MODULE: JS.MAP_RENDER | END
@@ -3826,7 +3852,8 @@
           } catch (_) {}
         }
 
-        requestAnimationFrame(loop);
+        document.addEventListener('visibilitychange', syncRenderVisibility);
+        syncRenderVisibility();
       }
 
       window.addEventListener('DOMContentLoaded', init);
