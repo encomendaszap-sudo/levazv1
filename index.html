@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.157",
+        "version": "1.0.158",
         "changes": [
+          "Rótulos compactos Google Maps e Waze na navegação",
           "Detalhes de pedido aceito compactos, ações lado a lado e miniatura com galeria",
           "Lista compacta com uma miniatura por pedido e galeria de comprovantes",
           "Cliente, estabelecimento e cidades de origem e destino em todas as etapas do motorista",
@@ -6483,7 +6484,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         const nav=document.createElement('button');nav.type='button';nav.className='offer-navigate';
         const select=document.createElement('select');select.className='offer-nav-select';select.setAttribute('aria-label','Aplicativo de navegação');select.innerHTML='<option value="google">Google Maps</option><option value="waze">Waze</option>';
         let provider='google';try{if(localStorage.getItem('levaz.driver.navigation')==='waze')provider='waze';}catch(_){}select.value=provider;
-        const refreshNav=()=>{const label=select.value==='waze'?'Navegar pelo Waze':'Navegar pelo Google Maps';nav.innerHTML=svgIcon('route')+' <span>'+label+'</span>';nav.setAttribute('aria-label',label);};refreshNav();
+        const refreshNav=()=>{const label=select.value==='waze'?'Waze':'Google Maps';nav.innerHTML=svgIcon('route')+' <span>'+label+'</span>';nav.setAttribute('aria-label',label);};refreshNav();
         select.onchange=()=>{try{localStorage.setItem('levaz.driver.navigation',select.value);}catch(_){}refreshNav();};
         nav.onclick=()=>{const coords=encodeURIComponent((o.stage==='delivery'?o.dest:o.pickup).join(','));const url=select.value==='waze'?'https://waze.com/ul?ll='+coords+'&navigate=yes':'https://www.google.com/maps/dir/?api=1&destination='+coords+'&travelmode=driving&dir_action=navigate';window.open(url,'_blank','noopener,noreferrer');};
         const picker=document.createElement('div');picker.className='offer-nav-picker';picker.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';picker.append(select);navRow.append(nav,picker);const actions=document.createElement('div');actions.className='accepted-actions';action.before(actions);actions.append(navRow,action);
