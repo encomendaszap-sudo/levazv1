@@ -1184,8 +1184,9 @@
         }
       ],
       "release": {
-        "version": "1.0.81",
+        "version": "1.0.82",
         "changes": [
+          "Badge de pedidos ativos e filtros de andamento e conclusão",
           "Componente Pix com valor, estado pago, horário e simulação local",
           "Correção da rolagem dos formulários e ajuste ao teclado móvel",
           "Expansão do painel por gestos sobre o conteúdo e rolagem interna",
@@ -1655,6 +1656,7 @@
       cursor: pointer;
     }
 
+    .orders-nav-badge{position:absolute;top:0;right:4px;background:#dc2626;color:white;font-size:10px;font-weight:800;min-width:18px;height:18px;padding:0 4px;border-radius:999px;display:grid;place-items:center}.orders-nav-badge[hidden]{display:none}.orders-filter{position:sticky;top:0;z-index:5;background:#0f172a;display:flex;gap:5px;padding:10px 0;flex-wrap:wrap}.orders-filter button{flex:1;min-height:44px;padding:6px;border:1px solid #475569;border-radius:10px;color:#cbd5e1;font-size:12px;font-weight:700}.orders-filter button[aria-pressed=true]{background:#123047;border-color:#38bdf8;color:#fff}.orders-filter span{display:inline-block;padding:1px 4px;border-radius:8px;background:#334155}
     .nav-item-btn:hover {
       color: var(--levaz-color-text);
       background: rgba(30, 41, 59, 0.65);
@@ -1987,8 +1989,8 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-home"></use></svg>
         </button>
 
-        <button type="button" onclick="RotaApp.openOrdersList()" title="Pedidos" aria-label="Pedidos" class="nav-item-btn">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-list"></use></svg>
+        <button type="button" onclick="RotaApp.openOrdersList()" id="ordersNavButton" title="Pedidos" aria-label="Pedidos" class="nav-item-btn relative">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-list"></use></svg><span id="ordersNavBadge" class="orders-nav-badge" hidden></span>
         </button>
 
         <button type="button" onclick="RotaApp.openDeliveryFlow()" title="Novo pedido" aria-label="Nova coleta ou entrega" class="flex items-center justify-center group">
@@ -3427,7 +3429,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       }
 
       function saveOrders() {
-        try { localStorage.setItem('levaz.orders.v1', JSON.stringify(state.orders.slice(0, 200))); return true; }
+        try { localStorage.setItem('levaz.orders.v1', JSON.stringify(state.orders.slice(0, 200))); updateOrdersBadge(); return true; }
         catch (_) { toast('Histórico não pôde ser salvo neste dispositivo'); return false; }
       }
 
@@ -3494,8 +3496,14 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         openModal({iconKind:'route',title:'Acompanhar pedido',body:renderTrackingPreview(f,{name:o.vehicle,price:Number.isSafeInteger(o.finance?.totalCents)?o.finance.totalCents/100:null},o),footer:'<button type="button" class="tracking-copy" onclick="RotaApp.openOrdersList()">Voltar aos pedidos</button>',fullscreen:true});
         loadTrackingMap(f);
       }
-      function openOrdersList(){
-        openModal({iconKind:'list',title:'Meus pedidos · '+state.orders.length,fullscreen:true,body:state.orders.length?state.orders.map(o=>'<article class="order-list-card"><div class="order-card-head"><span class="order-card-icon">'+svgIcon(MISSION_META[o.type]?.icon||'box','w-6 h-6')+'</span><div><strong>'+escapeHtml(o.title)+'</strong><p>'+escapeHtml(o.time)+'</p></div><strong class="order-price">'+(Number.isSafeInteger(o.finance?.totalCents)?(o.finance.totalCents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—')+'</strong></div><p class="order-state">'+svgIcon('history')+' '+escapeHtml(o.status)+' · '+escapeHtml(o.paymentStatus)+'</p><div class="order-address">'+svgIcon('pin')+' <span><b>Coleta:</b> '+escapeHtml(o.addressLabels?.origin||'Origem')+'</span></div><div class="order-address">'+svgIcon('pin')+' <span><b>Entrega:</b> '+escapeHtml(o.addressLabels?.destination||'Destino')+'</span></div>'+(o.returnLatLng?'<div class="order-address">'+svgIcon('swap')+' '+escapeHtml(o.addressLabels?.return||'Retorno')+'</div>':'')+'<p class="order-address">'+svgIcon('box')+' '+escapeHtml(o.vehicle)+'</p>'+orderProgressHtml(o)+'<button class="tracking-copy" onclick="RotaApp.openOrderTracking('+safeActionId(o.id)+')">'+svgIcon('map')+' Acompanhar pedido</button>'+orderActionCard(o)+'</article>').join(''):renderTemplate('tpl-orders-empty',{}),footer:renderTemplate('tpl-orders-footer',{})});
+      function isActiveOrder(o){return !["Concluído","Cancelado","Recusado","Devolvido"].includes(o.status);}
+      function updateOrdersBadge(){const n=state.orders.filter(isActiveOrder).length,b=document.getElementById("ordersNavBadge"),btn=document.getElementById("ordersNavButton");if(b){b.hidden=!n;b.textContent=n>99?"99+":String(n);}if(btn)btn.setAttribute("aria-label",n?"Pedidos · "+n+" ativos":"Pedidos");}
+      function openOrdersList(filter="active"){
+        if(!["active","completed","closed"].includes(filter))filter="active";
+        const active=state.orders.filter(isActiveOrder),completed=state.orders.filter(o=>o.status==="Concluído"),closed=state.orders.filter(o=>!isActiveOrder(o)&&o.status!=="Concluído"),visible=filter==="active"?active:filter==="completed"?completed:closed;
+        updateOrdersBadge();
+        const tabs='<div class="orders-filter" role="group" aria-label="Filtrar pedidos">'+[["active","Em andamento",active.length],["completed","Concluídos",completed.length],["closed","Outros encerrados",closed.length]].map(([key,label,n])=>'<button type="button" aria-pressed="'+(filter===key)+'" onclick="RotaApp.openOrdersList('+safeActionId(key)+')">'+label+' <span>'+n+'</span></button>').join("")+'</div>';
+        openModal({iconKind:'list',title:'Meus pedidos',fullscreen:true,body:tabs+(visible.length?visible.map(o=>'<article class="order-list-card"><div class="order-card-head"><span class="order-card-icon">'+svgIcon(MISSION_META[o.type]?.icon||'box','w-6 h-6')+'</span><div><strong>'+escapeHtml(o.title)+'</strong><p>'+escapeHtml(o.time)+'</p></div><strong class="order-price">'+(Number.isSafeInteger(o.finance?.totalCents)?(o.finance.totalCents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—')+'</strong></div><p class="order-state">'+svgIcon('history')+' '+escapeHtml(o.status)+' · '+escapeHtml(o.paymentStatus)+'</p><div class="order-address">'+svgIcon('pin')+' <span><b>Coleta:</b> '+escapeHtml(o.addressLabels?.origin||'Origem')+'</span></div><div class="order-address">'+svgIcon('pin')+' <span><b>Entrega:</b> '+escapeHtml(o.addressLabels?.destination||'Destino')+'</span></div>'+(o.returnLatLng?'<div class="order-address">'+svgIcon('swap')+' '+escapeHtml(o.addressLabels?.return||'Retorno')+'</div>':'')+'<p class="order-address">'+svgIcon('box')+' '+escapeHtml(o.vehicle)+'</p>'+orderProgressHtml(o)+'<button class="tracking-copy" onclick="RotaApp.openOrderTracking('+safeActionId(o.id)+')">'+svgIcon('map')+' Acompanhar pedido</button>'+orderActionCard(o)+'</article>').join(''):'<p class="track-muted" style="padding:24px 8px;text-align:center">Nenhum pedido nesta categoria.</p>'),footer:renderTemplate('tpl-orders-footer',{})});
       }
 
       function openProfile() {
