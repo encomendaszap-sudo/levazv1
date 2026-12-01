@@ -615,7 +615,8 @@
             "computeRoute",
             "createCoreCommand",
             "getInstallationIdentity",
-            "createMemoryStorageAdapter"
+            "createMemoryStorageAdapter",
+            "openCoreStorage"
           ],
           "functionCallCandidates": [
             "JS.HUD"
@@ -627,7 +628,8 @@
             "computeRoute",
             "createCoreCommand",
             "getInstallationIdentity",
-            "createMemoryStorageAdapter"
+            "createMemoryStorageAdapter",
+            "openCoreStorage"
           ],
           "stateFieldReferences": [
             "hasRealLocation",
@@ -1164,12 +1166,12 @@
         }
       ],
       "release": {
-        "version": "1.0.45",
+        "version": "1.0.46",
         "changes": [
-          "Contrato de adaptadores de armazenamento",
-          "Adaptador de referência em memória",
-          "Transações serializadas com rollback",
-          "Unicidade e isolamento de registros"
+          "Adaptador persistente IndexedDB",
+          "Transações nativas e chaves compostas",
+          "Tratamento de falhas e atualização de versão",
+          "Contrato assíncrono para operações de armazenamento"
         ]
       },
       "componentStyles": [
@@ -1195,7 +1197,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 123,
+        "functionCount": 124,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1369,7 +1371,20 @@
           "reference": "createMemoryStorageAdapter",
           "durable": false,
           "production": "IndexedDB pending; never acknowledge durable operations using memory adapter",
-          "scope": "local storage contract; server concurrency and cursor contract remain separately required"
+          "scope": "local storage contract; server concurrency and cursor contract remain separately required",
+          "indexedDB": {
+            "database": "levaz.core",
+            "version": 1,
+            "store": "records",
+            "keyPath": [
+              "collection",
+              "id"
+            ],
+            "durable": true,
+            "operations": "await every operation in transaction; no external awaits, timers or network; no nested transactions",
+            "status": "implemented, browser integration and native transaction tests pending",
+            "identityMigration": "pending; existing localStorage identity unchanged"
+          }
         }
       }
     }
@@ -3816,6 +3831,41 @@
       // LEVAZ CORE: transport-independent command envelope. No credentials in payload.
       // Installation identity is not an authentication credential.
       // Reference adapter for contract tests only; never use as durable outbox.
+      // Durable adapter. Transaction callbacks must await only adapter operations.
+      async function openCoreStorage() {
+        const db = await new Promise((resolve,reject)=>{
+          const req=indexedDB.open('levaz.core',1);
+          req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('records'))req.result.createObjectStore('records',{keyPath:['collection','id']});};
+          req.onerror=()=>reject(req.error);
+          req.onblocked=()=>reject(Error('Banco local bloqueado por outra aba'));
+          req.onsuccess=()=>resolve(req.result);
+        });
+        db.onversionchange=()=>db.close();
+        const request=req=>new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
+        const clone=v=>JSON.parse(JSON.stringify(v));
+        return Object.freeze({
+          durable:true,
+          close:()=>db.close(),
+          async transaction(work) {
+            const native=db.transaction('records','readwrite');
+            const store=native.objectStore('records');
+            const done=new Promise((resolve,reject)=>{native.oncomplete=resolve;native.onabort=()=>reject(native.error||Error('Transação abortada'));});
+            done.catch(()=>{});
+            const key=(collection,id)=>{if(![collection,id].every(v=>typeof v==='string'&&v.trim()))throw Error('Chave inválida');return [collection,id];};
+            const record=(collection,id,value)=>{key(collection,id);return {collection,id,value:clone(value)};};
+            const tx=Object.freeze({
+              async get(c,i){const row=await request(store.get(key(c,i)));return row?row.value:null;},
+              async put(c,i,v){await request(store.put(record(c,i,v)));},
+              async insert(c,i,v){await request(store.add(record(c,i,v)));},
+              async remove(c,i){await request(store.delete(key(c,i)));},
+              async list(c){key(c,'_');const rows=await request(store.getAll(IDBKeyRange.bound([c],[c,[]],false,true)));return rows.map(r=>({id:r.id,value:r.value}));}
+            });
+            try {const result=await work(tx);await done;return result;}
+            catch(error){try{native.abort();}catch(_){}await done.catch(()=>{});throw error;}
+          }
+        });
+      }
+
       function createMemoryStorageAdapter() {
         let records = new Map();
         let tail = Promise.resolve();
