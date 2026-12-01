@@ -1184,11 +1184,11 @@
         }
       ],
       "release": {
-        "version": "1.0.68",
+        "version": "1.0.69",
         "changes": [
-          "Avanço unificado após seleção de todos os endereços, inclusive favoritos e GPS",
-          "Etapa de mercadoria, tamanho, preço, responsável e instruções",
-          "Confirmação do pedido com validação obrigatória e dados locais"
+          "Biblioteca SVG local centralizada e ícones padronizados",
+          "Ícones de navegação, mapa, serviços, veículos e favoritos unificados",
+          "Ícones sem dependência de CDN, com cores e tamanhos herdados"
         ]
       },
       "componentStyles": [
@@ -1856,6 +1856,7 @@
 </style>
 </head>
 <body class="w-screen h-screen overflow-hidden bg-slate-950">
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden"><defs><symbol id="levaz-icon-box" viewBox="0 0 24 24"><path d="M12 22 3 17V7l9-5 9 5v10l-9 5Z"/><path d="m3 7 9 5 9-5M12 12v10M7.5 4.5l9 5"/></symbol><symbol id="levaz-icon-pickup" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol><symbol id="levaz-icon-swap" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4M20 7H4m4 14-4-4 4-4M4 17h16"/></symbol><symbol id="levaz-icon-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/></symbol><symbol id="levaz-icon-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="levaz-icon-store" viewBox="0 0 24 24"><path d="M3 9l2-6h14l2 6v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0V9Zm1 5v7h16v-7M9 21v-6h6v6"/></symbol><symbol id="levaz-icon-carro" viewBox="0 0 24 24"><path d="m5 17-2-2v-4l2-5h14l2 5v4l-2 2M3 11h18M5 17v3m14-3v3M7 14h.01M17 14h.01M5 17h14"/></symbol><symbol id="levaz-icon-van" viewBox="0 0 24 24"><path d="M1 3h14v14H1zM15 8h4l4 4v5h-8"/><circle cx="5.5" cy="18" r="2.5"/><circle cx="18.5" cy="18" r="2.5"/></symbol><symbol id="levaz-icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></symbol><symbol id="levaz-icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 1"/></symbol><symbol id="levaz-icon-check" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></symbol><symbol id="levaz-icon-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="3"/><path d="M9 18h6a4 4 0 0 0 0-8H9a4 4 0 0 1 0-8h6"/><circle cx="18" cy="2" r="2"/></symbol><symbol id="levaz-icon-list" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v13H4V7a2 2 0 0 1 2-2h2m4 7h4m-4 4h4m-8-4h.01m-.01 4h.01"/></symbol><symbol id="levaz-icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></symbol><symbol id="levaz-icon-close" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></symbol><symbol id="levaz-icon-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M5 12h14"/></symbol><symbol id="levaz-icon-next" viewBox="0 0 24 24"><path d="m12 5 7 7-7 7M5 12h14"/></symbol><symbol id="levaz-icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="levaz-icon-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="levaz-icon-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol><symbol id="levaz-icon-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></symbol><symbol id="levaz-icon-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></symbol><symbol id="levaz-icon-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 3 6.7M3 4v8h8m1-5v5l3 2"/></symbol><symbol id="levaz-icon-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol><symbol id="levaz-icon-chevron" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="levaz-icon-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6 6-2Z"/></symbol><symbol id="levaz-icon-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10m-3-7h5"/></symbol><symbol id="levaz-icon-wifi" viewBox="0 0 24 24"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0m-11 4a6 6 0 0 1 8 0m-4 4h.01"/></symbol><symbol id="levaz-icon-pix" viewBox="0 0 24 24"><path d="M12 3l4.5 4.5L12 12 7.5 7.5 12 3z"/><path d="M12 12l4.5 4.5L12 21l-4.5-4.5L12 12z"/><path d="M3 12l4.5-4.5L12 12l-4.5 4.5L3 12z"/><path d="M12 12l4.5-4.5L21 12l-4.5 4.5L12 12z"/></symbol><symbol id="levaz-icon-moto" viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h4l3-6h3"/><path d="M14 7h3l2 4"/></symbol><symbol id="levaz-icon-bakery" viewBox="0 0 24 24"><path d="M4 13c0-3.5 3.6-6 8-6s8 2.5 8 6v5H4v-5z"/><path d="M8 7V5M12 7V4M16 7V5"/></symbol><symbol id="levaz-icon-cart" viewBox="0 0 24 24"><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/><path d="M3 5h2l2.4 10h10.2l2-7H7"/></symbol><symbol id="levaz-icon-health" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></symbol><symbol id="levaz-icon-burger" viewBox="0 0 24 24"><path d="M4 10c0-3.5 3.6-6 8-6s8 2.5 8 6H4z"/><path d="M3 13h18"/><path d="M4 16h16v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2z"/></symbol><symbol id="levaz-icon-skip" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></symbol></defs></svg>
 
   <div class="game-viewport">
   <!-- LEVAZ MODULE: HTML.HUD | BEGIN -->
@@ -1863,16 +1864,13 @@
     <header class="fixed top-0 left-0 right-0 z-30 bg-slate-950/70 backdrop-blur-md border-b border-slate-400/20 px-3.5 py-2 flex items-center justify-between gap-2.5 shadow-sm">
       <div class="flex items-center gap-2.5 min-w-0 flex-1">
         <div class="w-8 h-8 rounded-lg bg-slate-900 border border-sky-500/30 flex items-center justify-center text-sky-400 shrink-0">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="9" />
-            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
-          </svg>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-compass"></use></svg>
         </div>
         <div class="min-w-0 flex-1 max-w-[245px]">
           <div class="flex items-center justify-between gap-2 text-xs">
             <span class="inline-flex items-center gap-1"><span class="font-bold text-sky-300 tracking-tight">Nv. <span id="hudLevel" class="text-white">4</span></span><button id="levazVersion" type="button" onclick="RotaApp.openVersion()" title="Sobre esta versão" aria-label="Consultar versão do Levaz" class="text-[9px] text-slate-300 font-medium whitespace-nowrap px-1 py-0.5 rounded border border-slate-500/40">v…</button></span>
             <span class="inline-flex items-center gap-1 font-bold text-amber-300">
-              <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><path d="M12 8v8M9.5 10.5h5"/></svg>
+              <svg class="w-3.5 h-3.5 text-amber-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-coin"></use></svg>
               <span id="hudCoins">240</span>
             </span>
             <span class="font-semibold text-emerald-300 tabular-nums"><span id="hudXp">65</span>% <span class="text-slate-400 font-medium">XP</span></span>
@@ -1884,7 +1882,7 @@
       </div>
 
       <button type="button" onclick="RotaApp.recenterGoiania()" title="Trocar ou centralizar cidade" class="rpg-btn rpg-btn-amber px-3 py-1.5 text-xs font-semibold inline-flex items-center gap-1.5 shrink-0">
-        <svg class="w-3.5 h-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6-5.35-6-10a6 6 0 1 1 12 0c0 4.65-6 10-6 10z"/><circle cx="12" cy="11" r="2"/></svg>
+        <svg class="w-3.5 h-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-pin"></use></svg>
         <span id="hudCityLabel" class="text-slate-100">Goiânia</span>
       </button>
     </header>
@@ -1894,16 +1892,16 @@
     <!-- CONTROLES LATERAIS -->
     <aside class="fixed right-3 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-2 pointer-events-none">
       <button type="button" onclick="RotaApp.zoom(0.18)" title="Aproximar zoom" aria-label="Aproximar zoom" class="rpg-btn rpg-btn-dark pointer-events-auto w-10 h-10 flex items-center justify-center">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 5v14M5 12h14"/></svg>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-plus"></use></svg>
       </button>
       <button type="button" id="gpsFollowButton" onclick="RotaApp.focusUser()" title="Ativar acompanhamento GPS" aria-label="Ativar acompanhamento GPS" aria-pressed="false" class="rpg-btn rpg-btn-cyan pointer-events-auto w-10 h-10 flex items-center justify-center">
-        <svg class="w-4 h-4 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+        <svg class="w-4 h-4 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-locate"></use></svg>
       </button>
       <button type="button" onclick="RotaApp.zoom(-0.18)" title="Afastar zoom" aria-label="Afastar zoom" class="rpg-btn rpg-btn-dark pointer-events-auto w-10 h-10 flex items-center justify-center">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/></svg>
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-minus"></use></svg>
       </button>
       <button type="button" onclick="RotaApp.locateUser()" title="Mostrar onde estou" aria-label="Mostrar onde estou" class="rpg-btn rpg-btn-emerald pointer-events-auto w-10 h-10 flex items-center justify-center">
-        <svg class="w-4 h-4 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="19.5" r="1"/></svg>
+        <svg class="w-4 h-4 text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-wifi"></use></svg>
       </button>
     </aside>
 
@@ -1924,28 +1922,28 @@
       <div id="activeQuestBadge" class="hidden bg-slate-950/75 backdrop-blur-md border border-slate-400/25 text-slate-100 text-xs font-semibold px-3.5 py-1.5 rounded-full shadow"></div>
       <nav aria-label="Navegação inferior" class="bottom-nav-bar">
         <button type="button" onclick="RotaApp.goHome()" title="Início" aria-label="Início" class="nav-item-btn">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-home"></use></svg>
         </button>
 
         <button type="button" onclick="RotaApp.openOrdersList()" title="Pedidos" aria-label="Pedidos" class="nav-item-btn">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-list"></use></svg>
         </button>
 
         <button type="button" onclick="RotaApp.openDeliveryFlow()" title="Novo pedido" aria-label="Nova coleta ou entrega" class="flex items-center justify-center group">
           <span class="nav-center-plus relative">
-            <svg class="w-6 h-6 transition-transform duration-200 group-hover:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+            <svg class="w-6 h-6 transition-transform duration-200 group-hover:rotate-90" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-plus"></use></svg>
             <span class="absolute -top-1 -right-1 w-5 h-5 rounded-full bg-slate-950 border border-sky-400/60 text-sky-300 flex items-center justify-center shadow">
-              <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+              <svg class="w-2.5 h-2.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-box"></use></svg>
             </span>
           </span>
         </button>
 
         <button type="button" onclick="RotaApp.openStoresList()" title="Lojas" aria-label="Lojas" class="nav-item-btn">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-store"></use></svg>
         </button>
 
         <button type="button" onclick="RotaApp.openProfile()" title="Perfil" aria-label="Perfil" class="nav-item-btn">
-          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-user"></use></svg>
         </button>
       </nav>
     </div>
@@ -1965,7 +1963,7 @@
           <h2 id="modalHeading" class="text-[15px] font-bold text-white truncate">Janela</h2>
         </div>
         <button type="button" onclick="RotaApp.closeModal()" aria-label="Fechar janela" class="rpg-btn rpg-btn-dark px-2.5 py-1.5 text-xs shrink-0 inline-flex items-center justify-center">
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-close"></use></svg>
         </button>
       </div>
       <div id="modalContent" class="px-4 pb-4 overscroll-contain overflow-y-auto custom-scroll space-y-3 flex-1"></div>
@@ -1980,7 +1978,7 @@
     <header class="sticky top-0 z-20 bg-slate-950/85 backdrop-blur-md border-b border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0">
       <div class="flex items-center gap-2.5 min-w-0">
         <button type="button" onclick="RotaApp.closeStoreProfile()" aria-label="Voltar ao mapa" class="rpg-btn rpg-btn-dark w-9 h-9 flex items-center justify-center shrink-0">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-chevron"></use></svg>
         </button>
         <img id="storeProfileTopAvatar" src="https://placehold.co/96x96/1e293b/f8fafc?text=Loja" alt="Avatar da loja" onerror="this.onerror=null;this.src='https://placehold.co/96x96/1e293b/f8fafc?text=Loja';" class="w-8 h-8 rounded-lg object-cover border border-slate-700 bg-slate-900 shrink-0" />
         <div class="min-w-0">
@@ -1993,7 +1991,7 @@
         <button type="button" id="storeProfileLikeTopBtn" title="Curtir loja" aria-label="Curtir loja" class="rpg-btn rpg-btn-dark w-9 h-9 flex items-center justify-center"></button>
         <button type="button" id="storeProfileFavTopBtn" title="Favoritar loja" aria-label="Favoritar loja" class="rpg-btn rpg-btn-dark w-9 h-9 flex items-center justify-center"></button>
         <button type="button" onclick="RotaApp.closeStoreProfile()" aria-label="Fechar perfil da loja" class="rpg-btn rpg-btn-dark px-2.5 py-1.5 text-xs inline-flex items-center justify-center">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-close"></use></svg>
         </button>
       </div>
     </header>
@@ -2117,7 +2115,7 @@
   <!-- LEVAZ MODULE: HTML.TEMPLATE.PIX_FOOTER | BEGIN -->
   <template id="tpl-pix-footer">
             <div class="flex gap-2">
-              <button type="button" onclick="RotaApp.openDeliveryFlow()" class="rpg-btn rpg-btn-dark px-4 py-2.5 text-xs">← Voltar</button>
+              <button type="button" onclick="RotaApp.openDeliveryFlow()" class="rpg-btn rpg-btn-dark px-4 py-2.5 text-xs"><svg class="w-4 h-4 inline-block align-middle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-back"></use></svg> Voltar</button>
               <button type="button" onclick="RotaApp.finishFlow()" class="rpg-btn rpg-btn-emerald flex-1 py-2.5 text-xs inline-flex items-center justify-center gap-1.5">
                 {{slot0}} Confirmar e Chamar
               </button>
@@ -2134,13 +2132,13 @@
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_FOOTER_1 | END -->
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_FOOTER_2 | BEGIN -->
   <template id="tpl-transport-footer-2">
-<div class="flex gap-2"><button type="button" onclick="RotaApp.goFlowStep(1)" aria-label="Voltar" class="rpg-btn rpg-btn-dark px-4 py-3">←</button><button type="button" onclick="RotaApp.goFlowStep(3)" class="rpg-btn rpg-btn-cyan flex-1 py-3 text-sm">Continuar →</button></div>
+<div class="flex gap-2"><button type="button" onclick="RotaApp.goFlowStep(1)" aria-label="Voltar" class="rpg-btn rpg-btn-dark px-4 py-3"><svg class="w-4 h-4 inline-block align-middle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-back"></use></svg></button><button type="button" onclick="RotaApp.goFlowStep(3)" class="rpg-btn rpg-btn-cyan flex-1 py-3 text-sm">Continuar <svg class="w-4 h-4 inline-block align-middle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-next"></use></svg></button></div>
 </template>
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_FOOTER_2 | END -->
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_FOOTER_3 | BEGIN -->
   <template id="tpl-transport-footer-3">
             <div class="flex gap-2">
-              <button type="button" onclick="RotaApp.goFlowStep(2)" class="rpg-btn rpg-btn-dark px-3.5 py-2.5 text-xs">← Voltar</button>
+              <button type="button" onclick="RotaApp.goFlowStep(2)" class="rpg-btn rpg-btn-dark px-3.5 py-2.5 text-xs"><svg class="w-4 h-4 inline-block align-middle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-back"></use></svg> Voltar</button>
               <button type="button" onclick="RotaApp.openPixScreen()" class="rpg-btn rpg-btn-amber px-3.5 py-2.5 text-xs inline-flex items-center gap-1.5">{{slot0}} Pix</button>
               <button type="button" onclick="RotaApp.finishFlow()" class="rpg-btn rpg-btn-emerald flex-1 py-2.5 text-xs">Chamar agora</button>
             </div>
@@ -2334,10 +2332,10 @@
             </template>
   <!-- LEVAZ MODULE: HTML.TEMPLATE.STORE_PRODUCT_CARD | END -->
   <!-- LEVAZ MODULE: HTML.TEMPLATE.STORE_LIKE_ICON | BEGIN -->
-  <template id="tpl-store-like-icon"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="{{slot0}}" stroke="currentColor" stroke-width="2"><path d="M12 21s-7-4.5-9.5-9.2C.7 8.1 3.2 4 7.2 4c2.1 0 3.8 1 4.8 2.5C13 5 14.7 4 16.8 4c4 0 6.5 4.1 4.7 7.8C19 16.5 12 21 12 21z"/></svg></template>
+  <template id="tpl-store-like-icon"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="{{slot0}}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-heart"></use></svg></template>
   <!-- LEVAZ MODULE: HTML.TEMPLATE.STORE_LIKE_ICON | END -->
   <!-- LEVAZ MODULE: HTML.TEMPLATE.STORE_FAVORITE_ICON | BEGIN -->
-  <template id="tpl-store-favorite-icon"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="{{slot0}}" stroke="currentColor" stroke-width="2"><polygon points="12 2.5 15.09 8.8 22 9.81 17 14.68 18.18 21.56 12 18.31 5.82 21.56 7 14.68 2 9.81 8.91 8.8 12 2.5"/></svg></template>
+  <template id="tpl-store-favorite-icon"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="{{slot0}}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-star"></use></svg></template>
   <!-- LEVAZ MODULE: HTML.TEMPLATE.STORE_FAVORITE_ICON | END -->
 
   <script>
@@ -2382,30 +2380,11 @@
       // LEVAZ MODULE: JS.CONFIG | END
       // LEVAZ MODULE: JS.ICONS | BEGIN
       // ---------------- ÍCONES E COMPONENTES VISUAIS ----------------
+      // Biblioteca SVG local centralizada; sem CDN de ícones.
       function svgIcon(kind, cls = 'w-4 h-4') {
-        const icons = {
-          box: `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>`,
-          pickup: `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>`,
-          swap: `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 7h11l-3-3"/><path d="M17 17H6l3 3"/><path d="M18 7l-3 3"/><path d="M6 17l3-3"/></svg>`,
-          map: `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><path d="M9 3v15M15 6v15"/></svg>`,
-          store: `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 9l1.5-5h15L21 9"/><path d="M4 9v11h16V9"/><path d="M9 20v-6h6v6"/></svg>`,
-          pix: `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3l4.5 4.5L12 12 7.5 7.5 12 3z"/><path d="M12 12l4.5 4.5L12 21l-4.5-4.5L12 12z"/><path d="M3 12l4.5-4.5L12 12l-4.5 4.5L3 12z"/><path d="M12 12l4.5-4.5L21 12l-4.5 4.5L12 12z"/></svg>`,
-          moto: `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h4l3-6h3"/><path d="M14 7h3l2 4"/></svg>`,
-          carro: `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 16l1.5-5h11L19 16"/><rect x="3" y="13" width="18" height="5" rx="2"/><circle cx="7" cy="18" r="1.5"/><circle cx="17" cy="18" r="1.5"/></svg>`,
-          van: `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 7h12v10H3z"/><path d="M15 10h4l2 3v4h-6z"/><circle cx="7" cy="17" r="1.5"/><circle cx="18" cy="17" r="1.5"/></svg>`,
-          bakery: `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 13c0-3.5 3.6-6 8-6s8 2.5 8 6v5H4v-5z"/><path d="M8 7V5M12 7V4M16 7V5"/></svg>`,
-          cart: `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/><path d="M3 5h2l2.4 10h10.2l2-7H7"/></svg>`,
-          health: `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></svg>`,
-          burger: `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10c0-3.5 3.6-6 8-6s8 2.5 8 6H4z"/><path d="M3 13h18"/><path d="M4 16h16v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2z"/></svg>`,
-          search: `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.35-4.35"/></svg>`,
-          copy: `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>`,
-          check: `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 6L9 17l-5-5"/></svg>`,
-          skip: `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></svg>`,
-          route: `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="6" cy="18" r="2.5"/><circle cx="18" cy="6" r="2.5"/><path d="M8.5 18H13a3 3 0 0 0 3-3V8.5"/></svg>`,
-          list: `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>`,
-          user: `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="8" r="4"/><path d="M4 20a8 8 0 0 1 16 0"/></svg>`
-        };
-        return icons[kind] || icons.box;
+        const allowed = ["box","pickup","swap","map","pin","store","carro","van","search","copy","check","route","list","user","close","back","next","plus","minus","locate","star","heart","history","home","chevron","compass","coin","wifi","pix","moto","bakery","cart","health","burger","skip"];
+        const key=allowed.includes(kind)?kind:'box';
+        return '<svg class="'+cls+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-'+key+'"></use></svg>';
       }
 
       // Estado central da aplicação
@@ -3840,11 +3819,11 @@
             const s=sizes[v.id], selected=f.vehicle===v.id;
             return '<button type="button" aria-pressed="'+selected+'" onclick="RotaApp.setVehicle(\''+v.id+'\')" class="rounded-xl border p-2 text-left '+(selected?'border-sky-400 bg-sky-950/60':'border-slate-700 bg-slate-800')+'"><span class="text-sky-300">'+svgIcon(v.kind,'w-6 h-6')+'</span><span class="block text-sm font-bold text-white">'+s[0]+'</span><span class="block text-xs text-slate-300">'+s[1]+'</span><span class="block text-[10px] text-slate-400 mt-1">'+s[2]+'</span><span class="block text-sm font-bold text-emerald-300 mt-1">'+v.price.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+'</span></button>';
           }).join('')+'</div><label class="block text-xs font-semibold text-slate-300">Mercadoria (opcional)<input list="flowCargoOptions" maxlength="120" value="'+escapeHtml(f.item)+'" oninput="RotaApp._setFlowField(\'item\',this.value)" placeholder="Ex.: documentos, roupas, peças" class="block w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 mt-1 text-sm text-white"><datalist id="flowCargoOptions"><option value="Documentos"><option value="Roupas"><option value="Peças"><option value="Compras"><option value="Caixas"></datalist></label><label class="block text-xs font-semibold text-slate-300">Nome do responsável *<input id="flowResponsible" required maxlength="120" value="'+escapeHtml(f.responsible)+'" oninput="RotaApp._setFlowField(\'responsible\',this.value)" placeholder="Nome de quem estará no local" class="block w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 mt-1 text-sm text-white"><span class="block font-normal text-slate-400 mt-1">Pessoa que estará no local para receber ou entregar a encomenda.</span></label><label class="block text-xs font-semibold text-slate-300">Instruções para o motorista *<textarea id="flowDriverNotes" required maxlength="1000" rows="3" oninput="RotaApp._setFlowField(\'driverNotes\',this.value)" placeholder="Ex.: procurar João na recepção, portão azul, tocar interfone 02." class="block w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 mt-1 text-sm text-white">'+escapeHtml(f.driverNotes)+'</textarea></label></div>';
-          footerHtml='<div class="flex gap-2"><button type="button" onclick="RotaApp.goFlowStep(2)" class="rpg-btn rpg-btn-dark px-4 py-3">←</button><button type="button" onclick="RotaApp.goFlowStep(4)" class="rpg-btn rpg-btn-cyan flex-1 py-3 text-sm">Avançar →</button></div>';
+          footerHtml='<div class="flex gap-2"><button type="button" onclick="RotaApp.goFlowStep(2)" class="rpg-btn rpg-btn-dark px-4 py-3" aria-label="Voltar"><svg class="w-4 h-4 inline-block align-middle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-back"></use></svg></button><button type="button" onclick="RotaApp.goFlowStep(4)" class="rpg-btn rpg-btn-cyan flex-1 py-3 text-sm">Avançar <svg class="w-4 h-4 inline-block align-middle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-next"></use></svg></button></div>';
         } else {
           const v=VEHICLES[f.vehicle];
           bodyHtml='<div class="space-y-3 text-sm text-slate-200"><div class="rounded-xl bg-slate-800 p-3"><b>'+escapeHtml(f.type)+'</b><p>Coleta: '+escapeHtml(f.originText)+'</p><p>Entrega: '+escapeHtml(f.destText)+'</p>'+(f.type==='Troca'?'<p>Retorno: '+escapeHtml(f.thirdText)+'</p>':'')+'</div><div class="rounded-xl bg-slate-800 p-3"><p>'+escapeHtml(v.name)+' · '+v.price.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+'</p><p>Responsável: '+escapeHtml(f.responsible)+'</p><p>Instruções: '+escapeHtml(f.driverNotes)+'</p>'+(f.item?'<p>Mercadoria: '+escapeHtml(f.item)+'</p>':'')+'</div></div>';
-          footerHtml='<div class="flex gap-2"><button type="button" onclick="RotaApp.goFlowStep(3)" class="rpg-btn rpg-btn-dark px-3 py-3">←</button><button type="button" onclick="RotaApp.openPixScreen()" class="rpg-btn rpg-btn-amber px-3 py-3">Pix</button><button type="button" onclick="RotaApp.finishFlow()" class="rpg-btn rpg-btn-cyan flex-1 py-3">Confirmar</button></div>';
+          footerHtml='<div class="flex gap-2"><button type="button" onclick="RotaApp.goFlowStep(3)" class="rpg-btn rpg-btn-dark px-3 py-3" aria-label="Voltar"><svg class="w-4 h-4 inline-block align-middle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-back"></use></svg></button><button type="button" onclick="RotaApp.openPixScreen()" class="rpg-btn rpg-btn-amber px-3 py-3">Pix</button><button type="button" onclick="RotaApp.finishFlow()" class="rpg-btn rpg-btn-cyan flex-1 py-3">Confirmar</button></div>';
         }
 
         openModal({
@@ -3891,10 +3870,10 @@
         const list=readFlowAddresses();
         const row=x=>{
           const i=list.indexOf(x), parts=x.label.split(','), distance=flowDistanceLabel(x.coords);
-          return '<div class="flex items-center gap-2 border-b border-slate-800"><button type="button" onclick="RotaApp.chooseFlowAddress('+i+')" class="levaz-compact-result flex-1 min-w-0 flex items-center gap-2 text-left"><span class="w-9 h-9 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center shrink-0">'+svgIcon('map','w-4 h-4')+'</span><span class="flex-1 min-w-0"><span class="block text-sm font-semibold text-white truncate">'+escapeHtml(parts[0])+'</span><span class="block text-xs text-slate-400 truncate">'+escapeHtml(parts.slice(1).join(',').trim())+'</span></span>'+(distance?'<span class="text-xs text-slate-400 shrink-0">'+distance+'</span>':'')+'</button><button type="button" aria-label="Favorito" aria-pressed="'+!!x.favorite+'" onclick="RotaApp.toggleFlowAddressFavorite('+i+')" class="w-11 h-11 text-xl '+(x.favorite?'text-amber-400':'text-slate-500')+'">'+(x.favorite?'★':'☆')+'</button></div>';
+          return '<div class="flex items-center gap-2 border-b border-slate-800"><button type="button" onclick="RotaApp.chooseFlowAddress('+i+')" class="levaz-compact-result flex-1 min-w-0 flex items-center gap-2 text-left"><span class="w-9 h-9 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center shrink-0">'+svgIcon('pin','w-4 h-4')+'</span><span class="flex-1 min-w-0"><span class="block text-sm font-semibold text-white truncate">'+escapeHtml(parts[0])+'</span><span class="block text-xs text-slate-400 truncate">'+escapeHtml(parts.slice(1).join(',').trim())+'</span></span>'+(distance?'<span class="text-xs text-slate-400 shrink-0">'+distance+'</span>':'')+'</button><button type="button" aria-label="Favorito" aria-pressed="'+!!x.favorite+'" onclick="RotaApp.toggleFlowAddressFavorite('+i+')" class="w-11 h-11 text-xl '+(x.favorite?'text-amber-400':'text-slate-500')+'">'+svgIcon('star','w-5 h-5 mx-auto '+(x.favorite?'fill-current':''))+'</button></div>';
         };
         const favorites=list.filter(x=>x.favorite), recent=list.filter(x=>!x.favorite);
-        host.innerHTML='<button type="button" onclick="RotaApp.chooseCurrentFlowAddress()" class="levaz-compact-result w-full flex items-center gap-2 text-left border-b border-slate-800 text-sm font-semibold text-sky-300"><span class="w-9 h-9 rounded-full bg-sky-950 flex items-center justify-center">◎</span>Minha localização</button><h3>Favoritos</h3>'+(favorites.map(row).join('')||'<p class="text-xs text-slate-400 py-2">Nenhum favorito</p>')+'<h3>Recentes</h3>'+(recent.map(row).join('')||'<p class="text-xs text-slate-400 py-2">Nenhum recente</p>');
+        host.innerHTML='<button type="button" onclick="RotaApp.chooseCurrentFlowAddress()" class="levaz-compact-result w-full flex items-center gap-2 text-left border-b border-slate-800 text-sm font-semibold text-sky-300"><span class="w-9 h-9 rounded-full bg-sky-950 flex items-center justify-center">'+svgIcon('locate','w-5 h-5')+'</span>Minha localização</button><h3>Favoritos</h3>'+(favorites.map(row).join('')||'<p class="text-xs text-slate-400 py-2">Nenhum favorito</p>')+'<h3>Recentes</h3>'+(recent.map(row).join('')||'<p class="text-xs text-slate-400 py-2">Nenhum recente</p>');
       }
       function chooseFlowAddress(index) {
         const x=readFlowAddresses()[index];
@@ -4048,7 +4027,7 @@
           if(!active())return;
           flowSearchResults=(Array.isArray(data)?data:[]).map(x=>({label:String(x.display_name||query),name:String(x.name||String(x.display_name||query).split(',')[0]),coords:[Number(x.lat),Number(x.lon)]})).filter(x=>validCoordinates(x.coords));
           if(state.hasRealLocation)flowSearchResults.sort((a,b)=>flowDistance(a.coords)-flowDistance(b.coords));
-          host.innerHTML='<div class="flex items-center justify-between"><h3 class="text-sm font-bold text-white">Resultados · '+flowSearchResults.length+'</h3><button type="button" onclick="RotaApp.focusFlowAddress(\''+field+'\')" class="text-xs text-sky-300">Voltar aos salvos</button></div>'+ (flowSearchResults.map((x,i)=>'<button type="button" onclick="RotaApp.chooseFlowSearchResult('+i+')" class="levaz-compact-result w-full text-left flex items-center gap-2 border-b border-slate-700/60"><span class="w-8 h-8 rounded-lg bg-sky-950 text-sky-300 flex items-center justify-center shrink-0">'+svgIcon('map','w-5 h-5')+'</span><span class="flex-1 min-w-0"><span class="block text-sm font-bold text-white">'+escapeHtml(x.name)+'</span><span class="block text-xs text-slate-400">'+escapeHtml(x.label.split(',').slice(1).join(',').trim() || x.label)+'</span></span><span class="text-xs text-sky-300 shrink-0">'+flowDistanceLabel(x.coords)+'</span></button>').join('')||'<p class="text-sm text-slate-400 py-4">Nenhum local encontrado. Tente incluir a cidade ou o bairro.</p>');
+          host.innerHTML='<div class="flex items-center justify-between"><h3 class="text-sm font-bold text-white">Resultados · '+flowSearchResults.length+'</h3><button type="button" onclick="RotaApp.focusFlowAddress(\''+field+'\')" class="text-xs text-sky-300">Voltar aos salvos</button></div>'+ (flowSearchResults.map((x,i)=>'<button type="button" onclick="RotaApp.chooseFlowSearchResult('+i+')" class="levaz-compact-result w-full text-left flex items-center gap-2 border-b border-slate-700/60"><span class="w-8 h-8 rounded-lg bg-sky-950 text-sky-300 flex items-center justify-center shrink-0">'+svgIcon('pin','w-5 h-5')+'</span><span class="flex-1 min-w-0"><span class="block text-sm font-bold text-white">'+escapeHtml(x.name)+'</span><span class="block text-xs text-slate-400">'+escapeHtml(x.label.split(',').slice(1).join(',').trim() || x.label)+'</span></span><span class="text-xs text-sky-300 shrink-0">'+flowDistanceLabel(x.coords)+'</span></button>').join('')||'<p class="text-sm text-slate-400 py-4">Nenhum local encontrado. Tente incluir a cidade ou o bairro.</p>');
         }catch(_){
           if(active())host.innerHTML='<p role="status" class="text-sm text-slate-300 py-4">Não foi possível pesquisar agora. Tente novamente.</p><button type="button" onclick="RotaApp.focusFlowAddress(\''+field+'\')" class="text-sky-300 text-sm">Voltar aos salvos</button>';
         }
