@@ -1184,8 +1184,9 @@
         }
       ],
       "release": {
-        "version": "1.0.99",
+        "version": "1.0.100",
         "changes": [
+          "Refatoração independente dos cartões para evitar interferência do CSS antigo",
           "Cartões por etapa seguindo o modelo visual aprovado, com três chips e sem informações repetidas",
           "Modo de demonstração isolado com 30 pedidos fictícios",
           "Pedidos agrupados por etapa decrescente e cartões com cores mais claras",
@@ -1934,6 +1935,36 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 #modalContent.tracking-content .tracking-layout{margin:0!important}
 .tracking-sheet{position:absolute;bottom:0;left:8px;right:8px;height:49%;display:flex;flex-direction:column;background:#0f172a;border:1px solid #475569;border-radius:20px 20px 0 0;box-shadow:0 -5px 18px #0005;overflow:hidden}
 .tracking-sheet{height:32%;transition:height .24s ease}.tracking-sheet.expanded{height:62%}.tracking-sheet.full{height:100%;left:0;right:0;border-radius:0}.tracking-sheet .track-grip-button{touch-action:none;cursor:grab;user-select:none}.tracking-sheet:not(.expanded):not(.full) .track-scroll{overflow:hidden}@media(prefers-reduced-motion:reduce){.tracking-sheet{transition:none}}.track-grip-button{height:30px;flex:none;display:flex;align-items:center;justify-content:center;gap:8px;color:#94a3b8}.track-grip-button .tracking-grip{margin:0}.track-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 12px 14px;display:flex;flex-direction:column;gap:12px}.track-summary{display:flex;align-items:center;gap:9px}.track-summary>div{flex:1;min-width:0}.track-summary small,.track-stop small,.track-info small{display:block;color:#94a3b8;font-size:11px}.track-summary h3{font-size:15px;font-weight:700;color:#f8fafc}.track-status-icon{display:grid;place-items:center;width:40px;height:40px;background:#1e293b;border-radius:12px;color:#fbbf24;flex:none}.track-price{color:#6ee7b7;font-size:18px;white-space:nowrap}.track-section{background:#1e293b;border:1px solid #334155;border-radius:12px;padding:10px;display:block}.track-section h3,.track-section summary{font-weight:700;font-size:14px;color:#f8fafc;cursor:default}.track-section summary{cursor:pointer}.track-section h3 svg,.track-section summary svg{display:inline-block;vertical-align:middle;color:#7dd3fc}.track-stop,.track-info{display:flex;gap:10px;align-items:flex-start;padding:8px 0;color:#e2e8f0}.track-stop+ .track-stop,.track-info+ .track-info{border-top:1px solid #334155}.track-stop strong,.track-info strong{font-size:13px;font-weight:500;overflow-wrap:anywhere;white-space:pre-wrap}.track-info svg{flex:none;color:#7dd3fc}.track-stop:nth-child(2) .tracking-letter{background:#059669}.track-stop:nth-child(3) .tracking-letter{background:#d97706}.levaz-address-field{position:relative}.levaz-address-field input{padding-right:38px!important}.levaz-address-field .address-clear{position:absolute;right:0;bottom:0;width:36px;height:36px;display:grid;place-items:center;background:transparent!important;border:0!important;color:#94a3b8;font-size:24px;line-height:1}.levaz-address-field input:placeholder-shown+.address-clear{visibility:hidden}.tracking-sheet .track-scroll{gap:8px;padding:0 10px 12px}.tracking-sheet .track-section{padding:8px 10px}.tracking-sheet .track-stop,.tracking-sheet .track-info{padding:5px 0;gap:8px}.tracking-sheet .track-status-icon{width:34px;height:34px}.tracking-sheet .track-summary h3{font-size:14px}.tracking-sheet .track-price{font-size:16px}.tracking-sheet .timeline-event{gap:8px;padding-bottom:10px}.tracking-sheet .timeline-icon{width:28px;height:28px;flex-basis:28px}.tracking-sheet .timeline-event:not(:last-child):before{left:13px;top:28px}.tracking-sheet .timeline-info{gap:2px}.tracking-sheet .timeline-info strong{font-size:13px}.tracking-sheet .order-timeline ol{margin:8px 0 0}.timeline-more summary,.cargo-detail summary{min-height:32px;line-height:1.5;color:#7dd3fc!important}.timeline-more summary{font-size:12px}.review-service{display:flex;gap:5px}.review-service button{flex:1;min-height:40px;border:1px solid #475569;border-radius:9px;color:#cbd5e1;font-size:12px;display:flex;align-items:center;justify-content:center;gap:4px}.review-service button[aria-pressed=true]{background:#075985;color:white;border-color:#38bdf8}.order-timeline ol{list-style:none;margin:12px 0;padding:0}.timeline-event{position:relative;display:flex;gap:12px;padding:0 0 18px;align-items:flex-start}.timeline-event:not(:last-child):before{content:'';position:absolute;left:17px;top:35px;bottom:0;border-left:2px solid #334155}.timeline-icon{width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center;background:#1e293b;border:1px solid #475569;border-radius:50%;color:#94a3b8}.timeline-latest .timeline-icon{background:#123047;border-color:#38bdf8;color:#7dd3fc}.timeline-info{min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}.timeline-info strong{font-size:14px;color:#f1f5f9}.timeline-info small,.timeline-info p{font-size:12px;color:#cbd5e1;margin:0}.timeline-info p svg{display:inline-block;width:14px;height:14px;vertical-align:middle}.pix-card{border-color:#0d9488;background:#102d30;display:grid;gap:8px}.pix-card.pix-paid{border-color:#16a34a;background:#102d22}.pix-total{font-size:24px;color:#6ee7b7}.pix-placeholder{display:grid;justify-items:center;gap:8px;padding:20px;border:1px dashed #64748b;border-radius:12px;text-align:center;color:#cbd5e1;font-size:12px}.pix-test{justify-self:end;font-size:12px;padding:8px 12px;border:1px solid #0d9488;border-radius:10px;color:#99f6e4}.track-muted{font-size:12px;color:#94a3b8;margin:5px 0}.track-disabled{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:10px;border-radius:10px;background:#334155;color:#94a3b8}.tracking-sheet .order-progress{padding:6px 0}
+/* Independent order list: no legacy card or modal-state class dependencies. */
+#modalContent:has(.lz-stage){padding:5px 8px 8px!important;display:flex!important;flex-direction:column;gap:5px!important}
+#modalContent:has(.lz-stage)>*{margin:0!important;flex-shrink:0}
+#modalContent .lz-stage{--accent:#94a3b8;--card:#334155;display:grid;gap:4px;margin:0!important;padding:0 0 3px}
+#modalContent .lz-stage.stage-complete,#modalContent .lz-stage.stage-final{--accent:#86efac;--card:#24483d}
+#modalContent .lz-stage.stage-moving{--accent:#7dd3fc;--card:#25465e}
+#modalContent .lz-stage.stage-collected,#modalContent .lz-stage.stage-pickup{--accent:#c4b5fd;--card:#40395c}
+#modalContent .lz-stage.stage-assigned,#modalContent .lz-stage.stage-waiting{--accent:#67e8f9;--card:#294952}
+#modalContent .lz-stage.stage-approved,#modalContent .lz-stage.stage-approval{--accent:#fde68a;--card:#494332}
+#modalContent .lz-stage.stage-payment{--accent:#fdba74;--card:#503b2b}
+#modalContent .lz-stage.stage-return,#modalContent .lz-stage.stage-interrupted{--accent:#fda4af;--card:#503842}
+#modalContent .lz-stage-heading{display:flex;align-items:center;gap:5px;color:var(--accent);font-size:12px;line-height:1.3;font-weight:700;margin:0;padding:3px 2px}
+#modalContent .lz-stage-heading small{margin-left:auto;font-size:11px}
+#modalContent .lz-stage-heading svg{width:15px;height:15px}
+#modalContent .lz-order-card{background:var(--card)!important;border:0!important;border-left:3px solid var(--accent)!important;border-radius:7px;margin:0!important;padding:0!important;color:#f8fafc;min-width:0;overflow:hidden}
+#modalContent .lz-order-open{display:grid!important;gap:5px!important;width:100%;padding:7px 8px!important;text-align:left;background:transparent!important;border:0!important;color:inherit;font-size:12px;line-height:1.25}
+#modalContent .lz-order-head{display:flex;align-items:center;gap:5px;font-size:14px}
+#modalContent .lz-order-head>strong:first-of-type{flex:1;min-width:0}
+#modalContent .lz-order-icon{color:var(--accent);display:flex}
+#modalContent .lz-order-head svg{width:16px;height:16px;flex:none}
+#modalContent .lz-price{white-space:nowrap;font-size:13px}
+#modalContent .lz-stops{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 6px}
+#modalContent .lz-stop{display:flex;align-items:flex-start;gap:4px;min-width:0;font-size:12px;overflow-wrap:anywhere}
+#modalContent .lz-stop b{display:grid;place-items:center;width:17px;height:17px;flex:none;border-radius:50%;font-size:10px;color:white;background:#0284c7}
+#modalContent .lz-stop-B b{background:#059669}#modalContent .lz-stop-C b{background:#d97706}#modalContent .lz-stop-C{grid-column:1/-1}
+#modalContent .lz-chips{display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+#modalContent .lz-chip{display:inline-flex!important;align-items:center;gap:3px;background:#1e293b!important;border-radius:4px;padding:3px 5px!important;font-size:11px;line-height:1.2;color:#e2e8f0}
+#modalContent .lz-chip svg{width:12px;height:12px;flex:none}
+#modalContent .lz-chip.lz-paid{color:#86efac}#modalContent .lz-chip.lz-pending{color:#fdba74}
+#modalContent:has(.lz-stage)>.payment-warning-banner{padding:5px 8px!important;min-height:30px!important;font-size:11px!important;border-radius:6px!important}
 </style>
 </head>
 <body class="w-screen h-screen overflow-hidden bg-slate-950">
@@ -3545,19 +3576,16 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       function renderGroupedOrders(orders){
         return ORDER_GROUPS.map(([key,label,icon])=>{
           const items=orders.filter(o=>orderStage(o)===key);
-          return items.length?'<section class="order-stage-group stage-'+key+'"><h3 class="order-stage-heading">'+svgIcon(icon,'w-4 h-4')+'<span>'+label+'</span><small>'+items.length+'</small></h3>'+items.map(renderCompactOrder).join('')+'</section>':'';
+          return items.length?'<section class="lz-stage stage-'+key+'"><h3 class="lz-stage-heading">'+svgIcon(icon,'w-4 h-4')+'<span>'+label+'</span><small>'+items.length+'</small></h3>'+items.map(renderCompactOrder).join('')+'</section>':'';
         }).join('');
       }
       function renderCompactOrder(o){
-        const pending=hasPendingPayment(o),paid=['Pago','Isento'].includes(o.paymentStatus),closed=!isActiveOrder(o);
-        const tone=pending?'pending':o.status==='Concluído'?'complete':closed?'closed':'active';
+        const pending=hasPendingPayment(o),paid=['Pago','Isento'].includes(o.paymentStatus);
         const price=Number.isSafeInteger(o.finance?.totalCents)?(o.finance.totalCents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—';
-        const stop=(letter,label,value)=>'<div class="compact-stop"><span class="compact-stop-letter" aria-label="'+label+'">'+letter+'</span><span>'+escapeHtml(value||'Não informado')+'</span></div>';
-        const chip=(icon,label,cls='')=>'<span class="order-mini-chip '+cls+'">'+svgIcon(icon,'w-3 h-3')+' '+escapeHtml(label)+'</span>';
+        const stop=(letter,label,value)=>'<span class="lz-stop lz-stop-'+letter+'"><b aria-label="'+label+'">'+letter+'</b><span>'+escapeHtml(value||'Não informado')+'</span></span>';
+        const chip=(icon,label,cls='')=>'<span class="lz-chip '+cls+'">'+svgIcon(icon)+' '+escapeHtml(label)+'</span>';
         const pay=pending?(o.paymentStatus==='Parcialmente pago'?'Pix parcial':'Pix pendente'):(o.paymentStatus||'Não informado');
-        const steps=orderProgress(o);
-        const progress='<span class="mini-progress" aria-label="Etapas do pedido">'+steps.map(([icon,label,done])=>'<span class="'+(done?'done':'')+'" title="'+escapeHtml(label+(done?' concluído':' pendente'))+'" aria-label="'+escapeHtml(label+(done?' concluído':' pendente'))+'">'+svgIcon(icon,'w-4 h-4')+'</span>').join('')+'</span>';
-        return '<article class="order-list-card compact-order dense-order '+(pending?'order-unpaid':'')+'"><button type="button" class="dense-order-main" aria-label="Abrir detalhes do pedido" onclick="RotaApp.openOrderTracking('+safeActionId(o.id)+')"><div class="dense-head"><span class="order-card-icon">'+svgIcon(MISSION_META[o.type]?.icon||'box','w-5 h-5')+'</span><strong>'+escapeHtml(o.type||o.title)+'</strong><strong class="order-price">'+price+'</strong>'+svgIcon('chevron','w-4 h-4')+'</div><div class="compact-stops">'+stop('A','Coleta',o.addressLabels?.origin)+stop('B','Entrega',o.addressLabels?.destination)+(o.returnLatLng?stop('C','Troca / retorno',o.addressLabels?.return):'')+'</div><div class="dense-chips">'+chip(paid?'check':'pix',pay,pending?'pending':paid?'complete':'closed')+chip('route',o.vehicle||'Veículo não informado')+chip('history',o.time||'Sem horário')+'</div></button>'+orderActionCard(o)+'</article>';
+        return '<article class="lz-order-card"><button type="button" class="lz-order-open" aria-label="Abrir detalhes do pedido" onclick="RotaApp.openOrderTracking('+safeActionId(o.id)+')"><span class="lz-order-head"><span class="lz-order-icon">'+svgIcon(o.type==='Troca'?'swap':'box')+'</span><strong>'+escapeHtml(o.type||o.title)+'</strong><strong class="lz-price">'+price+'</strong>'+svgIcon('chevron')+'</span><span class="lz-stops">'+stop('A','Coleta',o.addressLabels?.origin)+stop('B','Entrega',o.addressLabels?.destination)+(o.returnLatLng?stop('C','Troca / retorno',o.addressLabels?.return):'')+'</span><span class="lz-chips">'+chip(paid?'check':'pix',pay,pending?'lz-pending':paid?'lz-paid':'')+chip('route',o.vehicle||'Veículo não informado')+chip('history',o.time||'Sem horário')+'</span></button>'+orderActionCard(o)+'</article>';
       }
       function toggleOrdersFilter(){
         const menu=document.getElementById('modalFilterMenu'),button=document.getElementById('modalFilterButton');
