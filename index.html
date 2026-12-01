@@ -623,7 +623,8 @@
             "createCoreConflictReview",
             "createCoreConnection",
             "createCoreSessionPolicy",
-            "createCoreAuthorizedCommand"
+            "createCoreAuthorizedCommand",
+            "createCoreDomainGateway"
           ],
           "functionCallCandidates": [
             "JS.HUD"
@@ -643,7 +644,8 @@
             "createCoreConflictReview",
             "createCoreConnection",
             "createCoreSessionPolicy",
-            "createCoreAuthorizedCommand"
+            "createCoreAuthorizedCommand",
+            "createCoreDomainGateway"
           ],
           "stateFieldReferences": [
             "hasRealLocation",
@@ -1180,11 +1182,11 @@
         }
       ],
       "release": {
-        "version": "1.0.53",
+        "version": "1.0.54",
         "changes": [
-          "Gerenciador de conexões (1.0.51)",
-          "Fundação de política de sessão (1.0.52)",
-          "Fundação de identidade e permissões (1.0.53)"
+          "Gateway comum de comandos oficiais",
+          "Separação explícita entre confirmação e fila local",
+          "Proteção contra envio sem sessão"
         ]
       },
       "componentStyles": [
@@ -1210,7 +1212,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 131,
+        "functionCount": 132,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1481,6 +1483,16 @@
             "durable session restoration",
             "server roles and tenant membership",
             "logout queue integration"
+          ]
+        },
+        "gateway": {
+          "factory": "createCoreDomainGateway",
+          "status": "foundation only; existing UI remains simulated",
+          "pending": [
+            "bind authenticated runtime and per-account outbox",
+            "domain reducers",
+            "optimistic projections",
+            "UI integration"
           ]
         }
       }
@@ -4225,6 +4237,21 @@
         const identity=policy.identity();
         if(!identity||!policy.allows(input.module+'.'+input.action))throw Error('Operação não autorizada localmente');
         return createCoreCommand({...input,...identity});
+      }
+
+      // Domain gateway: official commands never fall back to simulated writes.
+      function createCoreDomainGateway({policy,outbox,sync}) {
+        return Object.freeze({
+          async submit(input){
+            const command=createCoreAuthorizedCommand(policy,input);
+            const row=await outbox.enqueue(command);
+            return {commandId:command.eventId,status:row.status,officialConfirmed:false};
+          },
+          async synchronize(){
+            if(!policy.identity())throw Error('Sessão indisponível');
+            return sync.syncOnce();
+          }
+        });
       }
 
       function getInstallationIdentity() {
