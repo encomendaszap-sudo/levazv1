@@ -1184,8 +1184,9 @@
         }
       ],
       "release": {
-        "version": "1.0.114",
+        "version": "1.0.115",
         "changes": [
+          "Gestos de fechamento nas janelas de tela cheia",
           "Chave provisória padrão do Google Places no HTML",
           "Catálogo estruturado de locais e serviço Google Places unificado",
           "Busca Google Places com chave configurável localmente",
@@ -1863,7 +1864,7 @@
 #modalContent .cargo-field input,#modalContent .cargo-field textarea{scroll-margin-block:16px}
 .track-scroll{flex:1 1 0;min-height:0;touch-action:pan-y}.track-scroll>*{flex-shrink:0}
 #modalOverlay.levaz-fullscreen #modalBox { max-width:none; max-height:none; height:100%; border:0; border-radius:0; background:#0f172a; padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px); }
-#modalOverlay.levaz-fullscreen #modalHandle { display:none; }
+#modalOverlay.levaz-fullscreen #modalHandle { display:flex; padding-top:5px; padding-bottom:5px; }
 #modalOverlay.levaz-fullscreen #modalContent { padding:0 16px 12px; }
 .levaz-address-top {position:sticky;top:0;z-index:10;background:#0f172a;padding:4px 0 12px}
 .levaz-address-route {position:relative;display:flex;flex-direction:column;gap:7px}
@@ -4990,10 +4991,12 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         let closing = false;
         let timer = null;
         let suppressClickUntil = 0;
+        let contentTouch=null;
 
         function reset() {
           clearTimeout(timer);
           timer = null;
+          contentTouch=null;
           drag = null;
           closing = false;
           box.style.transition = '';
@@ -5026,9 +5029,37 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
             overlay.style.backgroundColor = '';
           }
         }
+        const content=document.getElementById('modalContent');
+        const interactive='input,textarea,select,button,a,[contenteditable],.tracking-layout';
+        content.addEventListener('touchstart',e=>{
+          contentTouch=null;
+          if(!overlay.classList.contains('levaz-fullscreen')||closing||drag||e.touches.length!==1||content.scrollTop>1||e.target.closest(interactive)||content.classList.contains('tracking-content'))return;
+          const p=e.touches[0];contentTouch={id:p.identifier,x:p.clientX,y:p.clientY,active:false};
+        },{passive:true});
+        content.addEventListener('touchmove',e=>{
+          const t=contentTouch;if(!t)return;
+          if(e.touches.length!==1){if(t.active)finish({pointerId:t.id},true);contentTouch=null;return;}
+          const p=e.touches[0],dy=p.clientY-t.y,dx=p.clientX-t.x;
+          if(!t.active){
+            if(dy < -8||Math.abs(dx)>12&&Math.abs(dx)>Math.abs(dy)){contentTouch=null;return;}
+            if(dy<10)return;
+            if(!e.cancelable||content.scrollTop>1){contentTouch=null;return;}
+            t.active=true;drag={id:t.id,startY:t.y,lastY:t.y,lastTime:performance.now(),distance:0,velocity:0};
+            box.classList.remove('modal-float-enter');box.style.transition='none';
+          }
+          if(e.cancelable)e.preventDefault();
+          if(!drag)return;
+          drag.distance=Math.max(0,dy);drag.lastTime=performance.now();
+          box.style.transform='translateY('+drag.distance+'px)';
+          overlay.style.backgroundColor='rgba(2,6,23,'+(0.65*Math.max(0,1-drag.distance/Math.max(1,box.offsetHeight)))+')';
+        },{passive:false});
+        const endContentTouch=(cancelled)=>{const t=contentTouch;contentTouch=null;if(t?.active)finish({pointerId:t.id},cancelled);};
+        content.addEventListener('touchend',()=>endContentTouch(false),{passive:true});
+        content.addEventListener('touchcancel',()=>endContentTouch(true),{passive:true});
+        box.addEventListener('click',e=>{if(closing||performance.now()<suppressClickUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
         for (const surface of surfaces) {
           surface.addEventListener('pointerdown', e => {
-            if (overlay.classList.contains('levaz-fullscreen') || closing || drag || !e.isPrimary || e.button !== 0 || e.target.closest('button,input,select,textarea,a')) return;
+            if (closing || drag || !e.isPrimary || e.button !== 0 || e.target.closest('button,input,select,textarea,a')) return;
             const now = performance.now();
             drag = {id:e.pointerId, startY:e.clientY, lastY:e.clientY, lastTime:now, distance:0, velocity:0};
             box.classList.remove('modal-float-enter');
