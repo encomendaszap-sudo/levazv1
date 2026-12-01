@@ -1184,8 +1184,9 @@
         }
       ],
       "release": {
-        "version": "1.0.115",
+        "version": "1.0.116",
         "changes": [
+          "Listagem compacta com nome do local e cidade separados",
           "Gestos de fechamento nas janelas de tela cheia",
           "Chave provisória padrão do Google Places no HTML",
           "Catálogo estruturado de locais e serviço Google Places unificado",
@@ -2041,6 +2042,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 #gpsFollowButton[data-focus-mode="active"]{background:#047857;color:white;border:2px solid #6ee7b7;box-shadow:0 0 0 3px #34d39944}
 #gpsFollowButton[data-focus-mode="paused"],#gpsFollowButton[data-focus-mode="waiting"]{background:#78350f;color:#fef3c7;border:2px solid #fbbf24}
 #gpsFollowButton[data-focus-mode="active"] svg,#gpsFollowButton[data-focus-mode="paused"] svg,#gpsFollowButton[data-focus-mode="waiting"] svg{color:currentColor;width:16px;height:16px}
+.lz-stop .lz-place-lines{display:flex;flex-direction:column;gap:1px;min-width:0;overflow:hidden;line-height:1.2}.lz-place-lines strong,.lz-place-lines small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lz-place-lines strong{font-size:12px;font-weight:650;color:#f1f5f9}.lz-place-lines small{font-size:10px;color:#94a3b8;font-weight:400}
 </style>
 </head>
 <body class="w-screen h-screen overflow-hidden bg-slate-950"><section id="roleShell" aria-label="Acesso LevaZ"><div class="role-wrap"><h1>LevaZ</h1><p>Carregando acesso…</p></div></section><button id="roleSwitch" hidden type="button" aria-label="Trocar usuário" title="Trocar usuário"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2M16 8h5m-2-2 2 2-2 2m2 5h-5m2-2-2 2 2 2"/></svg></button>
@@ -3645,13 +3647,18 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
           return items.length?'<section class="lz-stage stage-'+key+'"><h3 class="lz-stage-heading">'+svgIcon(icon,'w-4 h-4')+'<span>'+label+'</span><small>'+items.length+'</small></h3>'+items.map(renderCompactOrder).join('')+'</section>':'';
         }).join('');
       }
+      function resolveOrderPlace(label,coords){
+        let places=[];try{places=JSON.parse(localStorage.getItem('levaz.places.v1')||'[]')}catch(_){}
+        const match=[...readFlowAddresses(),...(Array.isArray(places)?places:[])].find(p=>p&&p.name&&p.label===label&&validCoordinates(coords)&&validCoordinates(p.coords)&&p.coords.every((n,i)=>Math.abs(n-coords[i])<0.00001));
+        return match?{placeId:match.placeId||null,name:match.name,city:match.city||null}: {name:label||'Não informado',city:null};
+      }
       function renderCompactOrder(o){
         const pending=hasPendingPayment(o),paid=['Pago','Isento'].includes(o.paymentStatus);
         const price=Number.isSafeInteger(o.finance?.totalCents)?(o.finance.totalCents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—';
-        const stop=(letter,label,value)=>'<span class="lz-stop lz-stop-'+letter+'"><b aria-label="'+label+'">'+letter+'</b><span>'+escapeHtml(value||'Não informado')+'</span></span>';
+        const stop=(letter,label,value,coords,key)=>{const p=o.addressPlaces?.[key]||resolveOrderPlace(value,coords);return '<span class="lz-stop lz-stop-'+letter+'"><b aria-label="'+label+'">'+letter+'</b><span class="lz-place-lines"><strong>'+escapeHtml(p.name||value||'Não informado')+'</strong>'+(p.city?'<small>'+escapeHtml(p.city)+'</small>':'')+'</span></span>';};
         const chip=(icon,label,cls='')=>'<span class="lz-chip '+cls+'">'+svgIcon(icon)+' '+escapeHtml(label)+'</span>';
         const pay=pending?(o.paymentStatus==='Parcialmente pago'?'Pix parcial':'Pix pendente'):(o.paymentStatus||'Não informado');
-        return '<article class="lz-order-card"><button type="button" class="lz-order-open" aria-label="Abrir detalhes do pedido" onclick="RotaApp.openOrderTracking('+safeActionId(o.id)+')"><span class="lz-order-head"><span class="lz-order-icon">'+svgIcon(o.type==='Troca'?'swap':'box')+'</span><strong>'+escapeHtml(o.type||o.title)+'</strong><strong class="lz-price">'+price+'</strong>'+svgIcon('chevron')+'</span><span class="lz-stops">'+stop('A','Coleta',o.addressLabels?.origin)+stop('B','Entrega',o.addressLabels?.destination)+(o.returnLatLng?stop('C','Troca / retorno',o.addressLabels?.return):'')+'</span><span class="lz-chips">'+chip(paid?'check':'pix',pay,pending?'lz-pending':paid?'lz-paid':'')+chip('route',o.vehicle||'Veículo não informado')+chip('history',o.time||'Sem horário')+'</span></button>'+orderActionCard(o)+'</article>';
+        return '<article class="lz-order-card"><button type="button" class="lz-order-open" aria-label="Abrir detalhes do pedido" onclick="RotaApp.openOrderTracking('+safeActionId(o.id)+')"><span class="lz-order-head"><span class="lz-order-icon">'+svgIcon(o.type==='Troca'?'swap':'box')+'</span><strong>'+escapeHtml(o.type||o.title)+'</strong><strong class="lz-price">'+price+'</strong>'+svgIcon('chevron')+'</span><span class="lz-stops">'+stop('A','Coleta',o.addressLabels?.origin,o.originLatLng,'origin')+stop('B','Entrega',o.addressLabels?.destination,o.destLatLng,'destination')+(o.returnLatLng?stop('C','Troca / retorno',o.addressLabels?.return,o.returnLatLng,'return'):'')+'</span><span class="lz-chips">'+chip(paid?'check':'pix',pay,pending?'lz-pending':paid?'lz-paid':'')+chip('route',o.vehicle||'Veículo não informado')+chip('history',o.time||'Sem horário')+'</span></button>'+orderActionCard(o)+'</article>';
       }
       function toggleOrdersFilter(){
         const menu=document.getElementById('modalFilterMenu'),button=document.getElementById('modalFilterButton');
@@ -4493,7 +4500,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         if(f.step!==5)return;
         if(state.orders.length>=200){toast('Limite local de pedidos atingido');return;}
         const v=VEHICLES[f.vehicle],createdAt=new Date().toISOString();
-        const order=normalizeOrder({id:'PED-'+crypto.randomUUID(),title:f.type+(f.item.trim()?' • '+f.item.trim():''),type:f.type,vehicle:v.name,originLatLng:[...f.originLatLng],destLatLng:[...f.destLatLng],returnLatLng:f.type==='Troca'?[...f.thirdLatLng]:null,addressLabels:{origin:f.originText,destination:f.destText,return:f.thirdText},cargoDetails:{item:f.item.trim(),responsible:f.responsible.trim(),responsiblePhone:f.responsiblePhone.replace(/\D/g,''),driverNotes:f.driverNotes.trim(),size:f.vehicle},createdAt,updatedAt:createdAt,time:new Date(createdAt).toLocaleString('pt-BR'),status:'Novo',reward:'',simulated:true});
+        const order=normalizeOrder({id:'PED-'+crypto.randomUUID(),title:f.type+(f.item.trim()?' • '+f.item.trim():''),type:f.type,vehicle:v.name,originLatLng:[...f.originLatLng],destLatLng:[...f.destLatLng],returnLatLng:f.type==='Troca'?[...f.thirdLatLng]:null,addressLabels:{origin:f.originText,destination:f.destText,return:f.thirdText},addressPlaces:{origin:resolveOrderPlace(f.originText,f.originLatLng),destination:resolveOrderPlace(f.destText,f.destLatLng),return:f.type==='Troca'?resolveOrderPlace(f.thirdText,f.thirdLatLng):null},cargoDetails:{item:f.item.trim(),responsible:f.responsible.trim(),responsiblePhone:f.responsiblePhone.replace(/\D/g,''),driverNotes:f.driverNotes.trim(),size:f.vehicle},createdAt,updatedAt:createdAt,time:new Date(createdAt).toLocaleString('pt-BR'),status:'Novo',reward:'',simulated:true});
         configureOrderFinance(order,'antecipado',Math.round(v.price*100));
         transitionOrder(order,'Aguardando aprovação','Pedido local aguardando Pix');
         const previous=state.orders;state.orders=[order,...previous];if(!saveOrders()){state.orders=previous;return;}
