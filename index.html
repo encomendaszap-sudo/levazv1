@@ -1184,8 +1184,9 @@
         }
       ],
       "release": {
-        "version": "1.0.117",
+        "version": "1.0.118",
         "changes": [
+          "Filtro instantâneo de favoritos e locais recentes durante digitação",
           "Campos de endereço compactos com ações integradas e cores por etapa",
           "Listagem compacta com nome do local e cidade separados",
           "Gestos de fechamento nas janelas de tela cheia",
@@ -4269,6 +4270,14 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         flowAddressTarget=field;
         renderFlowAddressHistory();
       }
+      function normalizeAddressSearch(value){
+        return String(value||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+      }
+      function matchesSavedAddress(place,query){
+        const words=normalizeAddressSearch(query).split(/\s+/).filter(Boolean);
+        const haystack=normalizeAddressSearch([place.name,place.label,place.city,place.neighborhood,place.street,place.postalCode,place.primaryType,...(Array.isArray(place.types)?place.types:[])].filter(Boolean).join(' '));
+        return words.every(word=>haystack.includes(word));
+      }
       function renderFlowAddressHistory() {
         const host=document.getElementById('flowAddressHistory');
         if (!host) return;
@@ -4278,8 +4287,10 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
           const i=list.indexOf(x), parts=x.label.split(','), distance=flowDistanceLabel(x.coords);
           return '<div class="flex items-center gap-2 border-b border-slate-800"><button type="button" onclick="RotaApp.chooseFlowAddress('+i+')" class="levaz-compact-result flex-1 min-w-0 flex items-center gap-2 text-left"><span class="w-9 h-9 rounded-full bg-slate-800 text-slate-300 flex items-center justify-center shrink-0">'+svgIcon('pin','w-4 h-4')+'</span><span class="flex-1 min-w-0"><span class="block text-sm font-semibold text-white truncate">'+escapeHtml(x.name||parts[0])+'</span><span class="block text-xs text-slate-400 truncate">'+escapeHtml(x.city||parts.slice(1).join(',').trim())+'</span></span>'+(distance?'<span class="text-xs text-slate-400 shrink-0">'+distance+'</span>':'')+'</button><button type="button" aria-label="Favorito" aria-pressed="'+!!x.favorite+'" onclick="RotaApp.toggleFlowAddressFavorite('+i+')" class="w-11 h-11 text-xl '+(x.favorite?'text-amber-400':'text-slate-500')+'">'+svgIcon('star','w-5 h-5 mx-auto '+(x.favorite?'fill-current':''))+'</button></div>';
         };
-        const favorites=list.filter(x=>x.favorite), recent=list.filter(x=>!x.favorite);
-        host.innerHTML='<button type="button" onclick="RotaApp.chooseCurrentFlowAddress()" class="levaz-compact-result w-full flex items-center gap-2 text-left border-b border-slate-800 text-sm font-semibold text-sky-300"><span class="w-9 h-9 rounded-full bg-sky-950 flex items-center justify-center">'+svgIcon('locate','w-5 h-5')+'</span>Minha localização</button><h3>Favoritos</h3>'+(favorites.map(row).join('')||'<p class="text-xs text-slate-400 py-2">Nenhum favorito</p>')+'<h3>Recentes</h3>'+(recent.map(row).join('')||'<p class="text-xs text-slate-400 py-2">Nenhum recente</p>');
+        const query=validCoordinates(state.flow[flowAddressTarget+'LatLng'])?'':state.flow[flowAddressTarget+'Text']||'';
+        const filtered=list.filter(x=>matchesSavedAddress(x,query));
+        const favorites=filtered.filter(x=>x.favorite), recent=filtered.filter(x=>!x.favorite);
+        host.innerHTML='<button type="button" onclick="RotaApp.chooseCurrentFlowAddress()" class="levaz-compact-result w-full flex items-center gap-2 text-left border-b border-slate-800 text-sm font-semibold text-sky-300"><span class="w-9 h-9 rounded-full bg-sky-950 flex items-center justify-center">'+svgIcon('locate','w-5 h-5')+'</span>Minha localização</button><h3>Favoritos</h3>'+(favorites.map(row).join('')||'<p class="text-xs text-slate-400 py-2">Nenhum favorito correspondente</p>')+'<h3>Recentes</h3>'+(recent.map(row).join('')||'<p class="text-xs text-slate-400 py-2">Nenhum recente correspondente</p>')+(query.trim()?'<p class="text-xs text-slate-400 py-2">'+filtered.length+' local(is) salvo(s) encontrado(s). Para buscar outros, toque na lupa.</p>':'');
       }
       function chooseFlowAddress(index) {
         const x=readFlowAddresses()[index];
