@@ -1184,7 +1184,7 @@
         }
       ],
       "release": {
-        "version": "1.0.75",
+        "version": "1.0.76",
         "changes": [
           "Mapa de acompanhamento em tela cheia com painel inferior flutuante",
           "Rota viária OSRM com enquadramento acima do painel",
@@ -1901,6 +1901,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 .tracking-layout .tracking-preview{position:absolute;bottom:0;left:8px;right:8px;max-height:54%;overflow:auto;overscroll-behavior:contain;background:#0f172a;border:1px solid #475569;border-radius:20px 20px 0 0;padding:10px 12px 16px;gap:10px;box-shadow:0 -4px 20px #0004}
 .tracking-grip{width:36px;height:4px;border-radius:4px;background:#64748b;margin:0 auto 2px}
 .tracking-layout .tracking-status,.tracking-layout .tracking-panel{padding:10px}
+.order-list-card{padding:14px;margin:10px 0;border:1px solid #334155;border-radius:16px;background:#1e293b;color:#f8fafc;display:grid;gap:9px}.order-card-head{display:flex;align-items:center;gap:10px}.order-card-head>div{flex:1;min-width:0}.order-card-head p{font-size:11px;color:#94a3b8}.order-card-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:12px;background:#0f172a;color:#7dd3fc;flex:none}.order-price{color:#6ee7b7;white-space:nowrap}.order-state,.order-address{display:flex;align-items:flex-start;gap:7px;font-size:13px;color:#cbd5e1;overflow-wrap:anywhere}.order-state{color:#fbbf24}.order-address svg,.order-state svg{flex:none}.order-progress{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;padding:10px 0;border-top:1px solid #334155;border-bottom:1px solid #334155}.order-progress>div{display:grid;justify-items:center;gap:5px;color:#94a3b8;font-size:10px}.order-progress .done{color:#6ee7b7}.tracking-panel h3 svg{display:inline-block;vertical-align:middle;color:#7dd3fc}
 </style>
 </head>
 <body class="w-screen h-screen overflow-hidden bg-slate-950">
@@ -3469,19 +3470,19 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         openOrdersList();
       }
 
-      function openOrdersList() {
-        openModal({
-          iconKind: 'list',
-          title: 'Meus Pedidos',
-          body: state.orders.length
-            ? state.orders
-                .map(
-                  (ord) => renderTemplate('tpl-orders-card', {slot0: escapeHtml(ord.id), slot1: escapeHtml(ord.time), slot2: ord.status === 'Concluído' ? 'text-emerald-400' : 'text-amber-300', slot3: escapeHtml(ord.status), slot4: escapeHtml(ord.title), slot5: escapeHtml(ord.vehicle), slot6: escapeHtml(ord.reward), slot7: '<p class="text-xs text-slate-300">Financeiro: '+escapeHtml(ord.paymentStatus || 'Não informado')+'</p>'+orderActionCard(ord)})
-                )
-                .join('')
-            : renderTemplate('tpl-orders-empty', {}),
-          footer: renderTemplate('tpl-orders-footer', {})
-        });
+      function orderProgress(o){
+        const paid=['Pago','Isento'].includes(o.paymentStatus),segments=o.segments||[],done=segments.length>0&&segments.every(s=>['Entregue','Dispensado'].includes(s.status)),collected=segments.some(s=>['Coletado','Em trânsito','Aguardando recebimento','Entregue'].includes(s.status)),moving=segments.some(s=>['Em trânsito','Aguardando recebimento','Entregue'].includes(s.status));
+        return [['pix','Pagamento',paid],['pickup','Coleta',collected],['route','Transporte',moving],['check','Entrega',done]];
+      }
+      function orderProgressHtml(o){return '<div class="order-progress">'+orderProgress(o).map(([icon,label,done])=>'<div class="'+(done?'done':'')+'">'+svgIcon(icon,'w-5 h-5')+'<span>'+label+'</span></div>').join('')+'</div>';}
+      function openOrderTracking(id){
+        const o=state.orders.find(x=>x.id===id);if(!o)return;
+        const d=o.cargoDetails||{},f={type:o.type,originLatLng:o.originLatLng,destLatLng:o.destLatLng,thirdLatLng:o.returnLatLng,originText:o.addressLabels?.origin||'Origem',destText:o.addressLabels?.destination||'Destino',thirdText:o.addressLabels?.return||'Retorno',responsible:d.responsible||'Não informado',responsiblePhone:d.responsiblePhone||'',driverNotes:d.driverNotes||'Não informado',item:d.item||''};
+        openModal({iconKind:'route',title:'Acompanhar pedido',body:renderTrackingPreview(f,{name:o.vehicle,price:Number.isSafeInteger(o.finance?.totalCents)?o.finance.totalCents/100:null},o),footer:'<button type="button" class="tracking-copy" onclick="RotaApp.openOrdersList()">Voltar aos pedidos</button>',fullscreen:true});
+        if(validCoordinates(f.originLatLng)&&validCoordinates(f.destLatLng)&& (f.type!=='Troca'||validCoordinates(f.thirdLatLng)))loadTrackingMap(f);
+      }
+      function openOrdersList(){
+        openModal({iconKind:'list',title:'Meus pedidos · '+state.orders.length,fullscreen:true,body:state.orders.length?state.orders.map(o=>'<article class="order-list-card"><div class="order-card-head"><span class="order-card-icon">'+svgIcon(MISSION_META[o.type]?.icon||'box','w-6 h-6')+'</span><div><strong>'+escapeHtml(o.title)+'</strong><p>'+escapeHtml(o.time)+'</p></div><strong class="order-price">'+(Number.isSafeInteger(o.finance?.totalCents)?(o.finance.totalCents/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'—')+'</strong></div><p class="order-state">'+svgIcon('history')+' '+escapeHtml(o.status)+' · '+escapeHtml(o.paymentStatus)+'</p><div class="order-address">'+svgIcon('pin')+' <span><b>Coleta:</b> '+escapeHtml(o.addressLabels?.origin||'Origem')+'</span></div><div class="order-address">'+svgIcon('pin')+' <span><b>Entrega:</b> '+escapeHtml(o.addressLabels?.destination||'Destino')+'</span></div>'+(o.returnLatLng?'<div class="order-address">'+svgIcon('swap')+' '+escapeHtml(o.addressLabels?.return||'Retorno')+'</div>':'')+'<p class="order-address">'+svgIcon('box')+' '+escapeHtml(o.vehicle)+'</p>'+orderProgressHtml(o)+'<button class="tracking-copy" onclick="RotaApp.openOrderTracking('+safeActionId(o.id)+')">'+svgIcon('map')+' Acompanhar pedido</button>'+orderActionCard(o)+'</article>').join(''):renderTemplate('tpl-orders-empty',{}),footer:renderTemplate('tpl-orders-footer',{})});
       }
 
       function openProfile() {
@@ -3861,10 +3862,10 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         const timer=setTimeout(()=>controller.abort(),12000);
         fetch('https://router.project-osrm.org/route/v1/driving/'+points.map(p=>p[1]+','+p[0]).join(';')+'?overview=full&geometries=geojson',{signal:controller.signal}).then(r=>{if(!r.ok)throw Error('rota');return r.json();}).then(data=>{const line=data?.routes?.[0]?.geometry?.coordinates;if(!Array.isArray(line)||line.length<2||!line.every(p=>validCoordinates([p[1],p[0]])))throw Error('rota');if(disposed)return;route=line.map(p=>[p[1],p[0]]);status.textContent='Rota pelas vias';draw();}).catch(()=>{if(!disposed)status.textContent='Trajeto aproximado · rota indisponível';}).finally(()=>clearTimeout(timer));
       }
-      function renderTrackingPreview(f,v){
-        const price=v.price.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+      function renderTrackingPreview(f,v,order=null){
+        const price=v.price===null?'Não informado':v.price.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
         const addresses=[['A','Coleta',f.originText],['B','Entrega',f.destText],...(f.type==='Troca'?[['C','Retorno',f.thirdText]]:[])];
-        return '<div class="tracking-layout"><div id="trackingMapHost" class="tracking-background"></div><div class="tracking-map-caption"><span id="trackingRouteStatus">Calculando rota…</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div><div id="trackingFloatingPanel" class="levaz-cargo tracking-preview"><div class="tracking-grip"></div><section class="tracking-status"><span class="tracking-pulse"></span><div><strong>Aguardando Pix</strong><p class="cargo-help">Ambiente demonstrativo · pagamento real indisponível</p></div></section><section><div class="tracking-addresses">'+addresses.map(([letter,label,address])=>'<div><span class="tracking-letter">'+letter+'</span><div><strong>'+label+'</strong><p>'+escapeHtml(address)+'</p></div></div>').join('')+'</div></section><section class="tracking-panel"><div class="tracking-total"><div><h3>Valor total</h3><p class="cargo-help">'+escapeHtml(v.name)+'</p></div><strong>'+price+'</strong></div><h3>Pix copia e cola</h3><p class="cargo-help">A chave e o código válidos serão fornecidos pelo servidor. Não efetue pagamento nesta demonstração.</p><button type="button" disabled class="tracking-copy">'+svgIcon('copy')+' Copiar Pix · indisponível</button><button type="button" onclick="RotaApp.closeModal()" class="tracking-copy">Fechar prévia de acompanhamento</button></section><section class="tracking-panel"><h3>Responsável e instruções</h3><p>'+escapeHtml(f.responsible)+'</p>'+(f.responsiblePhone?'<p>'+escapeHtml(f.responsiblePhone)+'</p>':'')+'<p class="tracking-notes">'+escapeHtml(f.driverNotes)+'</p>'+(f.item?'<p>Mercadoria: '+escapeHtml(f.item)+'</p>':'')+'</section><section class="tracking-panel"><h3>Acompanhamento</h3><div class="tracking-timeline">'+['Aguardando Pix','Pagamento aprovado','Coleta','Em transporte','Entrega'].map((x,i)=>'<div class="'+(i===0?'current':'')+'"><span></span>'+x+'</div>').join('')+'</div></section></div></div>';
+        return '<div class="tracking-layout"><div id="trackingMapHost" class="tracking-background"></div><div class="tracking-map-caption"><span id="trackingRouteStatus">Calculando rota…</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div><div id="trackingFloatingPanel" class="levaz-cargo tracking-preview"><div class="tracking-grip"></div><section class="tracking-status"><span class="tracking-pulse"></span><div><strong>'+escapeHtml(order?(order.paymentStatus==='Pendente'&&order.finance?.mode==='antecipado'?'Aguardando Pix':order.status):'Aguardando Pix')+'</strong><p class="cargo-help">'+escapeHtml(order?order.id:'Novo pedido')+' · Ambiente demonstrativo</p></div></section><section><div class="tracking-addresses">'+addresses.map(([letter,label,address])=>'<div><span class="tracking-letter">'+letter+'</span><div><strong>'+label+'</strong><p>'+escapeHtml(address)+'</p></div></div>').join('')+'</div></section><section class="tracking-panel"><div class="tracking-total"><div><h3>Valor total</h3><p class="cargo-help">'+escapeHtml(v.name)+'</p></div><strong>'+price+'</strong></div><h3>Pix copia e cola</h3><p class="cargo-help">A chave e o código válidos serão fornecidos pelo servidor. Não efetue pagamento nesta demonstração.</p><button type="button" disabled class="tracking-copy">'+svgIcon('copy')+' Copiar Pix · indisponível</button><button type="button" onclick="RotaApp.closeModal()" class="tracking-copy">Fechar prévia de acompanhamento</button></section><section class="tracking-panel"><h3>'+svgIcon('user')+' Responsável e instruções</h3><p>'+escapeHtml(f.responsible)+'</p>'+(f.responsiblePhone?'<p>'+escapeHtml(f.responsiblePhone)+'</p>':'')+'<p class="tracking-notes">'+escapeHtml(f.driverNotes)+'</p>'+(f.item?'<p>Mercadoria: '+escapeHtml(f.item)+'</p>':'')+'</section><section class="tracking-panel"><h3>'+svgIcon('route')+' Acompanhamento</h3>'+(order?orderProgressHtml(order):'')+'<div class="tracking-timeline">'+(order?(order.segments||[]).map(s=>'Trecho '+s.sequence+' · '+s.status):['Aguardando Pix','Pagamento aprovado','Coleta','Em transporte','Entrega']).map((x,i)=>'<div class="'+(i===0?'current':'')+'"><span></span>'+escapeHtml(x)+'</div>').join('')+'</div></section></div></div>';
       }
 
       function openDeliveryFlow() {
@@ -3911,7 +3912,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         } else {
           const v=VEHICLES[f.vehicle];
           bodyHtml=renderTrackingPreview(f,v);
-          footerHtml='<div class="flex gap-2"><button type="button" onclick="RotaApp.goFlowStep(4)" class="rpg-btn rpg-btn-dark px-4 py-3" aria-label="Voltar">'+svgIcon('back')+'</button><button type="button" onclick="RotaApp.closeModal()" class="rpg-btn rpg-btn-cyan flex-1 py-3">Fechar acompanhamento</button></div>';
+          footerHtml='<div class="flex gap-2"><button type="button" onclick="RotaApp.goFlowStep(4)" class="rpg-btn rpg-btn-dark px-4 py-3" aria-label="Voltar">'+svgIcon('back')+'</button><button type="button" onclick="RotaApp.finishFlow()" class="rpg-btn rpg-btn-cyan flex-1 py-3">Adicionar pedido</button></div>';
 
         }
 
@@ -4174,25 +4175,18 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 
       // LEVAZ MODULE: JS.PIX | END
       // LEVAZ MODULE: JS.TRANSPORT_SUBMIT | BEGIN
-      async function finishFlow() {
-        const f = state.flow;
-        const error = validateFlowAddresses();
-        if (error) { toast(error); f.step = 2; openDeliveryFlow(); return; }
-        const cargoError=validateFlowCargo();if(cargoError){toast(cargoError);goFlowStep(4);return;}
-        const dest = [...f.destLatLng];
-
-        const itemLabel = f.item.trim() ? ` • ${f.item.trim()}` : '';
-        closeModal();
-        await startMission({
-          label: `${f.type}${itemLabel}`,
-          addressLabels: { origin: f.originText, destination: f.destText, return: f.type === 'Troca' ? f.thirdText : null },
-          orderType: f.type,
-          cargoDetails: {item:f.item.trim(),responsible:f.responsible.trim(),responsiblePhone:f.responsiblePhone.replace(/\D/g,''),driverNotes:f.driverNotes.trim(),size:f.vehicle},
-          originLatLng: [...f.originLatLng],
-          destLatLng: dest,
-          extraLatLng: f.type === 'Troca' ? [...f.thirdLatLng] : null,
-          riderCall: true
-        });
+      function finishFlow(){
+        const f=state.flow,error=validateFlowAddresses()||validateFlowCargo();
+        if(error){toast(error);return;}
+        if(f.step!==5)return;
+        if(state.orders.length>=200){toast('Limite local de pedidos atingido');return;}
+        const v=VEHICLES[f.vehicle],createdAt=new Date().toISOString();
+        const order=normalizeOrder({id:'PED-'+crypto.randomUUID(),title:f.type+(f.item.trim()?' • '+f.item.trim():''),type:f.type,vehicle:v.name,originLatLng:[...f.originLatLng],destLatLng:[...f.destLatLng],returnLatLng:f.type==='Troca'?[...f.thirdLatLng]:null,addressLabels:{origin:f.originText,destination:f.destText,return:f.thirdText},cargoDetails:{item:f.item.trim(),responsible:f.responsible.trim(),responsiblePhone:f.responsiblePhone.replace(/\D/g,''),driverNotes:f.driverNotes.trim(),size:f.vehicle},createdAt,updatedAt:createdAt,time:new Date(createdAt).toLocaleString('pt-BR'),status:'Novo',reward:'',simulated:true});
+        configureOrderFinance(order,'antecipado',Math.round(v.price*100));
+        transitionOrder(order,'Aguardando aprovação','Pedido local aguardando Pix');
+        const previous=state.orders;state.orders=[order,...previous];if(!saveOrders()){state.orders=previous;return;}
+        f.step=1;f.item='';f.responsible='';f.responsiblePhone='';f.driverNotes='';
+        openOrdersList();toast('Pedido adicionado · aguardando Pix');
       }
 
       // LEVAZ MODULE: JS.TRANSPORT_SUBMIT | END
@@ -5634,6 +5628,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         goHome,
         // JS.ORDERS_PROFILE
         openOrdersList,
+        openOrderTracking,
         runOrderAction,
         openProfile,
         // JS.GPS
