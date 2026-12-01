@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.123",
+        "version": "1.0.124",
         "changes": [
+          "Tela de ativação do motorista em altura integral com slider inferior",
           "Seta direcional GPS com rotação suavizada no marcador",
           "Suavização GPS adaptativa com velocidade contínua e filtro de ruído visual",
           "Versão visível no canto superior esquerdo do mapa",
@@ -2063,6 +2064,29 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 #modalContent .address-input-line input:placeholder-shown+.address-clear{display:none}
 #modalContent .address-input-line .address-search{background:#243e55;color:var(--address-accent)}
 #modalContent .levaz-address-list{padding-top:5px;gap:4px}
+#roleShell .driver-activation{min-height:calc(100dvh - 36px);display:flex;flex-direction:column;gap:12px}
+#roleShell .driver-top{display:flex;justify-content:space-between;align-items:center;font-size:22px;font-weight:800}
+#roleShell .driver-top small{display:block;font-size:12px;color:#94a3b8;font-weight:500}
+#roleShell .driver-offline{display:flex;align-items:center;gap:6px;font-size:12px;background:#263548;border:1px solid #475569;padding:7px 12px;border-radius:20px;color:#cbd5e1}
+.driver-offline i{width:8px;height:8px;border-radius:50%;background:#94a3b8}
+#roleShell .driver-hero{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:12px;padding:8px 0}
+#roleShell .driver-orbit{width:clamp(96px,22vh,170px);aspect-ratio:1;display:grid;place-items:center;border:1px solid #34566a;border-radius:50%;background:radial-gradient(circle,#24483d,#152b3e 70%);box-shadow:0 0 0 10px #24483d22}
+#roleShell .driver-symbol{width:65%;aspect-ratio:1;border-radius:50%;background:#145b46;color:#86efac;display:grid;place-items:center}
+#roleShell .driver-symbol svg{width:52%;height:52%}
+#roleShell .driver-hero h1{font-size:clamp(22px,5vw,30px);line-height:1.2}
+#roleShell .driver-hero>p{max-width:290px}
+#roleShell .driver-info{display:flex;align-items:center;text-align:left;gap:12px;width:100%;max-width:380px;background:#1e293b;border:1px solid #334155;border-radius:12px;padding:10px 13px}
+#roleShell .driver-info>svg{width:24px;height:24px;color:#7dd3fc;flex:none}
+#roleShell .driver-info strong,#roleShell .driver-info small{display:block}
+#roleShell .driver-info small{font-size:11px;color:#94a3b8}
+#roleShell .driver-bottom{margin-top:auto;padding:12px 0 calc(64px + env(safe-area-inset-bottom));display:grid;gap:9px;text-align:center}
+#roleShell .driver-bottom>small{font-size:10px;color:#94a3b8}
+#roleShell .driver-bottom .role-slider{height:72px;background:#064e3b;border:1px solid #34d399;overflow:hidden;border-radius:38px;touch-action:none}
+#roleShell .driver-bottom .role-thumb{left:6px;top:6px;width:58px;height:58px;background:#d1fae5;color:#065f46;z-index:2;transition:transform .2s ease}
+#roleShell .driver-bottom .role-thumb svg{width:28px;height:28px}
+#roleShell .driver-slide-label{padding-left:45px;font-size:14px;font-weight:800;letter-spacing:.6px;color:#ecfdf5;z-index:1}
+#roleShell .driver-slide-fill{position:absolute;inset:0 auto 0 0;width:0;background:#059669;transition:width .2s ease}
+#roleShell .dragging .role-thumb,#roleShell .dragging .driver-slide-fill{transition:none}
 </style>
 </head>
 <body class="w-screen h-screen overflow-hidden bg-slate-950"><section id="roleShell" aria-label="Acesso LevaZ"><div class="role-wrap"><h1>LevaZ</h1><p>Carregando acesso…</p></div></section><button id="roleSwitch" hidden type="button" aria-label="Trocar usuário" title="Trocar usuário"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2M16 8h5m-2-2 2 2-2 2m2 5h-5m2-2-2 2 2 2"/></svg></button>
@@ -6094,14 +6118,16 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         const [name,desc,icon,items]=ROLE_PROFILES[demoRole];
         const top='<div class="role-top"><h1>'+icon+' '+name+'</h1></div>';
         if(demoRole==='driver'&&!driverService){
-          shell.innerHTML='<div class="role-wrap">'+top+'<div class="role-card"><h2>Ativar serviço</h2><p>Ao iniciar, você fica disponível para serviços nesta simulação. Nenhum monitoramento adicional é ativado por este botão.</p><div class="role-slider"><span>Arraste para iniciar →</span><span class="role-thumb" tabindex="0" role="button" aria-label="Ativar serviço com seta direita">→</span></div></div></div>';
-          const track=shell.querySelector('.role-slider'),thumb=shell.querySelector('.role-thumb');let start=null;
+          shell.innerHTML='<div class="role-wrap driver-activation"><header class="driver-top"><span>LevaZ <small>Motorista</small></span><span class="driver-offline"><i></i> Offline</span></header><main class="driver-hero"><div class="driver-orbit"><div class="driver-symbol">'+svgIcon('route')+'</div></div><h1>Pronto para trabalhar?</h1><p>Entre online para ficar disponível para coletas e entregas.</p><div class="driver-info">'+svgIcon('locate')+'<div><strong>Localização</strong><small>'+(state.hasRealLocation?'GPS disponível':'Aguardando sinal GPS')+'</small></div></div><div class="driver-info">'+svgIcon('box')+'<div><strong>Solicitações de serviço</strong><small>Disponíveis após a ativação</small></div></div></main><footer class="driver-bottom"><p>Deslize para começar seu serviço</p><div class="role-slider"><div class="driver-slide-fill"></div><span class="driver-slide-label">FICAR ONLINE <span aria-hidden="true">››</span></span><span class="role-thumb" tabindex="0" role="button" aria-label="Ficar online: deslize ou pressione Enter">'+svgIcon('chevron')+'</span></div><small>Modo demonstração · sem envio de disponibilidade real</small></footer></div>';
+          const track=shell.querySelector('.role-slider'),thumb=shell.querySelector('.role-thumb'),fill=shell.querySelector('.driver-slide-fill');let start=null,pointer=null;
           const activate=()=>{driverService=true;roleScreen()};
-          thumb.onpointerdown=e=>{start=e.clientX;thumb.setPointerCapture(e.pointerId)};
-          thumb.onpointermove=e=>{if(start===null)return;const max=track.clientWidth-thumb.offsetWidth-8;thumb.style.transform='translateX('+Math.max(0,Math.min(max,e.clientX-start))+'px)'};
-          thumb.onpointerup=e=>{if(start===null)return;const max=track.clientWidth-thumb.offsetWidth-8,delta=e.clientX-start;start=null;if(delta>=max*.85&&max>0)activate();else thumb.style.transform=''};
-          thumb.onpointercancel=()=>{start=null;thumb.style.transform=''};
-          thumb.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();activate()}};
+          const reset=()=>{start=null;pointer=null;thumb.style.transform='';fill.style.width='';track.classList.remove('dragging')};
+          const maxTravel=()=>Math.max(0,track.clientWidth-thumb.offsetWidth-12);
+          thumb.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;start=e.clientX;pointer=e.pointerId;track.classList.add('dragging');thumb.setPointerCapture(pointer)};
+          thumb.onpointermove=e=>{if(start===null||pointer!==e.pointerId)return;const delta=Math.max(0,Math.min(maxTravel(),e.clientX-start));thumb.style.transform='translateX('+delta+'px)';fill.style.width=(delta+thumb.offsetWidth+12)+'px'};
+          thumb.onpointerup=e=>{if(start===null||pointer!==e.pointerId)return;const max=maxTravel(),delta=e.clientX-start;if(max>0&&delta>=max*.85){reset();activate()}else reset()};
+          thumb.onpointercancel=reset;thumb.onlostpointercapture=reset;
+          thumb.onkeydown=e=>{if(['ArrowRight','Enter',' '].includes(e.key)){e.preventDefault();activate()}};
         }else{
           shell.innerHTML='<div class="role-wrap">'+top+'<p>'+desc+' · demonstração</p>'+(demoRole==='admin'?adminOverview():'')+(demoRole==='driver'?'<div class="role-card"><strong>🟢 Serviço ativo</strong><p>Disponível para receber solicitações de exemplo</p></div>':'')+renderRoleMenus(items)+(demoRole==='merchant'?'<button data-client>Voltar à área do cliente</button>':'')+(demoRole==='admin'?adminFooter():'')+'</div>';
           shell.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>{const [label,detail]=items[Number(b.dataset.module)];if(demoRole==='admin'&&label==='Configurações'){openAdminSettings();return;}if(label==='Encerrar serviço'){driverService=false;roleScreen();return;}if(label==='Novo pedido'||label==='Pedidos'){roleReturn=true;shell.hidden=true;sw.hidden=false;if(label==='Novo pedido')startNewOrder();else{openOrdersList()}return;}roleSubpage=true;shell.querySelector('.role-wrap').innerHTML=top+'<div class="role-card"><h2>'+label+'</h2><p>'+detail+'</p><p>Área demonstrativa. Integração e cadastro real ainda não implementados.</p><button data-back>Voltar</button></div>'+(demoRole==='admin'?adminFooter():'');animateRolePage();shell.querySelector('[data-back]').onclick=roleScreen;});
