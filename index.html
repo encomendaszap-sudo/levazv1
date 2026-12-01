@@ -1179,7 +1179,7 @@
         }
       ],
       "release": {
-        "version": "1.0.218",
+        "version": "1.0.219",
         "changes": [
           "Avatar e setas dos marcadores agrupados padronizados com os individuais",
           "Ponta do balão agrupado alinhada à esquerda no padrão dos marcadores individuais",
@@ -3460,7 +3460,8 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
         if(cameraGpsFrame&&(mode==='navigation'||mode==='follow')){
           let offset=0;
           if(mode==='navigation'){const bar=document.getElementById('driverBottomNav'),rect=bar?.getBoundingClientRect();const bottom=rect?.height?rect.top:innerHeight-75;offset=(Math.max(innerHeight*.5,Math.min(innerHeight*.80,bottom-48))-innerHeight/2)/Math.max(.02,state.zoom);}
-          state.targetCamX=cameraGpsFrame.x-Math.sin(navAngle)*offset;state.targetCamY=cameraGpsFrame.y-Math.cos(navAngle)*offset;
+          // Inverse of the screen rotation R(-navAngle): screen (0, offset) maps to world (-sin, cos).
+          state.targetCamX=cameraGpsFrame.x+Math.sin(navAngle)*offset;state.targetCamY=cameraGpsFrame.y-Math.cos(navAngle)*offset;
           if(mode==='navigation'){state.camX=state.targetCamX;state.camY=state.targetCamY;}
         }
         if(mode!=='navigation'){state.camX=settleCameraValue(state.camX,state.targetCamX,.01);state.camY=settleCameraValue(state.camY,state.targetCamY,.01);}
