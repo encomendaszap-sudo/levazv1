@@ -379,7 +379,11 @@
             "bypassOptionalCenter",
             "orderActionCard",
             "runOrderAction",
-            "applyMovementBatch"
+            "applyMovementBatch",
+            "financialStatus",
+            "configureOrderFinance",
+            "recordFinancialMovement",
+            "financeAllowsDispatch"
           ],
           "functionCallCandidates": [
             "JS.HUD",
@@ -412,7 +416,11 @@
             "allSegmentsDelivered",
             "bypassOptionalCenter",
             "orderActionCard",
-            "applyMovementBatch"
+            "applyMovementBatch",
+            "financialStatus",
+            "configureOrderFinance",
+            "recordFinancialMovement",
+            "financeAllowsDispatch"
           ],
           "stateFieldReferences": [
             "coins",
@@ -1137,12 +1145,13 @@
         }
       ],
       "release": {
-        "version": "1.0.38",
+        "version": "1.0.39",
         "changes": [
-          "Motor interno de movimentações em lote",
-          "Validação de local e responsável",
-          "Rejeição de pedidos duplicados",
-          "Persistência conjunta após validação integral"
+          "Controle financeiro independente em centavos",
+          "Modalidades antecipado, na entrega, faturado e isento",
+          "Registro simulado de pagamentos e estornos",
+          "Status financeiro na lista de pedidos",
+          "Validação de referências duplicadas e limites"
         ]
       },
       "componentStyles": [
@@ -1168,7 +1177,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 110,
+        "functionCount": 114,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1262,7 +1271,8 @@
         "finalization": "Manual default; automatic and timed policies planned; confirmed final delivery required",
         "gps": "Suggestion only: good GPS, radius 100m, manual fallback; unplanned centers require replanning; no custody mutation.",
         "pickupOffers": "Local candidate filter: active driver, matching vehicle, available unassigned segment, released dependency, due schedule, good GPS, configurable radius default 1000m. Server authorization, notifications, deduplication and acceptance pending.",
-        "batch": "Local all-or-nothing batch pickup/delivery at same planned point, or transfer to same receiving driver at supplied point; duplicate orders rejected; production transactions and UI pending."
+        "batch": "Local all-or-nothing batch pickup/delivery at same planned point, or transfer to same receiving driver at supplied point; duplicate orders rejected; production transactions and UI pending.",
+        "finance": "Integer cents; independent simulated ledger, advance/on-delivery/invoiced/exempt modes; dispatch eligibility helper not yet enforced; no real Pix confirmation."
       },
       "centerRegistry": {
         "storage": "levaz.centers.v1",
@@ -2749,7 +2759,8 @@
         order.custody = order.custody || { type: 'Não confirmada', holderId: null };
         order.events = Array.isArray(order.events) ? order.events : [];
         order.finalizationPolicy = order.finalizationPolicy || {mode:'manual'};
-        order.schemaVersion = 3;
+        order.finance = order.finance || {mode:'não informado',totalCents:null,paidCents:0,refundedCents:0,transactions:[]};
+        order.schemaVersion = 4;
         return order;
       }
 
@@ -3013,6 +3024,53 @@
         return true;
       }
 
+      function financialStatus(finance) {
+        if (!finance || finance.totalCents === null) return 'Não informado';
+        if (finance.mode === 'isento') return 'Isento';
+        const net = finance.paidCents - finance.refundedCents;
+        if (finance.refundedCents > 0) return net === 0 ? 'Estornado' : 'Estornado parcialmente';
+        if (net >= finance.totalCents) return 'Pago';
+        if (net > 0) return 'Parcialmente pago';
+        return finance.mode === 'faturado' ? 'Faturado' : 'Pendente';
+      }
+
+      function configureOrderFinance(order, mode, totalCents) {
+        if (order.simulated !== true || !['antecipado','na entrega','faturado','isento'].includes(mode) ||
+            !Number.isSafeInteger(totalCents) || totalCents < 0 ||
+            (mode === 'isento' ? totalCents !== 0 : totalCents === 0) ||
+            (order.finance?.transactions?.length || 0) > 0) return false;
+        order.finance = {mode,totalCents,paidCents:0,refundedCents:0,transactions:[]};
+        order.paymentStatus = financialStatus(order.finance);
+        order.updatedAt = new Date().toISOString();
+        order.events.push({kind:'Financeiro',action:'Configuração',mode,totalCents,at:order.updatedAt,simulated:true});
+        return true;
+      }
+
+      function recordFinancialMovement(order, action, cents, reference, actor) {
+        const f = order.finance;
+        if (order.simulated !== true || !f || !Number.isSafeInteger(f.totalCents) || f.mode === 'isento' ||
+            !['payment','refund'].includes(action) || !Number.isSafeInteger(cents) || cents <= 0 ||
+            typeof reference !== 'string' || !reference.trim() || typeof actor !== 'string' || !actor.trim() ||
+            f.transactions.some(t => t.reference === reference.trim())) return false;
+        const net = f.paidCents - f.refundedCents;
+        if (action === 'payment' && (cents > f.totalCents - net || !Number.isSafeInteger(f.paidCents+cents))) return false;
+        if (action === 'refund' && cents > net) return false;
+        const at = new Date().toISOString();
+        if (action === 'payment') f.paidCents += cents;
+        else f.refundedCents += cents;
+        f.transactions.push({action,cents,reference:reference.trim(),actor,at,simulated:true});
+        order.paymentStatus = financialStatus(f);
+        order.events.push({kind:'Financeiro',action,cents,reference:reference.trim(),actor,at,simulated:true});
+        order.updatedAt = at;
+        return true;
+      }
+
+      function financeAllowsDispatch(order) {
+        const f = order.finance;
+        return !!f && (['na entrega','faturado','isento'].includes(f.mode) ||
+          (f.mode === 'antecipado' && Number.isSafeInteger(f.totalCents) && f.paidCents-f.refundedCents >= f.totalCents));
+      }
+
       function saveOrders() {
         try { localStorage.setItem('levaz.orders.v1', JSON.stringify(state.orders.slice(0, 200))); return true; }
         catch (_) { toast('Histórico não pôde ser salvo neste dispositivo'); return false; }
@@ -3078,7 +3136,7 @@
           body: state.orders.length
             ? state.orders
                 .map(
-                  (ord) => renderTemplate('tpl-orders-card', {slot0: escapeHtml(ord.id), slot1: escapeHtml(ord.time), slot2: ord.status === 'Concluído' ? 'text-emerald-400' : 'text-amber-300', slot3: escapeHtml(ord.status), slot4: escapeHtml(ord.title), slot5: escapeHtml(ord.vehicle), slot6: escapeHtml(ord.reward), slot7: orderActionCard(ord)})
+                  (ord) => renderTemplate('tpl-orders-card', {slot0: escapeHtml(ord.id), slot1: escapeHtml(ord.time), slot2: ord.status === 'Concluído' ? 'text-emerald-400' : 'text-amber-300', slot3: escapeHtml(ord.status), slot4: escapeHtml(ord.title), slot5: escapeHtml(ord.vehicle), slot6: escapeHtml(ord.reward), slot7: '<p class="text-xs text-slate-300">Financeiro: '+escapeHtml(ord.paymentStatus || 'Não informado')+'</p>'+orderActionCard(ord)})
                 )
                 .join('')
             : renderTemplate('tpl-orders-empty', {}),
@@ -4458,6 +4516,7 @@
           time: now
         };
         normalizeOrder(newOrder);
+        if (riderCall) configureOrderFinance(newOrder,'na entrega',Math.round((VEHICLES[state.flow.vehicle]?.price || 0)*100));
         for (const next of ['Aguardando aprovação','Aprovado','Aguardando motorista','Em andamento']) transitionOrder(newOrder, next, 'Fluxo demonstrativo');
         if (newOrder.segments[0]) transitionSegment(newOrder, newOrder.segments[0].id, 'Disponível');
         state.orders.unshift(newOrder);
