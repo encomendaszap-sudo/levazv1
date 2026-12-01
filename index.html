@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.152",
+        "version": "1.0.153",
         "changes": [
+          "Marcador discreto de coleta concluída com consulta de comprovantes",
           "Diálogo de aceitação proporcional à tela, sem barra de rolagem visível",
           "Múltiplos pedidos simultâneos e marcadores independentes de coleta e entrega",
           "Separação da solicitação Tocar e das ações do pedido aceito",
@@ -2196,7 +2197,8 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 .offer-customer small{display:block;font-size:12px;color:#cbd5e1}
 .offer-customer strong{display:block;font-size:17px;line-height:1.3;overflow-wrap:anywhere}
 .driverPickupMarker{position:fixed;z-index:29;transform:translate(-50%,-100%);display:flex;align-items:center;gap:7px;padding:6px 10px 6px 6px;background:#0f172a;color:white;border:2px solid #38bdf8;border-radius:14px;box-shadow:0 4px 12px #0006;max-width:210px;text-align:left}
-.driverPickupMarker[hidden]{display:none}.driverPickupMarker.delivery-marker{border-color:#34d399}.driverPickupMarker.delivery-marker .pickup-pin{background:#059669}
+.driverPickupMarker[hidden]{display:none}
+.completed-pickup-marker{position:fixed;z-index:28;transform:translate(-50%,-50%);width:30px;height:30px;display:grid;place-items:center;background:transparent;color:#94a3b8;opacity:.65;border:0;padding:0;font-size:22px;font-weight:700;text-shadow:0 1px 3px #000}.completed-pickup-marker[hidden]{display:none}.completed-pickup-marker:focus-visible{outline:2px solid #38bdf8;opacity:1}.completed-pickup-photos{display:flex;flex-wrap:wrap;gap:8px}.completed-pickup-photos img{width:90px;height:90px;object-fit:cover;border-radius:8px}.driverPickupMarker.delivery-marker{border-color:#34d399}.driverPickupMarker.delivery-marker .pickup-pin{background:#059669}
 .driverPickupMarker::after{content:'';position:absolute;left:50%;top:100%;width:10px;height:10px;background:#0f172a;border-right:2px solid #38bdf8;border-bottom:2px solid #38bdf8;transform:translate(-50%,-5px) rotate(45deg)}
 .pickup-pin{width:34px;height:34px;border-radius:10px;background:#0284c7;display:grid;place-items:center;flex:none}.pickup-pin svg{width:22px;height:22px}.pickup-copy{min-width:0}.pickup-copy small,.pickup-copy strong{display:block}.pickup-copy small{font-size:10px;color:#7dd3fc;font-weight:800}.pickup-copy strong{font-size:13px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #driverOfferCard .offer-navigate{display:flex;align-items:center;justify-content:center;gap:8px;background:#0369a1;color:white;border-radius:10px;min-height:48px;font-size:18px;font-weight:800}#driverOfferCard .offer-navigate svg{width:22px;height:22px}
@@ -6409,8 +6411,15 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;const ac=new Audio();ac.resume().then(()=>{[660,880,660,990].forEach((hz,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.19;o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.16,t+.025);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.17);if(i===3)o.onended=()=>ac.close();});}).catch(()=>ac.close());}catch(_){}
       }
       function closeDriverOffer(){driverOffer=null;document.getElementById('driverOfferCard')?.remove();}
+      function openCompletedPickup(o){
+        closeDriverOffer();driverAccepted=null;let record;try{record=JSON.parse(localStorage.getItem('levaz.pickup.'+o.id)||'null');}catch(_){}if(!record||record.status!=='collected'){toast('Comprovante indisponível neste dispositivo');return;}
+        const card=document.createElement('section');card.id='driverOfferCard';card.className='offer-accepted';card.setAttribute('aria-label','Coleta concluída');card.innerHTML='<div class="offer-head"><span>✓ Coleta concluída</span><button data-dismiss aria-label="Fechar">×</button></div><strong data-name></strong><div data-customer></div><div data-time></div><div data-dwell></div><div class="completed-pickup-photos"></div><small>Comprovantes salvos neste dispositivo</small>';
+        card.querySelector('[data-name]').textContent=record.pickupName||'Coleta';card.querySelector('[data-customer]').textContent='Cliente: '+(record.customer?.name||'Não informado');card.querySelector('[data-time]').textContent='Concluída em: '+new Date(record.timestamp).toLocaleString('pt-BR');card.querySelector('[data-dwell]').textContent='Permanência: '+Math.floor((record.dwellMs||0)/60000)+' min '+Math.floor((record.dwellMs||0)/1000)%60+' s';for(const src of record.photos||[]){if(typeof src!=='string'||!src.startsWith('data:image/'))continue;const img=document.createElement('img');img.src=src;img.alt='Comprovante da coleta';card.querySelector('.completed-pickup-photos').append(img);}card.querySelector('[data-dismiss]').onclick=closeDriverOffer;document.body.appendChild(card);
+      }
       function updateAcceptedMarker(w,h){
         const active=driverMapActive()?acceptedOrders:[];
+        const completed=active.filter(o=>o.stage==='delivery');document.querySelectorAll('.completed-pickup-marker').forEach(m=>{if(!completed.some(o=>o.id===m.dataset.order))m.remove();});
+        for(const o of completed){let m=document.getElementById('completed-pickup-'+o.id);if(!m){m=document.createElement('button');m.id='completed-pickup-'+o.id;m.dataset.order=o.id;m.className='completed-pickup-marker';m.type='button';m.textContent='×';m.setAttribute('aria-label','Ver coleta concluída '+(o.number||''));m.onclick=()=>openCompletedPickup(o);document.body.appendChild(m);}const p=latLngToWorld(o.pickup),x=w/2+(p.x-state.camX)*state.zoom,y=h/2+(p.y-state.camY)*state.zoom;m.style.left=x+'px';m.style.top=y+'px';m.hidden=x<0||x>w||y<0||y>h;}
         document.querySelectorAll('.driverPickupMarker').forEach(m=>{if(!active.some(o=>o.id===m.dataset.order))m.remove();});
         for(const o of active){let marker=document.getElementById('driver-marker-'+o.id);if(!marker){marker=document.createElement('button');marker.id='driver-marker-'+o.id;marker.dataset.order=o.id;marker.className='driverPickupMarker';marker.type='button';marker.innerHTML='<span class="pickup-pin">'+svgIcon('box')+'</span><span class="pickup-copy"><small></small><strong></strong></span>';marker.onclick=()=>{driverAccepted=o;openAcceptedDetails();};document.body.appendChild(marker);}
         marker.classList.toggle('delivery-marker',o.stage==='delivery');marker.querySelector('small').textContent=o.stage==='delivery'?'ENTREGA':'COLETA';marker.querySelector('strong').textContent=o.stage==='delivery'?'Entrega '+o.number:o.pickupName;
