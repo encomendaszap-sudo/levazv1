@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.140",
+        "version": "1.0.141",
         "changes": [
+          "Câmera de comprovação de coleta com múltiplas fotos e cancelamento justificado",
           "Botão único de navegação com seta seletora integrada",
           "Preferência persistente de navegação Google Maps ou Waze",
           "Marcador de coleta após aceitar pedido, com detalhes e navegação",
@@ -2181,6 +2182,13 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 #driverOfferCard .offer-navigate{display:flex;align-items:center;justify-content:center;gap:8px;background:#0369a1;color:white;border-radius:10px;min-height:48px;font-size:18px;font-weight:800}#driverOfferCard .offer-navigate svg{width:22px;height:22px}
 #driverOfferCard .offer-nav-row{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:0;align-items:stretch;background:#0369a1;border-radius:10px;overflow:hidden} #driverOfferCard .offer-nav-row .offer-navigate{border-radius:0;font-size:clamp(14px,4vw,18px);padding:8px;min-height:54px} #driverOfferCard .offer-nav-picker{position:relative;display:grid;place-items:center;border-left:1px solid #ffffff55;color:white} #driverOfferCard .offer-nav-picker svg{width:22px;height:22px;pointer-events:none}
 #driverOfferCard .offer-nav-select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px} #driverOfferCard .offer-nav-picker:focus-within{outline:2px solid #7dd3fc;outline-offset:-3px}
+#pickupCamera{position:fixed;inset:0;z-index:1000;background:#080b10;color:white;display:flex;flex-direction:column;gap:10px;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(12px + env(safe-area-inset-bottom,0px));overflow:auto}
+#pickupCamera header{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:18px}#pickupCamera header button{color:#fca5a5;padding:10px}
+.pickup-camera-thumbs{display:flex;gap:8px;overflow-x:auto;min-height:68px;flex:none}.pickup-camera-thumbs button{position:relative;flex:none;width:64px;height:64px}.pickup-camera-thumbs img{width:100%;height:100%;object-fit:cover;border-radius:8px}.pickup-camera-thumbs span{position:absolute;right:0;top:0;background:#111827;color:white;border-radius:50%;width:22px;height:22px}
+.pickup-camera-view{flex:1;min-height:120px;position:relative;background:#111827;border-radius:14px;overflow:hidden;display:grid;place-items:center}.pickup-camera-view video{width:100%;height:100%;position:absolute;object-fit:cover}.pickup-camera-view p{position:relative;text-align:center;padding:20px}
+.pickup-camera-controls{display:flex;justify-content:space-around;align-items:center;flex:none;gap:12px}.pickup-camera-controls button[data-gallery]{padding:12px;background:#263244;border-radius:12px}.pickup-camera-controls button[data-shutter]{width:68px;height:68px;border:5px solid white;border-radius:50%;background:white;box-shadow:inset 0 0 0 4px #111827}.pickup-camera-controls button:disabled{opacity:.4}
+#pickupCamera [data-finish]{background:#059669;border-radius:12px;min-height:52px;font-size:20px;font-weight:800;flex:none}#pickupCamera [data-finish]:disabled{opacity:.4}
+#pickupCamera [data-cancel-panel]{position:absolute;inset:auto 12px 16px;background:#1e293b;padding:16px;border-radius:16px;box-shadow:0 0 0 100vmax #0009}#pickupCamera [data-cancel-panel][hidden]{display:none}#pickupCamera textarea{display:block;width:100%;background:#0f172a;color:white;border:1px solid #64748b;border-radius:8px;padding:10px;margin:10px 0}#pickupCamera [data-cancel-panel] button{padding:12px;border-radius:8px;background:#334155;margin:4px}#pickupCamera [data-confirm-cancel]{background:#b91c1c!important}
 #driverOfferCard .offer-nav-select:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
 .driver-role-active #roleSwitch{width:56px;height:56px}
 .driver-role-active #roleSwitch svg{width:28px;height:28px}
@@ -6363,13 +6371,28 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         const q=latLngToWorld(driverAccepted.pickup),x=w/2+(q.x-state.camX)*state.zoom,y=h/2+(q.y-state.camY)*state.zoom;
         marker.style.left=x+'px';marker.style.top=y+'px';marker.hidden=x<0||x>w||y<0||y>h;
       }
+      function openPickupCamera(o){
+        if(driverAccepted!==o||document.getElementById('pickupCamera'))return;
+        const panel=document.createElement('section');panel.id='pickupCamera';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Comprovação de coleta');
+        panel.innerHTML='<header><strong>Comprovação de coleta</strong><button data-close>Cancelar</button></header><div class="pickup-camera-thumbs"></div><div class="pickup-camera-view"><video autoplay playsinline muted></video><p data-camera-status>Iniciando câmera…</p></div><div class="pickup-camera-controls"><button data-gallery>Galeria</button><button data-shutter aria-label="Tirar foto"></button><span data-count>0 fotos</span></div><input type="file" accept="image/*" multiple hidden><button data-finish disabled>Finalizar coleta</button><div data-cancel-panel hidden><label>Motivo do cancelamento<textarea placeholder="Informe o motivo" rows="3"></textarea></label><button data-back>Voltar</button><button data-confirm-cancel>Confirmar cancelamento</button></div>';
+        document.body.appendChild(panel);const video=panel.querySelector('video'),status=panel.querySelector('[data-camera-status]'),input=panel.querySelector('input'),finish=panel.querySelector('[data-finish]'),shutter=panel.querySelector('[data-shutter]'),photos=[];let stream=null,busy=false;
+        const stop=()=>{stream?.getTracks().forEach(t=>t.stop());panel.remove();};
+        const render=()=>{const thumbs=panel.querySelector('.pickup-camera-thumbs');thumbs.replaceChildren();photos.forEach((src,i)=>{const b=document.createElement('button'),img=document.createElement('img');img.src=src;img.alt='Foto '+(i+1);b.append(img);const x=document.createElement('span');x.textContent='×';b.append(x);b.setAttribute('aria-label','Remover foto '+(i+1));b.onclick=()=>{photos.splice(i,1);render();};thumbs.append(b);});panel.querySelector('[data-count]').textContent=photos.length+' foto(s)';finish.disabled=!photos.length||busy;};
+        const addImage=async file=>{if(!file.type.startsWith('image/'))return;const bitmap=await createImageBitmap(file);const c=document.createElement('canvas'),scale=Math.min(1,1280/Math.max(bitmap.width,bitmap.height));c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close();photos.push(c.toDataURL('image/jpeg',.75));};
+        shutter.disabled=true;Promise.resolve().then(()=>navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false})).then(st=>{if(!panel.isConnected){st.getTracks().forEach(t=>t.stop());return;}stream=st;video.srcObject=st;status.hidden=true;shutter.disabled=false;}).catch(()=>{status.textContent='Câmera indisponível. Selecione imagens da galeria.';});
+        shutter.onclick=()=>{if(!video.videoWidth)return;const c=document.createElement('canvas'),scale=Math.min(1,1280/Math.max(video.videoWidth,video.videoHeight));c.width=Math.round(video.videoWidth*scale);c.height=Math.round(video.videoHeight*scale);c.getContext('2d').drawImage(video,0,0,c.width,c.height);photos.push(c.toDataURL('image/jpeg',.75));render();};
+        panel.querySelector('[data-gallery]').onclick=()=>input.click();input.onchange=async()=>{busy=true;render();try{for(const f of input.files)await addImage(f);}catch(_){toast('Não foi possível abrir uma das imagens');}finally{busy=false;input.value='';render();}};
+        const save=(state,reason='')=>{const record={id:o.id||(o.id=crypto.randomUUID()),status:state,reason,customer:o.customer,pickup:o.pickup,pickupName:o.pickupName,destination:o.dest,photos:[...photos],timestamp:new Date().toISOString()};try{localStorage.setItem('levaz.pickup.'+record.id,JSON.stringify(record));}catch(_){toast('Não foi possível salvar. Libere espaço ou remova algumas fotos.');return false;}return true;};
+        finish.onclick=()=>{if(!photos.length||busy||driverAccepted!==o)return;if(!save('collected'))return;stop();driverAccepted=null;document.getElementById('driverPickupMarker')?.remove();closeDriverOffer();toast('Coleta e fotos salvas neste dispositivo');};
+        const cancel=panel.querySelector('[data-cancel-panel]'),reason=cancel.querySelector('textarea');panel.querySelector('[data-close]').onclick=()=>{cancel.hidden=false;reason.focus();};panel.querySelector('[data-back]').onclick=()=>{cancel.hidden=true;};panel.querySelector('[data-confirm-cancel]').onclick=()=>{if(!reason.value.trim()){reason.focus();toast('Informe o motivo do cancelamento');return;}if(!save('cancelled',reason.value.trim()))return;stop();driverAccepted=null;closeDriverOffer();toast('Cancelamento registrado neste dispositivo');};
+      }
       function openAcceptedDetails(){
         if(!driverAccepted||!driverMapActive())return;
         closeDriverOffer();const o=driverAccepted,card=document.createElement('section');card.id='driverOfferCard';card.setAttribute('aria-label','Pedido aceito');
         card.innerHTML=o.details;
         card.querySelector('.offer-head span').textContent='Pedido aceito';
         const dismiss=card.querySelector('[data-dismiss]');dismiss.setAttribute('aria-label','Fechar detalhes');dismiss.onclick=closeDriverOffer;
-        const action=card.querySelector('[data-interest]');action.textContent='Coletar';action.onclick=()=>{if(driverAccepted!==o)return;driverAccepted=null;document.getElementById('driverPickupMarker')?.remove();closeDriverOffer();toast('Coleta registrada na simulação');};
+        const action=card.querySelector('[data-interest]');action.textContent='Coletar';action.onclick=()=>openPickupCamera(o);
         const navRow=document.createElement('div');navRow.className='offer-nav-row';
         const nav=document.createElement('button');nav.type='button';nav.className='offer-navigate';
         const select=document.createElement('select');select.className='offer-nav-select';select.setAttribute('aria-label','Aplicativo de navegação');select.innerHTML='<option value="google">Google Maps</option><option value="waze">Waze</option>';
