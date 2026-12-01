@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.142",
+        "version": "1.0.143",
         "changes": [
+          "Diálogo de pedido aceito ampliado e adaptado à altura da tela",
           "Centralização e exibição imediata do marcador de coleta após aceitar simulação",
           "Câmera de comprovação de coleta com múltiplas fotos e cancelamento justificado",
           "Botão único de navegação com seta seletora integrada",
@@ -2160,6 +2161,9 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 .driver-role-active .driver-panel h2{font-size:24px}
 .driver-role-active .driver-panel button{font-size:19px;font-weight:700;min-height:60px}
 .driver-role-active #driverOfferCard{padding:16px;gap:10px;max-height:64dvh}
+.driver-role-active #driverOfferCard.offer-accepted{max-height:calc(100dvh - 84px - env(safe-area-inset-bottom,0px));gap:9px;scrollbar-width:none}
+#driverOfferCard.offer-accepted::-webkit-scrollbar{display:none}
+@media(max-height:650px){.driver-role-active #driverOfferCard.offer-accepted{padding:12px;gap:6px}.offer-accepted .offer-price{font-size:30px}.offer-accepted .offer-stop{padding-top:5px}.driver-role-active #driverOfferCard.offer-accepted [data-interest]{min-height:48px;padding:9px}}
 .driver-role-active .offer-head span{font-size:17px;font-weight:700}
 .driver-role-active .offer-head button{min-width:48px;min-height:48px;display:grid;place-items:center}
 .driver-role-active .offer-head svg{width:24px;height:24px}
@@ -6389,7 +6393,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       }
       function openAcceptedDetails(){
         if(!driverAccepted||!driverMapActive())return;
-        closeDriverOffer();const o=driverAccepted,card=document.createElement('section');card.id='driverOfferCard';card.setAttribute('aria-label','Pedido aceito');
+        closeDriverOffer();const o=driverAccepted,card=document.createElement('section');card.id='driverOfferCard';card.setAttribute('aria-label','Pedido aceito');card.classList.add('offer-accepted');
         card.innerHTML=o.details;
         card.querySelector('.offer-head span').textContent='Pedido aceito';card.querySelector('[data-offer-customer]').textContent=o.customer.name;
         const dismiss=card.querySelector('[data-dismiss]');dismiss.setAttribute('aria-label','Fechar detalhes');dismiss.onclick=closeDriverOffer;
