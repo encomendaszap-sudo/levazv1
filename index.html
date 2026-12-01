@@ -1184,8 +1184,9 @@
         }
       ],
       "release": {
-        "version": "1.0.97",
+        "version": "1.0.98",
         "changes": [
+          "Modo de demonstração isolado com 30 pedidos fictícios",
           "Pedidos agrupados por etapa decrescente e cartões com cores mais claras",
           "Menu de filtros na barra superior e espaçamento reduzido na lista de pedidos",
           "Lista de pedidos resumida com chips inferiores e filtros responsivos sem rolagem horizontal",
@@ -3506,7 +3507,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       }
       function orderProgressHtml(o){return '<div class="order-progress">'+orderProgress(o).map(([icon,label,done])=>'<div class="'+(done?'done':'')+'">'+svgIcon(icon,'w-5 h-5')+'<span>'+label+'</span></div>').join('')+'</div>';}
       function openOrderTracking(id){
-        const o=state.orders.find(x=>x.id===id);if(!o)return;
+        const o=state.orders.find(x=>x.id===id)||demoOrders.find(x=>x.id===id);if(!o)return;
         const d=o.cargoDetails||{},f={type:o.type,originLatLng:o.originLatLng,destLatLng:o.destLatLng,thirdLatLng:o.returnLatLng,originText:o.addressLabels?.origin||'Origem',destText:o.addressLabels?.destination||'Destino',thirdText:o.addressLabels?.return||'Retorno',responsible:d.responsible||'Não informado',responsiblePhone:d.responsiblePhone||'',driverNotes:d.driverNotes||'Não informado',item:d.item||''};
         openModal({iconKind:'route',title:'Acompanhar pedido',body:renderTrackingPreview(f,{name:o.vehicle,price:Number.isSafeInteger(o.finance?.totalCents)?o.finance.totalCents/100:null},o),backToOrders:true,fullscreen:true});
         const panel=document.getElementById('trackingFloatingPanel');if(panel)setTrackingLevel(panel,1);
@@ -3516,6 +3517,14 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       function hasPendingPayment(o){return isActiveOrder(o)&&["Pendente","Parcialmente pago"].includes(o.paymentStatus);}
       function updateOrdersBadge(){const n=state.orders.filter(isActiveOrder).length,b=document.getElementById("ordersNavBadge"),btn=document.getElementById("ordersNavButton");const pending=state.orders.filter(hasPendingPayment).length;if(b){b.hidden=!n;b.textContent=n>99?"99+":String(n);b.classList.toggle("payment-alert",pending>0);}if(btn){btn.classList.toggle("payment-alert-nav",pending>0);btn.setAttribute("aria-label",n?"Pedidos · "+n+" ativos · "+pending+" com pagamento pendente":"Pedidos");btn.title=pending?pending+" pedido(s) com pagamento pendente":"Pedidos";}}
       let currentOrdersFilter="active";
+      const demoOrders=Array.from({length:30},(_,i)=>{
+        const stages=[['Aguardando finalização','Entregue'],['Em andamento','Em trânsito'],['Em andamento','Coletado'],['Em andamento','A caminho da coleta'],['Em andamento','Aceito'],['Aguardando motorista','Disponível'],['Aprovado','Aguardando liberação'],['Aguardando aprovação','Aguardando liberação'],['Aguardando aprovação','Aguardando liberação'],['Concluído','Entregue'],['Cancelado','Aguardando liberação'],['Em devolução','Coletado'],['Interrompido','Coletado'],['Novo','Aguardando liberação'],['Aguardando aprovação','Aguardando liberação']];
+        const [status,segmentStatus]=stages[i%stages.length],type=['Entrega','Coleta','Troca'][i%3],vehicle=['Moto','Carro','Van'][Math.floor(i/3)%3],createdAt=new Date(Date.now()-i*19*60000).toISOString(),totalCents=1500+i*175,pending=[8,14].includes(i%15),originLatLng=[-16.68+i*.001,-49.25],destLatLng=[-16.70,-49.28+i*.001],origin='Origem teste '+(i+1),destination='Destino teste '+(i+1);
+        return {id:'DEMO-'+(i+1),title:type+' · Teste '+String(i+1).padStart(2,'0'),type,vehicle,status,createdAt,updatedAt:createdAt,time:new Date(createdAt).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),paymentStatus:pending?'Pendente':'Pago',finance:{totalCents,paidCents:pending?0:totalCents,refundedCents:0,transactions:pending?[]:[{action:'payment',cents:totalCents,at:createdAt,simulated:true}]},originLatLng,destLatLng,returnLatLng:type==='Troca'?originLatLng:null,addressLabels:{origin,destination,return:origin},cargoDetails:{item:['Documentos','Peças','Caixa','Medicamentos','Roupas'][i%5],responsible:'Responsável fictício '+(i+1),driverNotes:'Somente demonstração'},segments:[{id:'DEMO-SEG-'+i,sequence:1,status:segmentStatus}],events:[],reward:'',simulated:false,demo:true};
+      });
+      let showDemoOrders=new URLSearchParams(location.search).get('demo')==='1';
+      function toggleDemoOrders(){showDemoOrders=!showDemoOrders;openOrdersList('active');}
+
       const ORDER_GROUPS=[
         ['complete','Concluídos','check'],['final','Aguardando finalização','check'],['return','Em devolução','swap'],['moving','Em transporte','route'],['collected','Coletados','pickup'],['pickup','A caminho da coleta','pickup'],['assigned','Motorista aceitou','user'],['waiting','Aguardando motorista','user'],['approved','Aprovados','check'],['approval','Aguardando aprovação','history'],['new','Novos pedidos','box'],['payment','Pagamento pendente','pix'],['interrupted','Interrompidos','history'],['closed','Outros encerrados','history']
       ];
@@ -3557,12 +3566,12 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       function openOrdersList(filter="active"){
         if(!["active","completed","closed","unpaid"].includes(filter))filter="active";
         currentOrdersFilter=filter;
-        const active=state.orders.filter(isActiveOrder),completed=state.orders.filter(o=>o.status==="Concluído"),closed=state.orders.filter(o=>!isActiveOrder(o)&&o.status!=="Concluído"),unpaid=active.filter(hasPendingPayment),visible=filter==="active"?active:filter==="completed"?completed:filter==="unpaid"?unpaid:closed;
+        const source=showDemoOrders?demoOrders:state.orders,active=source.filter(isActiveOrder),completed=source.filter(o=>o.status==="Concluído"),closed=source.filter(o=>!isActiveOrder(o)&&o.status!=="Concluído"),unpaid=active.filter(hasPendingPayment),visible=filter==="active"?active:filter==="completed"?completed:filter==="unpaid"?unpaid:closed;
         updateOrdersBadge();
         const tabs='<div class="orders-filter-menu" role="group" aria-label="Filtrar pedidos">'+[["active","Ativos",active.length,"route"],["unpaid","Pix pendente",unpaid.length,"pix"],["completed","Concluídos",completed.length,"check"],["closed","Encerrados",closed.length,"history"]].map(([key,label,n,icon])=>'<button type="button" aria-pressed="'+(filter===key)+'" onclick="RotaApp.openOrdersList('+safeActionId(key)+')">'+svgIcon(icon)+' '+label+' <span>'+n+'</span></button>').join("")+'</div>';
         const warning=unpaid.length?'<button type="button" class="payment-warning-banner" onclick="RotaApp.openOrdersList(&quot;unpaid&quot;)">'+svgIcon("pix")+'<span><strong>'+unpaid.length+' pedido(s) com pagamento pendente</strong></span>'+svgIcon('chevron')+'</button>':'';
         const sorted=[...visible].sort((a,b)=>Number(hasPendingPayment(b))-Number(hasPendingPayment(a))||(Date.parse(b.createdAt)||0)-(Date.parse(a.createdAt)||0));
-        openModal({iconKind:'list',title:'Meus pedidos',fullscreen:true,ordersFilter:tabs,body:warning+(sorted.length?renderGroupedOrders(sorted):'<p class="track-muted" style="padding:24px 8px;text-align:center">Nenhum pedido nesta categoria.</p>'),footer:renderTemplate('tpl-orders-footer',{})});
+        openModal({iconKind:'list',title:'Meus pedidos',fullscreen:true,ordersFilter:tabs,body:'<button type="button" class="payment-warning-banner" onclick="RotaApp.toggleDemoOrders()">'+(showDemoOrders?'DEMONSTRAÇÃO · 30 pedidos fictícios · Sair':'Visualizar 30 pedidos fictícios')+'</button>'+warning+(sorted.length?renderGroupedOrders(sorted):'<p class="track-muted" style="padding:24px 8px;text-align:center">Nenhum pedido nesta categoria.</p>'),footer:renderTemplate('tpl-orders-footer',{})});
       }
 
       function openProfile() {
@@ -5824,6 +5833,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         // JS.ORDERS_PROFILE
         openOrdersList,
         toggleOrdersFilter,
+        toggleDemoOrders,
         returnToOrders:()=>openOrdersList(currentOrdersFilter),
         openOrderTracking,
         toggleTrackingPanel,
