@@ -590,13 +590,35 @@
         }
       ],
       "release": {
-        "version": "1.0.8",
+        "version": "1.0.9",
         "changes": [
-          "Consolidação de estilos comuns dos quatro botões",
-          "Remoção de declarações CSS repetidas",
-          "Preservação das variantes e estados visuais"
+          "Identificação semântica de cartões e campos reutilizáveis",
+          "Catálogo de quatro padrões de componentes no manifesto",
+          "Classes Tailwind originais preservadas"
         ]
-      }
+      },
+      "componentStyles": [
+        {
+          "className": "levaz-field-label",
+          "utilities": "block text-xs font-semibold text-slate-300 mb-1",
+          "usage": "Marcador semântico; utilitários originais permanecem no HTML para preservar a cascata."
+        },
+        {
+          "className": "levaz-card-compact",
+          "utilities": "bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-2",
+          "usage": "Marcador semântico; utilitários originais permanecem no HTML para preservar a cascata."
+        },
+        {
+          "className": "levaz-field-input",
+          "utilities": "flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-[13px] text-white placeholder-slate-400 focus:outline-none focus:border-sky-400",
+          "usage": "Marcador semântico; utilitários originais permanecem no HTML para preservar a cascata."
+        },
+        {
+          "className": "levaz-card-panel",
+          "utilities": "bg-slate-800/75 border border-slate-700/70 rounded-2xl p-3",
+          "usage": "Marcador semântico; utilitários originais permanecem no HTML para preservar a cascata."
+        }
+      ]
     }
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -1054,15 +1076,15 @@
 
           <!-- Faixa padrão de atendimento e entrega -->
           <div class="grid grid-cols-3 gap-2 pt-0.5">
-            <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-2">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-2 levaz-card-compact">
               <p class="text-[10px] uppercase tracking-wider text-slate-400">Entrega</p>
               <p class="text-xs font-bold text-emerald-400 mt-0.5">15–25 min</p>
             </div>
-            <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-2">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-2 levaz-card-compact">
               <p class="text-[10px] uppercase tracking-wider text-slate-400">Taxa base</p>
               <p class="text-xs font-bold text-white mt-0.5">R$ 6,00</p>
             </div>
-            <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-2">
+            <div class="bg-slate-900/90 border border-slate-800 rounded-xl px-2.5 py-2 levaz-card-compact">
               <p class="text-[10px] uppercase tracking-wider text-slate-400">Catálogo</p>
               <p id="storeProfileProductsCount" class="text-xs font-bold text-sky-300 mt-0.5">0 itens</p>
             </div>
@@ -1106,11 +1128,11 @@
                 </div>
               </div>
               <div class="grid grid-cols-2 gap-2">
-                <div class="bg-slate-800/75 border border-slate-700/70 rounded-2xl p-3">
+                <div class="bg-slate-800/75 border border-slate-700/70 rounded-2xl p-3 levaz-card-panel">
                   <p class="text-xs text-slate-400">Pedidos feitos</p>
                   <p class="text-base font-bold text-white mt-0.5">{{slot4}}</p>
                 </div>
-                <div class="bg-slate-800/75 border border-slate-700/70 rounded-2xl p-3">
+                <div class="bg-slate-800/75 border border-slate-700/70 rounded-2xl p-3 levaz-card-panel">
                   <p class="text-xs text-slate-400">Região atual</p>
                   <p class="text-sm font-bold text-sky-300 mt-0.5 truncate">{{slot5}}</p>
                 </div>
@@ -1179,9 +1201,9 @@
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_FOOTER_3 | END -->
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_THIRD | BEGIN -->
   <template id="tpl-transport-third"><div>
-                      <label class="block text-xs font-semibold text-slate-300 mb-1">Terceiro ponto (opcional)</label>
+                      <label class="block text-xs font-semibold text-slate-300 mb-1 levaz-field-label">Terceiro ponto (opcional)</label>
                       <div class="flex gap-2">
-                        <input id="flowThirdInput" type="text" value="{{slot0}}" oninput="RotaApp._setFlowField('thirdText', this.value)" placeholder="Ponto extra da troca..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-[13px] text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
+                        <input id="flowThirdInput" type="text" value="{{slot0}}" oninput="RotaApp._setFlowField('thirdText', this.value)" placeholder="Ponto extra da troca..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-[13px] text-white placeholder-slate-400 focus:outline-none focus:border-sky-400 levaz-field-input" />
                         <button type="button" onclick="RotaApp.searchFlowField('third')" aria-label="Buscar terceiro ponto" class="rpg-btn rpg-btn-dark px-3 flex items-center justify-center">{{slot1}}</button>
                       </div>
                     </div></template>
@@ -1190,16 +1212,16 @@
   <template id="tpl-transport-addresses">
             <div class="space-y-3">
               <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">Ponto de partida / coleta</label>
+                <label class="block text-xs font-semibold text-slate-300 mb-1 levaz-field-label">Ponto de partida / coleta</label>
                 <div class="flex gap-2">
-                  <input id="flowOriginInput" type="text" value="{{slot0}}" oninput="RotaApp._setFlowField('originText', this.value)" placeholder="Rua, avenida ou bairro..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-[13px] text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
+                  <input id="flowOriginInput" type="text" value="{{slot0}}" oninput="RotaApp._setFlowField('originText', this.value)" placeholder="Rua, avenida ou bairro..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-[13px] text-white placeholder-slate-400 focus:outline-none focus:border-sky-400 levaz-field-input" />
                   <button type="button" onclick="RotaApp.searchFlowField('origin')" aria-label="Buscar origem" class="rpg-btn rpg-btn-dark px-3 flex items-center justify-center">{{slot2}}</button>
                 </div>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">Ponto de destino / entrega</label>
+                <label class="block text-xs font-semibold text-slate-300 mb-1 levaz-field-label">Ponto de destino / entrega</label>
                 <div class="flex gap-2">
-                  <input id="flowDestInput" type="text" value="{{slot1}}" oninput="RotaApp._setFlowField('destText', this.value)" placeholder="Ex.: Setor Bueno, Goiânia..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-[13px] text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
+                  <input id="flowDestInput" type="text" value="{{slot1}}" oninput="RotaApp._setFlowField('destText', this.value)" placeholder="Ex.: Setor Bueno, Goiânia..." class="flex-1 bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-[13px] text-white placeholder-slate-400 focus:outline-none focus:border-sky-400 levaz-field-input" />
                   <button type="button" onclick="RotaApp.searchFlowField('dest')" aria-label="Buscar destino" class="rpg-btn rpg-btn-cyan px-3 flex items-center justify-center">{{slot2}}</button>
                 </div>
               </div>
@@ -1254,7 +1276,7 @@
                 <p class="text-xs text-slate-200 leading-relaxed">{{slot4}}</p>
               </div>
               <div>
-                <label class="block text-xs font-semibold text-slate-300 mb-1">O que será transportado?</label>
+                <label class="block text-xs font-semibold text-slate-300 mb-1 levaz-field-label">O que será transportado?</label>
                 <input id="flowItemInput" type="text" value="{{slot5}}" oninput="RotaApp._setFlowField('item', this.value)" placeholder="Ex.: Encomenda, chaves, sacola..." class="w-full bg-slate-800 border border-slate-700 rounded-xl px-3 py-2.5 text-[13px] text-white placeholder-slate-400 focus:outline-none focus:border-sky-400" />
               </div>
             </div>
