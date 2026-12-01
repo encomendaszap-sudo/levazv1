@@ -1,0 +1,7 @@
+{
+  "status": "success",
+  "exit_code": 0,
+  "run_id": "46563340518",
+  "commit": "ee498e228723e3941d29184b0df97b9702cfbff8",
+  "output": "/home/runner/work/levazv1/levazv1\nv24.22.3\ngit version 2.56.1\n.github/workflows/levaz-pages.yml\n.github/workflows/list-files.yml\n.github/workflows/terminal-return.yml\nindex.html\nreact.html\nreact/app.js\nreact/components/Rating.js\nreact/index.html\nreact/styles.css\nvite/index.html\nvite/package.json\nvite/postcss.config.js\nvite/src/components/Avaliacao.jsx\nvite/src/engine.js\nvite/src/main.jsx\nvite/src/styles.css\nvite/tailwind.config.js\nvite/vite.config.js\n"
+}
