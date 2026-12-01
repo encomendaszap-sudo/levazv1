@@ -612,7 +612,8 @@
           "functions": [
             "validCoordinates",
             "geocodeAddress",
-            "computeRoute"
+            "computeRoute",
+            "createCoreCommand"
           ],
           "functionCallCandidates": [
             "JS.HUD"
@@ -621,7 +622,8 @@
           "internalFunctions": [
             "validCoordinates",
             "geocodeAddress",
-            "computeRoute"
+            "computeRoute",
+            "createCoreCommand"
           ],
           "stateFieldReferences": [
             "hasRealLocation",
@@ -1158,13 +1160,12 @@
         }
       ],
       "release": {
-        "version": "1.0.42",
+        "version": "1.0.43",
         "changes": [
-          "Auditoria de persistência e custódia",
-          "Reabertura preserva estado operacional",
-          "Ações individuais usam validação e gravação conjunta",
-          "Preço capturado antes da consulta de rota",
-          "Proteção contra descarte automático de pedidos no limite local"
+          "Contrato universal Levaz Core v1",
+          "Construtor interno de comandos independente de transporte",
+          "Especificação normativa de sincronização e adaptadores",
+          "Separação entre autenticação e eventos de domínio"
         ]
       },
       "componentStyles": [
@@ -1190,7 +1191,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 120,
+        "functionCount": 121,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1324,6 +1325,24 @@
           "Administrative and financial UI",
           "Legacy interrupted orders recovery",
           "Cross-tab concurrency"
+        ]
+      },
+      "levazCore": {
+        "version": 1,
+        "status": "contract and envelope implemented; runtime integration pending",
+        "normativeDocument": "LEVAZ-CORE.md",
+        "scope": "All domain modules, including identity, authorization, orders, stores, finance and locations",
+        "rules": [
+          "Commands are proposed operations, not authoritative events",
+          "Persist outbox before optimistic projection; never delete before durable acknowledgement",
+          "Server authenticates actor and tenant, validates expected entity version and domain invariants",
+          "Atomic deduplication, event append and projection update",
+          "Pull by opaque server cursor; no client clock ordering",
+          "Anonymous drafts remain local until explicitly claimed and validated",
+          "Credentials use separate online authentication channel; never enter event log",
+          "Storage adapters implement transaction and uniqueness semantics",
+          "No silent conflict overwrite or automatic cross-tenant replay",
+          "Same logical server identity required for endpoint migration"
         ]
       }
     }
@@ -3765,6 +3784,17 @@
         return Array.isArray(value) && value.length === 2 &&
           Number.isFinite(value[0]) && Number.isFinite(value[1]) &&
           Math.abs(value[0]) <= 90 && Math.abs(value[1]) <= 180;
+      }
+
+      // LEVAZ CORE: transport-independent command envelope. No credentials in payload.
+      function createCoreCommand({installationId,userId=null,tenantId=null,module,action,entityId,expectedVersion=null,payload={}}) {
+        const validId = v=>typeof v==='string' && v.trim().length>0 && v.length<=128;
+        if (![installationId,module,action,entityId].every(validId) ||
+            ![userId,tenantId].every(v=>v===null||validId(v)) ||
+            (expectedVersion!==null && (!Number.isSafeInteger(expectedVersion)||expectedVersion<0)) ||
+            !payload || typeof payload!=='object'||Array.isArray(payload)) throw new Error('Comando Levaz inválido');
+        const snapshot=JSON.parse(JSON.stringify(payload));
+        return {protocolVersion:1,eventId:crypto.randomUUID(),installationId,userId,tenantId,module,action,entityId,expectedVersion,occurredAt:new Date().toISOString(),payload:snapshot};
       }
 
       async function geocodeAddress(query) {
