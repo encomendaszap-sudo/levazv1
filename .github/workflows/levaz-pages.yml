@@ -28,6 +28,7 @@ jobs:
           cp -R react site/react
           cp -R vite/dist/. site/vite/
           touch site/.nojekyll
+      - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
