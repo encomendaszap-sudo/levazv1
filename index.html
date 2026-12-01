@@ -1184,11 +1184,11 @@
         }
       ],
       "release": {
-        "version": "1.0.74",
+        "version": "1.0.75",
         "changes": [
-          "Janelas com animações curtas e resposta imediata ao toque",
-          "Renderização do mapa suspensa atrás de janelas e perfis",
-          "Cache de templates e manutenção de tiles fora de cada quadro"
+          "Mapa de acompanhamento em tela cheia com painel inferior flutuante",
+          "Rota viária OSRM com enquadramento acima do painel",
+          "Fallback aproximado identificado e cancelamento de busca ao fechar"
         ]
       },
       "componentStyles": [
@@ -1894,6 +1894,13 @@ button,[role=button]{touch-action:manipulation;-webkit-tap-highlight-color:trans
 button:active:not(:disabled),[role=button]:active{transform:scale(.975);transition:transform 55ms ease-out}
 #modalBox button:focus-visible,#storeProfileOverlay button:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
 @media(prefers-reduced-motion:reduce){.modal-float-enter,.store-profile-enter{animation:none!important}button{transition:none!important}}
+#modalContent:has(.tracking-layout){position:relative;overflow:hidden;padding:0!important;flex:1;min-height:0}
+.tracking-layout{position:absolute;inset:0;overflow:hidden;background:#dce5e8}
+.tracking-background{position:absolute;inset:0}.tracking-background svg{display:block;width:100%;height:100%}
+.tracking-map-caption{position:absolute;top:8px;left:8px;right:8px;display:flex;justify-content:space-between;gap:6px;pointer-events:none;font-size:10px;color:#0f172a}.tracking-map-caption>*{background:#fff;padding:4px 6px;border-radius:5px}.tracking-map-caption a{pointer-events:auto}
+.tracking-layout .tracking-preview{position:absolute;bottom:0;left:8px;right:8px;max-height:54%;overflow:auto;overscroll-behavior:contain;background:#0f172a;border:1px solid #475569;border-radius:20px 20px 0 0;padding:10px 12px 16px;gap:10px;box-shadow:0 -4px 20px #0004}
+.tracking-grip{width:36px;height:4px;border-radius:4px;background:#64748b;margin:0 auto 2px}
+.tracking-layout .tracking-status,.tracking-layout .tracking-panel{padding:10px}
 </style>
 </head>
 <body class="w-screen h-screen overflow-hidden bg-slate-950">
@@ -3828,22 +3835,36 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       // LEVAZ MODULE: JS.GPS | END
       // LEVAZ MODULE: JS.TRANSPORT | BEGIN
       // ---------------- FLUXO DE SOLICITAÇÃO DE TRANSPORTE ----------------
-      function trackingMap(f){
+      function trackingMap(f,route=null,width=360,height=720,visibleHeight=300){
         const points=[f.originLatLng,f.destLatLng,...(f.type==='Troca'?[f.thirdLatLng]:[])];
         if(!points.every(validCoordinates))return '';
+        const path=route||points, all=[...points,...path];
         const merc=([lat,lng],z)=>{const n=256*2**z,rad=Math.max(-85,Math.min(85,lat))*Math.PI/180;return [(lng+180)/360*n,(1-Math.asinh(Math.tan(rad))/Math.PI)/2*n];};
-        let z=16,xy;
-        for(;z>2;z--){xy=points.map(p=>merc(p,z));if(Math.max(...xy.map(p=>p[0]))-Math.min(...xy.map(p=>p[0]))<260&&Math.max(...xy.map(p=>p[1]))-Math.min(...xy.map(p=>p[1]))<135)break;}
-        xy=points.map(p=>merc(p,z));const cx=(Math.min(...xy.map(p=>p[0]))+Math.max(...xy.map(p=>p[0])))/2,cy=(Math.min(...xy.map(p=>p[1]))+Math.max(...xy.map(p=>p[1])))/2;
-        const left=cx-180,top=cy-105,n=2**z;let tiles='';
-        for(let x=Math.floor(left/256);x<=Math.floor((left+360)/256);x++)for(let y=Math.floor(top/256);y<=Math.floor((top+210)/256);y++){if(y<0||y>=n)continue;tiles+='<image href="https://tile.openstreetmap.org/'+z+'/'+((x%n+n)%n)+'/'+y+'.png" x="'+(x*256-left)+'" y="'+(y*256-top)+'" width="256" height="256"/>';}
-        const local=xy.map(([x,y])=>[x-left,y-top]);const line=local.map(p=>p.join(',')).join(' ');
-        return '<div class="tracking-map"><svg viewBox="0 0 360 210" role="img" aria-label="Mapa dos endereços de coleta e entrega"><rect width="360" height="210" fill="#dce5e8"/>'+tiles+'<polyline points="'+line+'" fill="none" stroke="#0369a1" stroke-width="3" stroke-dasharray="6 5"/>'+local.map(([x,y],i)=>'<g transform="translate('+x+' '+y+')"><circle r="12" fill="'+['#0284c7','#059669','#d97706'][i]+'" stroke="white" stroke-width="2"/><text text-anchor="middle" y="4" fill="white" font-size="12" font-weight="bold">'+['A','B','C'][i]+'</text></g>').join('')+'</svg><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div><p class="cargo-help">Ligação aproximada entre os pontos, não representa a rota viária.</p>';
+        let z=17,xy;
+        for(;z>0;z--){xy=all.map(p=>merc(p,z));if(Math.max(...xy.map(p=>p[0]))-Math.min(...xy.map(p=>p[0]))<width-64&&Math.max(...xy.map(p=>p[1]))-Math.min(...xy.map(p=>p[1]))<Math.max(40,visibleHeight-70))break;}
+        xy=all.map(p=>merc(p,z));const cx=(Math.min(...xy.map(p=>p[0]))+Math.max(...xy.map(p=>p[0])))/2,cy=(Math.min(...xy.map(p=>p[1]))+Math.max(...xy.map(p=>p[1])))/2;
+        const left=cx-width/2,top=cy-visibleHeight/2,n=2**z;let tiles='';
+        for(let x=Math.floor(left/256);x<=Math.floor((left+width)/256);x++)for(let y=Math.floor(top/256);y<=Math.floor((top+height)/256);y++){if(y<0||y>=n)continue;tiles+='<image href="https://tile.openstreetmap.org/'+z+'/'+((x%n+n)%n)+'/'+y+'.png" x="'+(x*256-left)+'" y="'+(y*256-top)+'" width="256" height="256"/>';}
+        const local=p=>{const [x,y]=merc(p,z);return [x-left,y-top];};const line=path.map(p=>local(p).join(',')).join(' ');
+        return '<svg viewBox="0 0 '+width+' '+height+'" role="img" aria-label="Mapa de coleta e entrega"><rect width="'+width+'" height="'+height+'" fill="#dce5e8"/>'+tiles+'<polyline points="'+line+'" fill="none" stroke="white" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/><polyline points="'+line+'" fill="none" stroke="#0369a1" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" '+(route?'':'stroke-dasharray="6 5"')+'/>'+points.map((p,i)=>'<g transform="translate('+local(p).join(' ')+')"><circle r="13" fill="'+['#0284c7','#059669','#d97706'][i]+'" stroke="white" stroke-width="2"/><text text-anchor="middle" y="4" fill="white" font-size="12" font-weight="bold">'+['A','B','C'][i]+'</text></g>').join('')+'</svg>';
+      }
+      function loadTrackingMap(f){
+        const host=document.getElementById('trackingMapHost'),panel=document.getElementById('trackingFloatingPanel'),status=document.getElementById('trackingRouteStatus');
+        if(!host||!panel||!status)return;
+        const snapshot={type:f.type,originLatLng:[...f.originLatLng],destLatLng:[...f.destLatLng],thirdLatLng:f.thirdLatLng?[...f.thirdLatLng]:null};
+        let route=null,disposed=false;const controller=new AbortController();
+        const draw=()=>{if(!host.isConnected||disposed)return;const w=Math.max(180,host.clientWidth),h=Math.max(180,host.clientHeight),visible=Math.max(100,h-panel.offsetHeight);host.innerHTML=trackingMap(snapshot,route,w,h,visible);};
+        draw();const observer=new ResizeObserver(draw);observer.observe(host);observer.observe(panel);
+        const cleanup=new MutationObserver(()=>{if(!host.isConnected||document.getElementById('modalOverlay').classList.contains('hidden')){disposed=true;controller.abort();observer.disconnect();cleanup.disconnect();}});
+        cleanup.observe(document.getElementById('modalOverlay'),{attributes:true,attributeFilter:['class'],childList:true,subtree:true});
+        const points=[snapshot.originLatLng,snapshot.destLatLng,...(snapshot.type==='Troca'?[snapshot.thirdLatLng]:[])];
+        const timer=setTimeout(()=>controller.abort(),12000);
+        fetch('https://router.project-osrm.org/route/v1/driving/'+points.map(p=>p[1]+','+p[0]).join(';')+'?overview=full&geometries=geojson',{signal:controller.signal}).then(r=>{if(!r.ok)throw Error('rota');return r.json();}).then(data=>{const line=data?.routes?.[0]?.geometry?.coordinates;if(!Array.isArray(line)||line.length<2||!line.every(p=>validCoordinates([p[1],p[0]])))throw Error('rota');if(disposed)return;route=line.map(p=>[p[1],p[0]]);status.textContent='Rota pelas vias';draw();}).catch(()=>{if(!disposed)status.textContent='Trajeto aproximado · rota indisponível';}).finally(()=>clearTimeout(timer));
       }
       function renderTrackingPreview(f,v){
         const price=v.price.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
         const addresses=[['A','Coleta',f.originText],['B','Entrega',f.destText],...(f.type==='Troca'?[['C','Retorno',f.thirdText]]:[])];
-        return '<div class="levaz-cargo tracking-preview"><section class="tracking-status"><span class="tracking-pulse"></span><div><strong>Aguardando Pix</strong><p class="cargo-help">Ambiente demonstrativo · pagamento real indisponível</p></div></section><section>'+trackingMap(f)+'<div class="tracking-addresses">'+addresses.map(([letter,label,address])=>'<div><span class="tracking-letter">'+letter+'</span><div><strong>'+label+'</strong><p>'+escapeHtml(address)+'</p></div></div>').join('')+'</div></section><section class="tracking-panel"><div class="tracking-total"><div><h3>Valor total</h3><p class="cargo-help">'+escapeHtml(v.name)+'</p></div><strong>'+price+'</strong></div><h3>Pix copia e cola</h3><p class="cargo-help">A chave e o código válidos serão fornecidos pelo servidor. Não efetue pagamento nesta demonstração.</p><button type="button" disabled class="tracking-copy">'+svgIcon('copy')+' Copiar Pix · indisponível</button><button type="button" onclick="RotaApp.closeModal()" class="tracking-copy">Fechar prévia de acompanhamento</button></section><section class="tracking-panel"><h3>Responsável e instruções</h3><p>'+escapeHtml(f.responsible)+'</p>'+(f.responsiblePhone?'<p>'+escapeHtml(f.responsiblePhone)+'</p>':'')+'<p class="tracking-notes">'+escapeHtml(f.driverNotes)+'</p>'+(f.item?'<p>Mercadoria: '+escapeHtml(f.item)+'</p>':'')+'</section><section class="tracking-panel"><h3>Acompanhamento</h3><div class="tracking-timeline">'+['Aguardando Pix','Pagamento aprovado','Coleta','Em transporte','Entrega'].map((x,i)=>'<div class="'+(i===0?'current':'')+'"><span></span>'+x+'</div>').join('')+'</div></section></div>';
+        return '<div class="tracking-layout"><div id="trackingMapHost" class="tracking-background"></div><div class="tracking-map-caption"><span id="trackingRouteStatus">Calculando rota…</span><a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap</a></div><div id="trackingFloatingPanel" class="levaz-cargo tracking-preview"><div class="tracking-grip"></div><section class="tracking-status"><span class="tracking-pulse"></span><div><strong>Aguardando Pix</strong><p class="cargo-help">Ambiente demonstrativo · pagamento real indisponível</p></div></section><section><div class="tracking-addresses">'+addresses.map(([letter,label,address])=>'<div><span class="tracking-letter">'+letter+'</span><div><strong>'+label+'</strong><p>'+escapeHtml(address)+'</p></div></div>').join('')+'</div></section><section class="tracking-panel"><div class="tracking-total"><div><h3>Valor total</h3><p class="cargo-help">'+escapeHtml(v.name)+'</p></div><strong>'+price+'</strong></div><h3>Pix copia e cola</h3><p class="cargo-help">A chave e o código válidos serão fornecidos pelo servidor. Não efetue pagamento nesta demonstração.</p><button type="button" disabled class="tracking-copy">'+svgIcon('copy')+' Copiar Pix · indisponível</button><button type="button" onclick="RotaApp.closeModal()" class="tracking-copy">Fechar prévia de acompanhamento</button></section><section class="tracking-panel"><h3>Responsável e instruções</h3><p>'+escapeHtml(f.responsible)+'</p>'+(f.responsiblePhone?'<p>'+escapeHtml(f.responsiblePhone)+'</p>':'')+'<p class="tracking-notes">'+escapeHtml(f.driverNotes)+'</p>'+(f.item?'<p>Mercadoria: '+escapeHtml(f.item)+'</p>':'')+'</section><section class="tracking-panel"><h3>Acompanhamento</h3><div class="tracking-timeline">'+['Aguardando Pix','Pagamento aprovado','Coleta','Em transporte','Entrega'].map((x,i)=>'<div class="'+(i===0?'current':'')+'"><span></span>'+x+'</div>').join('')+'</div></section></div></div>';
       }
 
       function openDeliveryFlow() {
@@ -3902,6 +3923,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
           fullscreen: f.step >= 2 && f.step <= 5
         });
         if (f.step === 2) renderFlowAddressHistory();
+        if(f.step===5)loadTrackingMap(f);
       }
 
       let flowAddressTarget = 'dest';
