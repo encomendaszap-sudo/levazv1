@@ -1184,8 +1184,9 @@
         }
       ],
       "release": {
-        "version": "1.0.85",
+        "version": "1.0.86",
         "changes": [
+          "Escolha do serviço em tela cheia e correção da altura das janelas",
           "Abertura de pedidos com painel expandido, proteção de dados antigos e mapa independente",
           "Linha do tempo de pedidos com acontecimentos, responsáveis, horários e locais",
           "Novo pedido inicia formulário limpo e reinicia estado visual da janela",
@@ -1828,7 +1829,7 @@
     }
     /* LEVAZ MODULE: CSS.STORE_PROFILE | END */
   #modalOverlay.levaz-fullscreen { padding:0; height:var(--levaz-visible-height,100dvh); bottom:auto; }
-#modalContent:not(.tracking-content){flex:1 1 0;min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scroll-padding-bottom:20px}
+#modalContent:not(.tracking-content){flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;touch-action:pan-y;overscroll-behavior-y:contain;-webkit-overflow-scrolling:touch;scroll-padding-bottom:20px}
 #modalContent .cargo-fields{min-width:0}
 #modalContent .cargo-field{min-width:0}
 #modalContent .cargo-field input,#modalContent .cargo-field textarea{scroll-margin-block:16px}
@@ -2263,7 +2264,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_VEHICLE_CARD | END -->
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_TYPE_BODY | BEGIN -->
   <template id="tpl-transport-type-body">
-    <div class="space-y-3">{{slot0}}</div>
+    <div class="space-y-3 pt-4 pb-4"><div class="px-1 pb-2"><h3 class="text-lg font-bold text-white">O que você precisa transportar?</h3><p class="text-sm text-slate-300 mt-1">Selecione o serviço para começar seu pedido.</p></div>{{slot0}}</div>
   </template>
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_TYPE_BODY | END -->
   <!-- LEVAZ MODULE: HTML.TEMPLATE.TRANSPORT_VEHICLE_BODY | BEGIN -->
@@ -4034,7 +4035,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
           title: stepTitles[f.step] || 'Coleta e Entrega',
           body: bodyHtml,
           footer: footerHtml,
-          fullscreen: f.step >= 2 && f.step <= 5
+          fullscreen: true
         });
         if (f.step === 2) renderFlowAddressHistory();
         if(f.step===5){const panel=document.getElementById('trackingFloatingPanel');if(panel)setTrackingLevel(panel,1);try{loadTrackingMap(f);}catch(error){console.error('Mapa da revisão',error);if(panel)setTrackingLevel(panel,2);}}
