@@ -614,7 +614,8 @@
             "geocodeAddress",
             "computeRoute",
             "createCoreCommand",
-            "getInstallationIdentity"
+            "getInstallationIdentity",
+            "createMemoryStorageAdapter"
           ],
           "functionCallCandidates": [
             "JS.HUD"
@@ -625,7 +626,8 @@
             "geocodeAddress",
             "computeRoute",
             "createCoreCommand",
-            "getInstallationIdentity"
+            "getInstallationIdentity",
+            "createMemoryStorageAdapter"
           ],
           "stateFieldReferences": [
             "hasRealLocation",
@@ -1162,12 +1164,12 @@
         }
       ],
       "release": {
-        "version": "1.0.44",
+        "version": "1.0.45",
         "changes": [
-          "Identidade persistente da instalação",
-          "Identificação automática nos comandos Core",
-          "Proteção contra substituição silenciosa de identidade inválida",
-          "Diagnóstico de indisponibilidade de armazenamento"
+          "Contrato de adaptadores de armazenamento",
+          "Adaptador de referência em memória",
+          "Transações serializadas com rollback",
+          "Unicidade e isolamento de registros"
         ]
       },
       "componentStyles": [
@@ -1193,7 +1195,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 122,
+        "functionCount": 123,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1352,6 +1354,22 @@
           "storage": "localStorage provisional until IndexedDB adapter",
           "failure": "fail closed for implicit command identity; invalid existing value preserved",
           "scope": "browser origin/profile; not hardware identity or authentication; cross-tab first initialization not atomic"
+        },
+        "storageAdapter": {
+          "version": 1,
+          "transaction": "serialized atomic callback; rollback on failure; no nested transactions or external network inside callback",
+          "operations": [
+            "get",
+            "put",
+            "insert",
+            "remove",
+            "list"
+          ],
+          "values": "JSON records, isolated copies, collection and string ID",
+          "reference": "createMemoryStorageAdapter",
+          "durable": false,
+          "production": "IndexedDB pending; never acknowledge durable operations using memory adapter",
+          "scope": "local storage contract; server concurrency and cursor contract remain separately required"
         }
       }
     }
@@ -3797,6 +3815,38 @@
 
       // LEVAZ CORE: transport-independent command envelope. No credentials in payload.
       // Installation identity is not an authentication credential.
+      // Reference adapter for contract tests only; never use as durable outbox.
+      function createMemoryStorageAdapter() {
+        let records = new Map();
+        let tail = Promise.resolve();
+        const clone = value => JSON.parse(JSON.stringify(value));
+        return Object.freeze({
+          durable:false,
+          transaction(work) {
+            const run = async () => {
+              const draft = new Map([...records].map(([k,v])=>[k,clone(v)]));
+              let active = true;
+              const key = (collection,id) => {
+                if (!active || ![collection,id].every(v=>typeof v==='string' && v.trim())) throw Error('Chave ou transação inválida');
+                return JSON.stringify([collection,id]);
+              };
+              const tx = Object.freeze({
+                get(collection,id) { const v=draft.get(key(collection,id)); return v===undefined?null:clone(v); },
+                put(collection,id,value) { draft.set(key(collection,id),clone(value)); },
+                insert(collection,id,value) { const k=key(collection,id); if(draft.has(k)) throw Error('Registro duplicado'); draft.set(k,clone(value)); },
+                remove(collection,id) { draft.delete(key(collection,id)); },
+                list(collection) { key(collection,'_'); return [...draft].filter(([k])=>JSON.parse(k)[0]===collection).map(([k,v])=>({id:JSON.parse(k)[1],value:clone(v)})); }
+              });
+              try { const result=await work(tx); records=draft; return result; }
+              finally { active=false; }
+            };
+            const result=tail.then(run);
+            tail=result.catch(()=>{});
+            return result;
+          }
+        });
+      }
+
       function getInstallationIdentity() {
         const key = 'levaz.core.installation.v1';
         const valid = v => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
