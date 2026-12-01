@@ -20,6 +20,13 @@ const migrations = [
     CREATE TABLE store_ratings (user_id TEXT REFERENCES users(id), store_id TEXT REFERENCES stores(id), stars INTEGER NOT NULL CHECK(stars BETWEEN 1 AND 5), PRIMARY KEY(user_id,store_id));
     CREATE TABLE store_preferences (user_id TEXT REFERENCES users(id), store_id TEXT REFERENCES stores(id), liked INTEGER NOT NULL DEFAULT 0 CHECK(liked IN (0,1)), favorite INTEGER NOT NULL DEFAULT 0 CHECK(favorite IN (0,1)), PRIMARY KEY(user_id,store_id));
     CREATE INDEX orders_user_idx ON orders(user_id,created_at);
+  `],
+  [2, `
+    CREATE TABLE core_metadata (key TEXT PRIMARY KEY, value TEXT NOT NULL);
+    CREATE TABLE core_commands (tenant_id TEXT NOT NULL, command_id TEXT NOT NULL, actor_id TEXT NOT NULL, installation_id TEXT NOT NULL, envelope TEXT NOT NULL, outcome TEXT NOT NULL, PRIMARY KEY(tenant_id,command_id));
+    CREATE TABLE core_events (sequence INTEGER PRIMARY KEY AUTOINCREMENT, tenant_id TEXT NOT NULL, event_id TEXT NOT NULL, command_id TEXT NOT NULL, module TEXT NOT NULL, entity_id TEXT NOT NULL, entity_version INTEGER NOT NULL CHECK(entity_version>0), envelope TEXT NOT NULL, UNIQUE(tenant_id,event_id), UNIQUE(tenant_id,module,entity_id,entity_version));
+    CREATE TABLE core_projections (tenant_id TEXT NOT NULL, module TEXT NOT NULL, entity_id TEXT NOT NULL, version INTEGER NOT NULL CHECK(version>0), value TEXT NOT NULL, PRIMARY KEY(tenant_id,module,entity_id));
+    CREATE INDEX core_events_tenant_sequence ON core_events(tenant_id,sequence);
   `]
 ];
 for (const [version, sql] of migrations) {
@@ -32,6 +39,9 @@ for (const [version, sql] of migrations) {
     db.exec('COMMIT');
   } catch (e) { db.exec('ROLLBACK'); throw e; }
 }
+// Core authority is persistent across restarts. Copy this metadata with database migrations.
+db.prepare("INSERT OR IGNORE INTO core_metadata(key,value) VALUES ('serverId',?)").run(randomUUID());
+const coreServerId=db.prepare("SELECT value FROM core_metadata WHERE key='serverId'").get().value;
 const token = process.env.LEVAZ_API_TOKEN || '';
 function authorized(req) {
   if (!token) return false;
@@ -64,6 +74,9 @@ const server=http.createServer(async(req,res)=>{
       return res.end(fs.readFileSync(path.join(__dirname,'index.html')));
     }
     if(m==='GET'&&p==='/api/health') return send(res,200,{status:'ok',database:'sqlite',migration:db.prepare('SELECT MAX(version) AS version FROM schema_migrations').get().version});
+    // Core is intentionally fail-closed until user authentication and domain handlers exist.
+    if(m==='GET'&&p==='/api/core/health') return send(res,200,{status:'initializing',serverId:coreServerId,protocolVersions:[1],ready:false});
+    if(p.startsWith('/api/core/')||p.startsWith('/api/auth/')) return send(res,503,{error:'Levaz Core ainda não habilitado'});
     if(!p.startsWith('/api/')) return send(res,404,{error:'Não encontrado'});
     if(!authorized(req)) return send(res,401,{error:'Token de API necessário'});
     const lists={'/api/users':'users','/api/locations':'locations','/api/stores':'stores','/api/products':'products','/api/orders':'orders','/api/ratings':'store_ratings','/api/preferences':'store_preferences'};
