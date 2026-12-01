@@ -632,6 +632,7 @@
             "lastX",
             "lastY",
             "likedStores",
+            "mapChipExpand",
             "panMoved",
             "pinchStartDist",
             "pinchStartZoom",
@@ -1016,11 +1017,12 @@
         }
       ],
       "release": {
-        "version": "1.0.20",
+        "version": "1.0.21",
         "changes": [
-          "Remoção do pré-carregamento fixo de 49 tiles por nível de zoom",
-          "Solicitação de tiles conforme a área visível e margem existente",
-          "Renderização de apenas um nível de tiles por quadro"
+          "Cancelamento seguro de gestos interrompidos",
+          "Detecção de arrasto por distância acumulada",
+          "Bloqueio de cliques após gesto de pinça",
+          "Área de clique do chip ajustada à expansão visual"
         ]
       },
       "componentStyles": [
@@ -3534,7 +3536,10 @@
       // LEVAZ MODULE: JS.MAP_EVENTS | BEGIN
       // ---------------- EVENTOS DE INTERAÇÃO COM O MAPA ----------------
       function bindCanvasEvents() {
+        let gestureDistance = 0;
         canvas.addEventListener('mousedown', (e) => {
+          if (e.button !== 0) return;
+          gestureDistance = 0;
           state.isPanning = true;
           state.panMoved = false;
           state.lastX = e.clientX;
@@ -3545,7 +3550,8 @@
           if (!state.isPanning) return;
           const dx = e.clientX - state.lastX;
           const dy = e.clientY - state.lastY;
-          if (Math.abs(dx) > 3 || Math.abs(dy) > 3) state.panMoved = true;
+          gestureDistance += Math.hypot(dx, dy);
+          if (gestureDistance > 3) state.panMoved = true;
           state.lastX = e.clientX;
           state.lastY = e.clientY;
           state.targetCamX -= dx / state.zoom;
@@ -3572,12 +3578,12 @@
               const avatarR = 20 * scale;
               const sx = w * 0.5 + (activeStore.worldX - state.camX) * state.zoom;
               const sy = h * 0.5 + (activeStore.worldY - state.camY) * state.zoom;
-              const chipHeight = (avatarR * 2 + 8) + 28 * scale;
+              const chipHeight = (avatarR * 2 + 8 * scale) + 28 * scale;
               const chipLeft = sx - avatarR - 4 * scale;
               const chipTop = sy - avatarR - 4 * scale;
               const baseWidth = avatarR * 2 + 8 * scale;
               const targetWidth = Math.min(242 * scale, w - chipLeft - 14);
-              const chipWidth = Math.max(baseWidth, targetWidth);
+              const chipWidth = baseWidth + (targetWidth - baseWidth) * state.mapChipExpand;
               const textX = sx + avatarR + 9 * scale;
               const pillY = chipTop + chipHeight - 28 * scale;
               const pillH = 23 * scale;
@@ -3594,7 +3600,7 @@
                 cy >= chipTop &&
                 cy <= chipTop + chipHeight
               ) {
-                if (cy >= pillY - 3 * scale && cy <= pillY + pillH + 3 * scale) {
+                if (state.mapChipExpand > 0.25 && cy >= pillY - 3 * scale && cy <= pillY + pillH + 3 * scale) {
                   if (cx >= textX && cx <= textX + visitW + pillGap * 0.5) {
                     state.activeMapChipId = null;
                     openSingleStore(activeStore.id);
@@ -3653,6 +3659,7 @@
           'touchstart',
           (e) => {
             if (e.touches.length === 1) {
+              gestureDistance = 0;
               state.isPanning = true;
               state.panMoved = false;
               state.pinchStartDist = null;
@@ -3660,6 +3667,7 @@
               state.lastY = e.touches[0].clientY;
             } else if (e.touches.length === 2) {
               state.isPanning = false;
+              state.panMoved = true;
               const dx = e.touches[0].clientX - e.touches[1].clientX;
               const dy = e.touches[0].clientY - e.touches[1].clientY;
               state.pinchStartDist = Math.hypot(dx, dy);
@@ -3677,7 +3685,8 @@
               const y = e.touches[0].clientY;
               const dx = x - state.lastX;
               const dy = y - state.lastY;
-              if (Math.abs(dx) > 3 || Math.abs(dy) > 3) state.panMoved = true;
+              gestureDistance += Math.hypot(dx, dy);
+              if (gestureDistance > 3) state.panMoved = true;
               state.lastX = x;
               state.lastY = y;
               state.targetCamX -= dx / state.zoom;
@@ -3697,6 +3706,19 @@
         canvas.addEventListener('touchend', (e) => {
           if (e.touches.length < 2) state.pinchStartDist = null;
           if (e.touches.length === 0) state.isPanning = false;
+        });
+
+        canvas.addEventListener('touchcancel', () => {
+          state.isPanning = false;
+          state.pinchStartDist = null;
+          state.panMoved = true;
+          gestureDistance = 0;
+        });
+        window.addEventListener('blur', () => {
+          state.isPanning = false;
+          state.pinchStartDist = null;
+          state.panMoved = true;
+          gestureDistance = 0;
         });
       }
 
