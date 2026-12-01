@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.125",
+        "version": "1.0.126",
         "changes": [
+          "Configurações flutuantes arrastáveis com posição persistente e ações do motorista",
           "Mapa exclusivo do motorista online com navegação inferior",
           "Tela de ativação do motorista em altura integral com slider inferior",
           "Seta direcional GPS com rotação suavizada no marcador",
@@ -2100,9 +2101,12 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 .driver-panel h2{font-size:19px;font-weight:700;color:white}
 .driver-panel button{background:#24364b;border:1px solid #475569;border-radius:10px;padding:14px;text-align:left;color:white}
 .driver-panel .driver-offline-action{background:#4c1d24;border-color:#fb7185}
+#roleSwitch{touch-action:none;user-select:none;cursor:grab}#roleSwitch:active{cursor:grabbing}
+#quickSettings[hidden]{display:none!important}#quickSettings{position:fixed;z-index:100002;width:min(230px,calc(100vw - 16px));background:#172538;border:1px solid #475569;border-radius:12px;padding:8px;box-shadow:0 8px 30px #0008;color:#f1f5f9;display:grid;gap:4px}
+#quickSettings strong{font-size:12px;color:#94a3b8;padding:6px}#quickSettings button{display:flex;align-items:center;gap:9px;padding:11px 8px;text-align:left;border-radius:7px;background:#24364b;font-size:14px}#quickSettings button[data-quick="offline"]{color:#fda4af}
 </style>
 </head>
-<body class="w-screen h-screen overflow-hidden bg-slate-950"><section id="roleShell" aria-label="Acesso LevaZ"><div class="role-wrap"><h1>LevaZ</h1><p>Carregando acesso…</p></div></section><button id="roleSwitch" hidden type="button" aria-label="Trocar usuário" title="Trocar usuário"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2M16 8h5m-2-2 2 2-2 2m2 5h-5m2-2-2 2 2 2"/></svg></button>
+<body class="w-screen h-screen overflow-hidden bg-slate-950"><section id="roleShell" aria-label="Acesso LevaZ"><div class="role-wrap"><h1>LevaZ</h1><p>Carregando acesso…</p></div></section><button id="roleSwitch" hidden type="button" aria-label="Configurações rápidas" aria-expanded="false" title="Configurações rápidas"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 2-1 3-3 1-3-1-1 3 2 2v4l-2 2 1 3 3-1 3 1 1 3h4l1-3 3-1 3 1 1-3-2-2v-4l2-2-1-3-3 1-3-1-1-3z"/><circle cx="12" cy="12" r="3"/></svg></button><div id="quickSettings" hidden role="group" aria-label="Configurações rápidas"></div>
 <svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" width="0" height="0" style="position:absolute;overflow:hidden"><defs><symbol id="levaz-icon-phone" viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7l.5 3a2 2 0 0 1-.6 2.1L7.7 10a16 16 0 0 0 6 6l1.2-1.3a2 2 0 0 1 2.1-.6l3 .5a2 2 0 0 1 2 2.3z"/></symbol><symbol id="levaz-icon-box" viewBox="0 0 24 24"><path d="M12 22 3 17V7l9-5 9 5v10l-9 5Z"/><path d="m3 7 9 5 9-5M12 12v10M7.5 4.5l9 5"/></symbol><symbol id="levaz-icon-pickup" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 17v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></symbol><symbol id="levaz-icon-swap" viewBox="0 0 24 24"><path d="m16 3 4 4-4 4M20 7H4m4 14-4-4 4-4M4 17h16"/></symbol><symbol id="levaz-icon-map" viewBox="0 0 24 24"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3V6Zm6-3v15m6-12v15"/></symbol><symbol id="levaz-icon-pin" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></symbol><symbol id="levaz-icon-store" viewBox="0 0 24 24"><path d="M3 9l2-6h14l2 6v2a3 3 0 0 1-6 0 3 3 0 0 1-6 0 3 3 0 0 1-6 0V9Zm1 5v7h16v-7M9 21v-6h6v6"/></symbol><symbol id="levaz-icon-carro" viewBox="0 0 24 24"><path d="m5 17-2-2v-4l2-5h14l2 5v4l-2 2M3 11h18M5 17v3m14-3v3M7 14h.01M17 14h.01M5 17h14"/></symbol><symbol id="levaz-icon-van" viewBox="0 0 24 24"><path d="M1 3h14v14H1zM15 8h4l4 4v5h-8"/><circle cx="5.5" cy="18" r="2.5"/><circle cx="18.5" cy="18" r="2.5"/></symbol><symbol id="levaz-icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></symbol><symbol id="levaz-icon-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M4 16a2 2 0 0 1-1-2V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 1"/></symbol><symbol id="levaz-icon-check" viewBox="0 0 24 24"><path d="m20 6-11 11-5-5"/></symbol><symbol id="levaz-icon-route" viewBox="0 0 24 24"><circle cx="6" cy="18" r="3"/><path d="M9 18h6a4 4 0 0 0 0-8H9a4 4 0 0 1 0-8h6"/><circle cx="18" cy="2" r="2"/></symbol><symbol id="levaz-icon-list" viewBox="0 0 24 24"><rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v13H4V7a2 2 0 0 1 2-2h2m4 7h4m-4 4h4m-8-4h.01m-.01 4h.01"/></symbol><symbol id="levaz-icon-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21v-2a8 8 0 0 1 16 0v2"/></symbol><symbol id="levaz-icon-close" viewBox="0 0 24 24"><path d="m18 6-12 12M6 6l12 12"/></symbol><symbol id="levaz-icon-back" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7M5 12h14"/></symbol><symbol id="levaz-icon-next" viewBox="0 0 24 24"><path d="m12 5 7 7-7 7M5 12h14"/></symbol><symbol id="levaz-icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol><symbol id="levaz-icon-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol><symbol id="levaz-icon-locate" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol><symbol id="levaz-icon-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2-5.6-3-5.6 3 1.1-6.2L3 9.6l6.2-.9L12 3Z"/></symbol><symbol id="levaz-icon-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0l-1 1-1-1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></symbol><symbol id="levaz-icon-history" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 1 3 6.7M3 4v8h8m1-5v5l3 2"/></symbol><symbol id="levaz-icon-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></symbol><symbol id="levaz-icon-chevron" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol><symbol id="levaz-icon-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6 6-2Z"/></symbol><symbol id="levaz-icon-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v10m-3-7h5"/></symbol><symbol id="levaz-icon-wifi" viewBox="0 0 24 24"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0m-11 4a6 6 0 0 1 8 0m-4 4h.01"/></symbol><symbol id="levaz-icon-pix" viewBox="0 0 24 24"><path d="M12 3l4.5 4.5L12 12 7.5 7.5 12 3z"/><path d="M12 12l4.5 4.5L12 21l-4.5-4.5L12 12z"/><path d="M3 12l4.5-4.5L12 12l-4.5 4.5L3 12z"/><path d="M12 12l4.5-4.5L21 12l-4.5 4.5L12 12z"/></symbol><symbol id="levaz-icon-moto" viewBox="0 0 24 24"><circle cx="6" cy="17" r="3"/><circle cx="18" cy="17" r="3"/><path d="M9 17h4l3-6h3"/><path d="M14 7h3l2 4"/></symbol><symbol id="levaz-icon-bakery" viewBox="0 0 24 24"><path d="M4 13c0-3.5 3.6-6 8-6s8 2.5 8 6v5H4v-5z"/><path d="M8 7V5M12 7V4M16 7V5"/></symbol><symbol id="levaz-icon-cart" viewBox="0 0 24 24"><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/><path d="M3 5h2l2.4 10h10.2l2-7H7"/></symbol><symbol id="levaz-icon-health" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/></symbol><symbol id="levaz-icon-burger" viewBox="0 0 24 24"><path d="M4 10c0-3.5 3.6-6 8-6s8 2.5 8 6H4z"/><path d="M3 13h18"/><path d="M4 16h16v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2z"/></symbol><symbol id="levaz-icon-skip" viewBox="0 0 24 24"><polygon points="5 4 15 12 5 20 5 4"/><line x1="19" y1="5" x2="19" y2="19"/></symbol></defs></svg>
 
   <div class="game-viewport">
@@ -6131,10 +6135,11 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         if(tab==='home'){closeModal();centerMapOnEntry();return;}
         if(tab==='orders'){openModal({iconKind:'list',title:'Pedidos do motorista',fullscreen:true,body:'<div class="driver-panel"><h2>Serviços disponíveis</h2><p>Nenhum serviço atribuído. As solicitações reais dependem da integração com o servidor.</p></div>'});return;}
         if(tab==='earnings'){openModal({iconKind:'coin',title:'Ganhos',fullscreen:true,body:'<div class="driver-panel"><h2>Ganhos do motorista</h2><p>Sem dados financeiros disponíveis nesta demonstração.</p></div>'});return;}
-        if(tab==='menu'){openModal({iconKind:'list',title:'Menu do motorista',body:'<div class="driver-panel"><button onclick="RotaApp.openProfile()">Meu perfil</button><button onclick="RotaApp.openDriverTab(\'orders\')">Meus pedidos</button><button onclick="RotaApp.openDriverTab(\'earnings\')">Meus ganhos</button><button class="driver-offline-action" onclick="RotaApp.endDriverService()">Ficar offline</button></div>'});}
+        if(tab==='menu'){openModal({iconKind:'list',title:'Menu do motorista',body:'<div class="driver-panel"><button onclick="RotaApp.openProfile()">Meu perfil</button><button onclick="RotaApp.openDriverTab(\'orders\')">Meus pedidos</button><button onclick="RotaApp.openDriverTab(\'earnings\')">Meus ganhos</button><button onclick="RotaApp.driverSoundAction()">Tocar som</button><button onclick="RotaApp.openQuickSettings()">Configurações rápidas</button><button class="driver-offline-action" onclick="RotaApp.endDriverService()">Ficar offline</button></div>'});}
       }
       function endDriverService(){if(!driverMapActive())return;closeModal();driverService=false;state.gpsFollowEnabled=false;updateFollowButton();roleScreen();}
       function roleScreen(){
+        closeQuickSettings();
         const shell=document.getElementById('roleShell'),sw=document.getElementById('roleSwitch');
         const driving=driverMapActive();document.body.classList.toggle('driver-map-active',driving);document.getElementById('clientBottomNav').hidden=driving;document.getElementById('driverBottomNav').hidden=!driving;document.getElementById('driverOnlineStatus').hidden=!driving;
         roleSubpage=false;settingsPage=null;shell.hidden=false;sw.hidden=!demoRole;shell.classList.toggle('admin-shell',demoRole==='admin');requestAnimationFrame(animateRolePage);
@@ -6163,6 +6168,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       }
       function chooseRole(){closeModal();closeStoreProfile();demoRole=null;driverService=false;roleReturn=false;storeRole('');roleScreen()}
       function navigateBack(){
+        if(!document.getElementById('quickSettings').hidden){closeQuickSettings();return;}
         const filter=document.getElementById('modalFilterMenu');
         if(filter&&!filter.hidden){toggleOrdersFilter();return;}
         const overlay=document.getElementById('modalOverlay'),shell=document.getElementById('roleShell');
@@ -6190,7 +6196,32 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         window.addEventListener('popstate',()=>{try{history.pushState({levazBackGuard:true},'')}catch(_){}navigateBack()});
         document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();navigateBack()}});
       }
-      function initRoles(){try{const saved=localStorage.getItem('levaz.demo.role');if(Object.hasOwn(ROLE_PROFILES,saved))demoRole=saved}catch(_){}document.getElementById('roleSwitch').onclick=chooseRole;roleScreen();initBackNavigation()}
+      function closeQuickSettings(){document.getElementById('quickSettings').hidden=true;document.getElementById('roleSwitch').setAttribute('aria-expanded','false');}
+      function driverSoundAction(){toast('Função de som ainda não configurada');}
+      function openQuickSettings(){
+        const b=document.getElementById('roleSwitch'),p=document.getElementById('quickSettings');
+        if(!p.hidden){closeQuickSettings();return;}
+        p.innerHTML='<strong>Configurações rápidas</strong><button data-quick="role">'+svgIcon('swap')+' Trocar usuário</button>'+(demoRole==='driver'?'<button data-quick="sound">'+svgIcon('wifi')+' Tocar som</button>':'')+(driverMapActive()?'<button data-quick="offline">'+svgIcon('close')+' Ficar offline</button>':'');
+        p.hidden=false;b.setAttribute('aria-expanded','true');
+        const rect=b.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;
+        p.style.left=Math.max(8,Math.min(innerWidth-w-8,rect.right-w))+'px';
+        p.style.top=Math.max(8,Math.min(innerHeight-h-8,rect.top>=h+12?rect.top-h-8:rect.bottom+8))+'px';
+        p.querySelectorAll('[data-quick]').forEach(el=>el.onclick=()=>{closeQuickSettings();if(el.dataset.quick==='role')chooseRole();else if(el.dataset.quick==='offline')endDriverService();else driverSoundAction();});
+      }
+      function bindQuickSettings(){
+        const b=document.getElementById('roleSwitch');let drag=null,suppress=false,saved=null;
+        try{saved=JSON.parse(localStorage.getItem('levaz.quick.position')||'null')}catch(_){}
+        function place(x,y){const w=b.offsetWidth||48,h=b.offsetHeight||48;const maxX=Math.max(8,innerWidth-w-8),maxY=Math.max(8,innerHeight-h-8);b.style.left=Math.max(8,Math.min(maxX,x))+'px';b.style.top=Math.max(8,Math.min(maxY,y))+'px';b.style.right='auto';b.style.bottom='auto';}
+        function restore(){if(saved&&Number.isFinite(saved.x)&&Number.isFinite(saved.y))place(saved.x*innerWidth,saved.y*innerHeight);}
+        restore();window.addEventListener('resize',()=>{closeQuickSettings();restore()});
+        b.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;suppress=false;const r=b.getBoundingClientRect();drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:r.left,top:r.top,moved:false};b.setPointerCapture(e.pointerId)};
+        b.onpointermove=e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<7)return;drag.moved=true;closeQuickSettings();place(drag.left+dx,drag.top+dy)};
+        function finish(e){if(!drag||drag.id!==e.pointerId)return;if(drag.moved){suppress=true;const r=b.getBoundingClientRect();saved={x:r.left/innerWidth,y:r.top/innerHeight};try{localStorage.setItem('levaz.quick.position',JSON.stringify(saved))}catch(_){}}drag=null;}
+        b.onpointerup=finish;b.onpointercancel=finish;b.onlostpointercapture=finish;
+        b.onclick=e=>{if(suppress&&e.detail!==0){suppress=false;return;}suppress=false;openQuickSettings()};
+        document.addEventListener('pointerdown',e=>{if(!e.target.closest('#roleSwitch,#quickSettings'))closeQuickSettings()});
+      }
+      function initRoles(){try{const saved=localStorage.getItem('levaz.demo.role');if(Object.hasOwn(ROLE_PROFILES,saved))demoRole=saved}catch(_){}bindQuickSettings();roleScreen();initBackNavigation()}
       window.addEventListener('DOMContentLoaded',()=>{init();initRoles()});
       // LEVAZ MODULE: JS.ROLE_DEMO | END
       window.addEventListener('resize', () => {
@@ -6204,6 +6235,8 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         // JS.HUD
         openVersion,
         openDriverTab,
+        openQuickSettings,
+        driverSoundAction,
         endDriverService,
         // JS.CAMERA
         zoom,
