@@ -417,7 +417,9 @@
             "locateUser",
             "applyGpsPosition",
             "stopGpsWatch",
-            "startGpsWatch"
+            "startGpsWatch",
+            "gpsQuality",
+            "gpsAccuracyRadius"
           ],
           "functionCallCandidates": [
             "JS.HUD",
@@ -433,7 +435,9 @@
           "internalFunctions": [
             "applyGpsPosition",
             "stopGpsWatch",
-            "startGpsWatch"
+            "startGpsWatch",
+            "gpsQuality",
+            "gpsAccuracyRadius"
           ],
           "stateFieldReferences": [
             "currentCityId",
@@ -444,7 +448,8 @@
             "gpsWatchId",
             "hasRealLocation",
             "targetZoom",
-            "userLatLng"
+            "userLatLng",
+            "zoom"
           ]
         },
         {
@@ -589,7 +594,8 @@
           ],
           "functionCallCandidates": [
             "JS.GEO_TILES",
-            "JS.CAMERA"
+            "JS.CAMERA",
+            "JS.GPS"
           ],
           "publicFunctions": [],
           "internalFunctions": [
@@ -616,6 +622,7 @@
             "frameRequest",
             "frameScale",
             "frameTime",
+            "gpsAccuracy",
             "hasMapBuffer",
             "hasRealLocation",
             "likedStores",
@@ -1056,12 +1063,12 @@
         }
       ],
       "release": {
-        "version": "1.0.24",
+        "version": "1.0.25",
         "changes": [
-          "Botão de acompanhamento GPS alternável",
-          "Pausa durante navegação manual",
-          "Retomada após 30 segundos de inatividade",
-          "Indicador visual de acompanhamento ativo ou pausado"
+          "Círculo de precisão GPS proporcional à escala do mapa",
+          "Indicador de precisão em metros e sinal fraco",
+          "Identificação de posição desatualizada após 30 segundos",
+          "Acompanhamento suspenso quando a posição está desatualizada"
         ]
       },
       "componentStyles": [
@@ -1087,7 +1094,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 82,
+        "functionCount": 84,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -2555,7 +2562,7 @@
       }
 
       function syncGpsFollow() {
-        if (!state.gpsFollowEnabled || !state.hasRealLocation || state.isPanning || state.pinchStartDist !== null || Date.now() < state.gpsFollowPausedUntil) return;
+        if (!state.gpsFollowEnabled || ['unavailable', 'stale'].includes(gpsQuality()) || state.isPanning || state.pinchStartDist !== null || Date.now() < state.gpsFollowPausedUntil) return;
         const pt = latLngToWorld(state.userLatLng);
         state.targetCamX = pt.x;
         state.targetCamY = pt.y;
@@ -2825,6 +2832,17 @@
         if (labelEl) labelEl.textContent = city.name;
         setAnchor(city.coords, `Mapa centralizado em ${city.name}`);
         state.targetZoom = 1;
+      }
+
+      function gpsQuality(now = Date.now()) {
+        if (!state.hasRealLocation || !Number.isFinite(state.gpsAccuracy)) return 'unavailable';
+        if (now - state.gpsTimestamp > 30000) return 'stale';
+        return state.gpsAccuracy > 50 ? 'weak' : 'good';
+      }
+
+      function gpsAccuracyRadius() {
+        const metersPerPixel = 40075016.686 * Math.cos(state.userLatLng[0] * Math.PI / 180) / (Math.pow(2, MAP_ZOOM) * TILE_SIZE);
+        return state.gpsAccuracy / metersPerPixel * state.zoom;
       }
 
       function applyGpsPosition(pos) {
@@ -3554,8 +3572,20 @@
         const sy = h * 0.5 + (pt.y - state.camY) * state.zoom;
 
         ctx.save();
+        const quality = gpsQuality();
+        const color = quality === 'good' ? '#34d399' : quality === 'weak' ? '#fbbf24' : '#94a3b8';
+        const radius = gpsAccuracyRadius();
+        if (Number.isFinite(radius) && radius > 0) {
+          ctx.beginPath();
+          ctx.arc(sx, sy, radius, 0, Math.PI * 2);
+          ctx.fillStyle = color + '20';
+          ctx.fill();
+          ctx.strokeStyle = color + '70';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+        }
         const pulseR = 22 + Math.sin(state.pulse) * 6;
-        ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)';
+        ctx.strokeStyle = color + '70';
         ctx.lineWidth = 2.5;
         ctx.beginPath();
         ctx.arc(sx, sy, pulseR, 0, Math.PI * 2);
@@ -3564,11 +3594,19 @@
         const avatarR = 17;
         drawCircularPhoto('user_avatar', sx, sy, avatarR - 1.5, '#064e3b');
 
-        ctx.strokeStyle = '#34d399';
+        ctx.strokeStyle = color;
         ctx.lineWidth = 3;
         ctx.beginPath();
         ctx.arc(sx, sy, avatarR, 0, Math.PI * 2);
         ctx.stroke();
+        ctx.font = 'bold 10px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#0f172a';
+        const label = quality === 'stale' ? 'GPS desatualizado' : (quality === 'weak' ? 'Sinal fraco · ' : '') + '±' + Math.round(state.gpsAccuracy) + ' m';
+        const labelWidth = ctx.measureText(label).width + 12;
+        ctx.fillRect(sx - labelWidth / 2, sy + 23, labelWidth, 17);
+        ctx.fillStyle = color;
+        ctx.fillText(label, sx, sy + 35);
         ctx.restore();
       }
 
