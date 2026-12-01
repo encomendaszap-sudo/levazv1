@@ -376,7 +376,9 @@
             "saveRoutePolicy",
             "planRouteStops",
             "allSegmentsDelivered",
-            "bypassOptionalCenter"
+            "bypassOptionalCenter",
+            "orderActionCard",
+            "runOrderAction"
           ],
           "functionCallCandidates": [
             "JS.HUD",
@@ -385,7 +387,8 @@
           ],
           "publicFunctions": [
             "openOrdersList",
-            "openProfile"
+            "openProfile",
+            "runOrderAction"
           ],
           "internalFunctions": [
             "saveOrders",
@@ -406,7 +409,8 @@
             "saveRoutePolicy",
             "planRouteStops",
             "allSegmentsDelivered",
-            "bypassOptionalCenter"
+            "bypassOptionalCenter",
+            "orderActionCard"
           ],
           "stateFieldReferences": [
             "coins",
@@ -414,6 +418,7 @@
             "level",
             "logisticsCenters",
             "orders",
+            "routePoints",
             "routePolicies",
             "userAvatarUrl",
             "xp"
@@ -741,7 +746,6 @@
             "startMission"
           ],
           "functionCallCandidates": [
-            "JS.GEO_TILES",
             "JS.HUD",
             "JS.ORDERS_PROFILE",
             "JS.GEO_SERVICES"
@@ -756,7 +760,6 @@
             "missionStarting",
             "orders",
             "questTimer",
-            "routePoints",
             "userLatLng"
           ]
         },
@@ -843,6 +846,7 @@
             "focusUser",
             "goHome",
             "openOrdersList",
+            "runOrderAction",
             "openProfile",
             "recenterGoiania",
             "focusCity",
@@ -899,7 +903,8 @@
             "changeCart": "JS.CART",
             "sendStoreOrder": "JS.CART",
             "closeModal": "JS.MODAL",
-            "_setFlowField": "JS.TRANSPORT"
+            "_setFlowField": "JS.TRANSPORT",
+            "runOrderAction": "JS.ORDERS_PROFILE"
           },
           "stateFieldReferences": []
         },
@@ -1130,12 +1135,12 @@
         }
       ],
       "release": {
-        "version": "1.0.36",
+        "version": "1.0.37",
         "changes": [
-          "Filtro de oportunidades de coleta por proximidade",
-          "Compatibilidade de veículo e disponibilidade do motorista",
-          "Exclusão de trechos bloqueados, atribuídos ou futuros",
-          "Preparação para notificações sem atribuição automática"
+          "Botões de coleta e entrega na lista de pedidos simulados",
+          "Confirmação explícita do local planejado",
+          "Substituição da execução automática por ações manuais",
+          "Entrega operacional aguarda finalização administrativa"
         ]
       },
       "componentStyles": [
@@ -1161,7 +1166,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 107,
+        "functionCount": 109,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1966,6 +1971,7 @@
                       </div>
                       <p class="text-[13px] font-bold text-white">{{slot4}}</p>
                       <p class="text-xs text-slate-300">{{slot5}} • {{slot6}}</p>
+                      {{slot7}}
                     </div>
                   </template>
   <!-- LEVAZ MODULE: HTML.TEMPLATE.ORDERS_CARD | END -->
@@ -2994,6 +3000,38 @@
         } catch (_) {}
       }
 
+      function orderActionCard(order) {
+        if (order.simulated !== true || !Array.isArray(order.segments)) return '';
+        const t = order.segments.find(x => !['Entregue','Dispensado'].includes(x.status));
+        if (order.status === 'Aguardando finalização') return '<p class="text-xs text-amber-300">Entrega registrada · aguardando conferência administrativa</p>';
+        if (!t || order.status !== 'Em andamento') return '';
+        const pickup = ['Disponível','Aceito','A caminho da coleta'].includes(t.status);
+        const delivery = ['Coletado','Em trânsito','Aguardando recebimento'].includes(t.status);
+        if (!pickup && !delivery) return '';
+        const place = pickup ? t.pickup : t.delivery;
+        return '<div class="border-t border-slate-700 pt-2 space-y-2"><p class="text-xs text-slate-300">Simulação · Trecho '+escapeHtml(t.sequence)+' · '+escapeHtml(t.status)+'</p><p class="text-sm text-white">'+escapeHtml(place?.label || 'Local planejado')+'</p><button type="button" class="w-full rounded-xl bg-sky-700 text-white py-2 font-bold" onclick="RotaApp.runOrderAction('+safeActionId(order.id)+','+safeActionId(t.id)+','+safeActionId(pickup?'pickup':'delivery')+')">'+(pickup?'COLETAR':'ENTREGAR')+'</button></div>';
+      }
+
+      function runOrderAction(orderId, segmentId, action) {
+        const order = state.orders.find(o => o.id === orderId);
+        const t = order?.segments?.find(x => x.id === segmentId);
+        if (!t || order.simulated !== true || order.status !== 'Em andamento' || !['pickup','delivery'].includes(action)) return;
+        const steps = action === 'pickup' ? ['Disponível','Aceito','A caminho da coleta','Coletado'] : ['Coletado','Em trânsito','Aguardando recebimento','Entregue'];
+        const index = steps.indexOf(t.status);
+        if (index < 0 || index === steps.length-1) return;
+        if (!window.confirm((action === 'pickup'?'Confirmar coleta em ':'Confirmar entrega em ')+(action === 'pickup'?t.pickup?.label:t.delivery?.label)+'? (Simulação)')) return;
+        const driver = t.assignedDriverId || 'SIM-LOCAL';
+        for (const next of steps.slice(index+1)) {
+          if (!transitionSegment(order,t.id,next,driver)) { toast('Movimentação não permitida'); break; }
+        }
+        saveOrders();
+        if (order.status === 'Aguardando finalização') {
+          state.routePoints = null;
+          document.getElementById('activeQuestBadge')?.classList.add('hidden');
+        }
+        openOrdersList();
+      }
+
       function openOrdersList() {
         openModal({
           iconKind: 'list',
@@ -3001,7 +3039,7 @@
           body: state.orders.length
             ? state.orders
                 .map(
-                  (ord) => renderTemplate('tpl-orders-card', {slot0: escapeHtml(ord.id), slot1: escapeHtml(ord.time), slot2: ord.status === 'Concluído' ? 'text-emerald-400' : 'text-amber-300', slot3: escapeHtml(ord.status), slot4: escapeHtml(ord.title), slot5: escapeHtml(ord.vehicle), slot6: escapeHtml(ord.reward)})
+                  (ord) => renderTemplate('tpl-orders-card', {slot0: escapeHtml(ord.id), slot1: escapeHtml(ord.time), slot2: ord.status === 'Concluído' ? 'text-emerald-400' : 'text-amber-300', slot3: escapeHtml(ord.status), slot4: escapeHtml(ord.title), slot5: escapeHtml(ord.vehicle), slot6: escapeHtml(ord.reward), slot7: orderActionCard(ord)})
                 )
                 .join('')
             : renderTemplate('tpl-orders-empty', {}),
@@ -4350,7 +4388,7 @@
       // LEVAZ MODULE: JS.MISSION | BEGIN
       // ---------------- EXECUÇÃO SIMULADA DE PEDIDOS ----------------
       async function startMission({ label, destLatLng, extraLatLng = null, originLatLng = state.hasRealLocation ? state.userLatLng : null, riderCall = false, addressLabels = null, orderType = 'Loja' }) {
-        if (state.missionStarting || state.questTimer !== null) { toast('Já existe uma rota em andamento'); return; }
+        if (state.missionStarting || state.questTimer !== null || state.orders.some(o=>o.status==='Em andamento')) { toast('Já existe uma rota em andamento'); return; }
         state.missionStarting = true;
         const vehicle = riderCall ? (VEHICLES[state.flow.vehicle]?.name || 'Moto Expressa') : 'Rota Local';
         const originSnapshot = originLatLng ? [...originLatLng] : null;
@@ -4388,41 +4426,11 @@
         saveOrders();
 
         const badge = document.getElementById('activeQuestBadge');
-        const stages = ['Aceito','A caminho da coleta','Coletado','Em trânsito','Aguardando recebimento','Entregue'];
-        let segmentIndex = 0;
-        let stepIdx = 0;
         if (badge) {
-          badge.textContent = 'Simulação • ' + label;
+          badge.textContent = 'Simulação • Aguardando coleta';
           badge.classList.remove('hidden');
         }
-        const worldDest = latLngToWorld(extraLatLng || destLatLng);
-        addParticles(worldDest.x, worldDest.y, '#34d399', 18);
-        state.questTimer = setInterval(() => {
-          const segment = newOrder.segments[segmentIndex];
-          const next = stages[stepIdx];
-          const driverId = 'SIM-' + (segmentIndex + 1);
-          if (!segment || !transitionSegment(newOrder, segment.id, next, driverId)) {
-            clearInterval(state.questTimer);
-            state.questTimer = null;
-            transitionOrder(newOrder, 'Interrompido', 'Falha na sequência simulada');
-            saveOrders();
-            state.routePoints = null;
-            if (badge) badge.classList.add('hidden');
-            toast('Simulação interrompida');
-            return;
-          }
-          saveOrders();
-          if (badge) badge.textContent = 'Simulação • Trecho ' + (segmentIndex + 1) + '/' + newOrder.segments.length + ' • ' + next;
-          if (++stepIdx === stages.length) { stepIdx = 0; segmentIndex++; }
-          if (newOrder.status === 'Aguardando finalização') {
-            clearInterval(state.questTimer);
-            state.questTimer = null;
-            rewardPlayer(25, 35);
-            state.routePoints = null;
-            if (badge) badge.classList.add('hidden');
-            toast('Entrega simulada • Aguardando finalização');
-          }
-        }, 1300);
+        openOrdersList();
       }
 
       // LEVAZ MODULE: JS.MISSION | END
@@ -4550,6 +4558,7 @@
         goHome,
         // JS.ORDERS_PROFILE
         openOrdersList,
+        runOrderAction,
         openProfile,
         // JS.GPS
         recenterGoiania,
