@@ -1179,7 +1179,7 @@
         }
       ],
       "release": {
-        "version": "1.0.215",
+        "version": "1.0.216",
         "changes": [
           "Avatar e setas dos marcadores agrupados padronizados com os individuais",
           "Ponta do balão agrupado alinhada à esquerda no padrão dos marcadores individuais",
@@ -4323,7 +4323,7 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
       let gpsHeading=null,gpsHeadingTarget=null,gpsHeadingTime=0,gpsHeadingSample=null;
       function updateGpsHeading(coords,pos){
         const speed=pos.coords.speed,heading=pos.coords.heading;
-        if(Number.isFinite(speed)&&speed<0.5){gpsHeadingTarget=null;gpsHeading=null;gpsHeadingSample=coords;return;}
+        if(Number.isFinite(speed)&&speed<0.5){if(!driverNav){gpsHeadingTarget=null;gpsHeading=null;}gpsHeadingSample=coords;return;}
         if(Number.isFinite(heading)&&heading>=0&&heading<=360){gpsHeadingTarget=heading*Math.PI/180;gpsHeadingSample=coords;return;}
         if(!gpsHeadingSample){gpsHeadingSample=coords;return;}
         if(distanceMeters(gpsHeadingSample,coords)<Math.max(5,Math.min(20,pos.coords.accuracy*.5)))return;
@@ -5932,7 +5932,7 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
         ctx.arc(sx, sy, pulseR, 0, Math.PI * 2);
         ctx.stroke();
 
-        if(driverNav&&driverMapActive()&&!driverOffer){ctx.translate(sx,sy);ctx.beginPath();ctx.arc(0,0,19,0,Math.PI*2);ctx.fillStyle="#0284c7";ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();ctx.rotate(navRotationActive()?0:(visualGpsHeading()??0)-navAngle);ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(10,10);ctx.lineTo(0,4);ctx.lineTo(-10,10);ctx.closePath();ctx.fillStyle="#fff";ctx.fill();ctx.restore();return;}const heading=visualGpsHeading();
+        if(driverNav&&driverMapActive()&&!driverOffer){ctx.translate(sx,sy);ctx.beginPath();ctx.arc(0,0,19,0,Math.PI*2);ctx.fillStyle="#0284c7";ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();ctx.rotate(navRotationActive()?0:(visualGpsHeading()??navAngle)-navAngle);ctx.beginPath();ctx.moveTo(0,-12);ctx.lineTo(10,10);ctx.lineTo(0,4);ctx.lineTo(-10,10);ctx.closePath();ctx.fillStyle="#fff";ctx.fill();ctx.restore();return;}const heading=visualGpsHeading();
         if(heading!==null&&quality!=='stale'){
           ctx.save();ctx.translate(sx,sy);ctx.rotate(heading);ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(9,-19);ctx.lineTo(0,-23);ctx.lineTo(-9,-19);ctx.closePath();ctx.fillStyle='#38bdf8';ctx.fill();ctx.strokeStyle='#fff';ctx.lineWidth=1.5;ctx.lineJoin='round';ctx.stroke();ctx.restore();
         }
@@ -5981,7 +5981,7 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
       function renderScene() {
         const w = window.innerWidth;
         const h = window.innerHeight;
-        const rotating=navRotationActive();const heading=visualGpsHeading();const target=rotating?(heading??navAngle):0;navAngle+=Math.atan2(Math.sin(target-navAngle),Math.cos(target-navAngle))*.14;if(!rotating&&Math.abs(navAngle)<.005)navAngle=0;
+        
         if(Math.abs(navAngle)>.001){const d=Math.ceil(Math.hypot(w,h));ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-navAngle);ctx.translate(-d/2,-d/2);drawMap(d,d);ctx.restore();ctx.save();ctx.translate(w/2,h/2);ctx.rotate(-navAngle);ctx.translate(-w/2,-h/2);}else drawMap(w,h);
         if(driverOffer&&driverMapActive())drawDriverOffer(w,h);else if(driverNav&&driverMapActive())drawDriverNavigation(w,h);else drawRoute(w,h);
         if(Math.abs(navAngle)>.001)ctx.restore();
@@ -6013,11 +6013,13 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
         if (document.hidden || mapCovered()) { state.frameTime = null; return; }
         state.frameScale = state.frameTime === null ? 1 : Math.max(0, Math.min(3, (timestamp - state.frameTime) / (1000 / 60)));
         state.frameTime = timestamp;
+        const rotating=navRotationActive();const heading=visualGpsHeading();const target=rotating?(heading??navAngle):0;navAngle+=Math.atan2(Math.sin(target-navAngle),Math.cos(target-navAngle))*(1-Math.pow(.86,state.frameScale));if(!rotating&&Math.abs(navAngle)<.005)navAngle=0;
         syncGpsFollow();
         state.pulse += 0.06 * state.frameScale;
         state.camX = settleCameraValue(state.camX, state.targetCamX, 0.01);
         state.camY = settleCameraValue(state.camY, state.targetCamY, 0.01);
         state.zoom = settleCameraValue(state.zoom, state.targetZoom, 0.00001);
+        if(navRotationActive()&&!["unavailable","stale"].includes(gpsQuality())){const pt=latLngToWorld(visualGpsPosition());const bar=document.getElementById("driverBottomNav");const bottom=bar&&bar.getBoundingClientRect().height?bar.getBoundingClientRect().top:innerHeight-75;const anchor=Math.max(innerHeight*.5,Math.min(innerHeight*.80,bottom-48));const offset=(anchor-innerHeight/2)/Math.max(.02,state.zoom);state.camX=state.targetCamX=pt.x-Math.sin(navAngle)*offset;state.camY=state.targetCamY=pt.y-Math.cos(navAngle)*offset;}
 
         detectNearestCity();
         renderScene();
