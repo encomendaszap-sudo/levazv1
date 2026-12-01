@@ -518,7 +518,10 @@
             "renderTemplate",
             "openModal",
             "closeModal",
-            "bindModalGestures"
+            "bindModalGestures",
+            "safeImageUrl",
+            "safeActionId",
+            "safeAccent"
           ],
           "functionCallCandidates": [
             "JS.ICONS"
@@ -530,7 +533,10 @@
             "escapeHtml",
             "renderTemplate",
             "openModal",
-            "bindModalGestures"
+            "bindModalGestures",
+            "safeImageUrl",
+            "safeActionId",
+            "safeAccent"
           ],
           "stateFieldReferences": []
         },
@@ -993,11 +999,11 @@
         }
       ],
       "release": {
-        "version": "1.0.13",
+        "version": "1.0.14",
         "changes": [
-          "Escape HTML de campos de transporte e textos de pedidos",
-          "Proteção de dez valores dinâmicos em quatro templates",
-          "Fragmentos SVG e HTML internos preservados"
+          "Proteção contextual de dados de lojas, produtos e perfil",
+          "URLs de imagem limitadas a HTTP e HTTPS",
+          "Identificadores de ações serializados e cores validadas"
         ]
       },
       "componentStyles": [
@@ -1023,7 +1029,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 66,
+        "functionCount": 69,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1781,7 +1787,7 @@
 
   <!-- LEVAZ MODULE: HTML.TEMPLATE.PRODUCT_PHOTO | BEGIN -->
   <template id="tpl-product-photo">
-                            <button type="button" onclick="RotaApp.openItemDetail('{{slot0}}','{{slot1}}',{{slot2}})" class="rounded-xl overflow-hidden border {{slot3}} bg-slate-950 h-14">
+                            <button type="button" onclick="RotaApp.openItemDetail({{slot0}},{{slot1}},{{slot2}})" class="rounded-xl overflow-hidden border {{slot3}} bg-slate-950 h-14">
                               <img src="{{slot4}}" alt="Foto {{slot5}} de {{slot6}}" onerror="this.onerror=null;this.src='https://placehold.co/200x140/1e293b/94a3b8?text=Foto';" class="w-full h-full object-cover" />
                             </button>
                           </template>
@@ -1812,11 +1818,11 @@
   <template id="tpl-product-footer">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2">
-                <button type="button" onclick="RotaApp.changeCartDetail('{{slot0}}','{{slot1}}',{{slot2}},-1)" class="rpg-btn rpg-btn-dark w-9 h-9 text-base">-</button>
+                <button type="button" onclick="RotaApp.changeCartDetail({{slot0}},{{slot1}},{{slot2}},-1)" class="rpg-btn rpg-btn-dark w-9 h-9 text-base">-</button>
                 <span class="w-6 text-center text-sm font-bold text-white">{{slot3}}</span>
-                <button type="button" onclick="RotaApp.changeCartDetail('{{slot4}}','{{slot5}}',{{slot6}},1)" class="rpg-btn rpg-btn-cyan w-9 h-9 text-base">+</button>
+                <button type="button" onclick="RotaApp.changeCartDetail({{slot4}},{{slot5}},{{slot6}},1)" class="rpg-btn rpg-btn-cyan w-9 h-9 text-base">+</button>
               </div>
-              <button type="button" onclick="RotaApp.openSingleStore('{{slot7}}')" class="rpg-btn rpg-btn-emerald px-4 py-2.5 text-[13px]">
+              <button type="button" onclick="RotaApp.openSingleStore({{slot7}})" class="rpg-btn rpg-btn-emerald px-4 py-2.5 text-[13px]">
                 Voltar para a Loja
               </button>
             </div>
@@ -1839,13 +1845,13 @@
               </div>
 
               <div class="grid grid-cols-3 gap-2">
-                <button type="button" onclick="RotaApp.openSingleStore('{{slot7}}')" class="rpg-btn rpg-btn-cyan py-2.5 px-2 text-xs flex flex-col items-center justify-center gap-1">
+                <button type="button" onclick="RotaApp.openSingleStore({{slot7}})" class="rpg-btn rpg-btn-cyan py-2.5 px-2 text-xs flex flex-col items-center justify-center gap-1">
                   <span>Visitar</span>
                 </button>
-                <button type="button" onclick="RotaApp.toggleLikeStore('{{slot8}}')" class="rpg-btn {{slot9}} py-2.5 px-2 text-xs flex flex-col items-center justify-center gap-1">
+                <button type="button" onclick="RotaApp.toggleLikeStore({{slot8}})" class="rpg-btn {{slot9}} py-2.5 px-2 text-xs flex flex-col items-center justify-center gap-1">
                   <span>{{slot10}}</span>
                 </button>
-                <button type="button" onclick="RotaApp.toggleFavoriteStore('{{slot11}}')" class="rpg-btn {{slot12}} py-2.5 px-2 text-xs flex flex-col items-center justify-center gap-1">
+                <button type="button" onclick="RotaApp.toggleFavoriteStore({{slot11}})" class="rpg-btn {{slot12}} py-2.5 px-2 text-xs flex flex-col items-center justify-center gap-1">
                   <span>{{slot13}}</span>
                 </button>
               </div>
@@ -1854,7 +1860,7 @@
   <!-- LEVAZ MODULE: HTML.TEMPLATE.STORE_QUICK | END -->
   <!-- LEVAZ MODULE: HTML.TEMPLATE.STORE_LIST_CARD | BEGIN -->
   <template id="tpl-store-list-card">
-                <button type="button" onclick="RotaApp.openSingleStore('{{slot0}}')" class="w-full text-left bg-slate-800/80 hover:bg-slate-800 border border-slate-700/70 rounded-2xl p-3 flex items-center justify-between gap-3 transition">
+                <button type="button" onclick="RotaApp.openSingleStore({{slot0}})" class="w-full text-left bg-slate-800/80 hover:bg-slate-800 border border-slate-700/70 rounded-2xl p-3 flex items-center justify-between gap-3 transition">
                   <div class="flex items-center gap-3 min-w-0">
                     <img src="{{slot1}}" alt="{{slot2}}" onerror="this.onerror=null;this.src='https://placehold.co/120x120/1e293b/f8fafc?text=Loja';" class="w-11 h-11 rounded-xl object-cover border border-slate-600 shrink-0" />
                     <div class="min-w-0">
@@ -1870,7 +1876,7 @@
   <!-- LEVAZ MODULE: HTML.TEMPLATE.STORE_PRODUCT_CARD | BEGIN -->
   <template id="tpl-store-product-card">
               <div class="bg-slate-900/90 border border-slate-800 rounded-xl p-3 flex items-center justify-between gap-3">
-                <button type="button" onclick="RotaApp.openItemDetail('{{slot0}}','{{slot1}}',0)" class="flex items-center gap-3 text-left min-w-0 flex-1 group">
+                <button type="button" onclick="RotaApp.openItemDetail({{slot0}},{{slot1}},0)" class="flex items-center gap-3 text-left min-w-0 flex-1 group">
                   <img src="{{slot2}}" alt="{{slot3}}" onerror="this.onerror=null;this.src='https://placehold.co/160x160/1e293b/38bdf8?text=Item';" class="w-14 h-14 rounded-xl object-cover border border-slate-700/80 shrink-0 group-hover:border-sky-400/60 transition" />
                   <div class="min-w-0">
                     <p class="text-[13px] font-bold text-white truncate group-hover:text-sky-300 transition">{{slot4}}</p>
@@ -1879,9 +1885,9 @@
                   </div>
                 </button>
                 <div class="flex items-center gap-1.5 shrink-0">
-                  <button type="button" onclick="RotaApp.changeCart('{{slot7}}','{{slot8}}',-1)" class="rpg-btn rpg-btn-dark w-8 h-8 text-sm">-</button>
+                  <button type="button" onclick="RotaApp.changeCart({{slot7}},{{slot8}},-1)" class="rpg-btn rpg-btn-dark w-8 h-8 text-sm">-</button>
                   <span class="w-5 text-center text-xs font-bold text-white">{{slot9}}</span>
-                  <button type="button" onclick="RotaApp.changeCart('{{slot10}}','{{slot11}}',1)" class="rpg-btn rpg-btn-cyan w-8 h-8 text-sm">+</button>
+                  <button type="button" onclick="RotaApp.changeCart({{slot10}},{{slot11}},1)" class="rpg-btn rpg-btn-cyan w-8 h-8 text-sm">+</button>
                 </div>
               </div>
             </template>
@@ -2485,7 +2491,7 @@
         openModal({
           iconKind: 'user',
           title: 'Meu Perfil',
-          body: renderTemplate('tpl-profile-body', {slot0: state.userAvatarUrl, slot1: state.level, slot2: state.coins, slot3: state.xp, slot4: state.orders.length, slot5: CITIES[state.currentCityId]?.name || 'Goiânia'}),
+          body: renderTemplate('tpl-profile-body', {slot0: safeImageUrl(state.userAvatarUrl), slot1: state.level, slot2: state.coins, slot3: state.xp, slot4: state.orders.length, slot5: escapeHtml(CITIES[state.currentCityId]?.name || 'Goiânia')}),
           footer: renderTemplate('tpl-profile-footer', {})
         });
       }
@@ -2510,7 +2516,7 @@
         const galleryHtml = photos.length > 1
                   ? renderTemplate('tpl-product-gallery', {slot0: photos
                         .map(
-                          (p, idx) => renderTemplate('tpl-product-photo', {slot0: store.id, slot1: item.id, slot2: idx, slot3: idx === safeIdx ? 'border-sky-400 ring-2 ring-sky-400/30' : 'border-slate-700 opacity-75 hover:opacity-100', slot4: p, slot5: idx + 1, slot6: item.name})
+                          (p, idx) => renderTemplate('tpl-product-photo', {slot0: safeActionId(store.id), slot1: safeActionId(item.id), slot2: idx, slot3: idx === safeIdx ? 'border-sky-400 ring-2 ring-sky-400/30' : 'border-slate-700 opacity-75 hover:opacity-100', slot4: safeImageUrl(p), slot5: idx + 1, slot6: escapeHtml(item.name)})
                         )
                         .join('')})
                   : '';
@@ -2518,8 +2524,8 @@
         openModal({
           iconKind: store.icon,
           title: item.name,
-          body: renderTemplate('tpl-product-detail', {slot0: activePhoto, slot1: item.name, slot2: galleryHtml, slot3: store.name, slot4: item.info, slot5: item.price.toFixed(2), slot6: item.desc}),
-          footer: renderTemplate('tpl-product-footer', {slot0: store.id, slot1: item.id, slot2: safeIdx, slot3: qty, slot4: store.id, slot5: item.id, slot6: safeIdx, slot7: store.id})
+          body: renderTemplate('tpl-product-detail', {slot0: safeImageUrl(activePhoto), slot1: escapeHtml(item.name), slot2: galleryHtml, slot3: escapeHtml(store.name), slot4: escapeHtml(item.info), slot5: item.price.toFixed(2), slot6: escapeHtml(item.desc)}),
+          footer: renderTemplate('tpl-product-footer', {slot0: safeActionId(store.id), slot1: safeActionId(item.id), slot2: safeIdx, slot3: qty, slot4: safeActionId(store.id), slot5: safeActionId(item.id), slot6: safeIdx, slot7: safeActionId(store.id)})
         });
       }
 
@@ -2595,7 +2601,7 @@
           .map((it) => {
             const qty = state.cart[store.id][it.id] || 0;
             const thumb = (it.photos && it.photos[0]) || store.photo;
-            return renderTemplate('tpl-store-product-card', {slot0: store.id, slot1: it.id, slot2: thumb, slot3: it.name, slot4: it.name, slot5: it.info, slot6: it.price.toFixed(2), slot7: store.id, slot8: it.id, slot9: qty, slot10: store.id, slot11: it.id});
+            return renderTemplate('tpl-store-product-card', {slot0: safeActionId(store.id), slot1: safeActionId(it.id), slot2: safeImageUrl(thumb), slot3: escapeHtml(it.name), slot4: escapeHtml(it.name), slot5: escapeHtml(it.info), slot6: it.price.toFixed(2), slot7: safeActionId(store.id), slot8: safeActionId(it.id), slot9: qty, slot10: safeActionId(store.id), slot11: safeActionId(it.id)});
           })
           .join('');
 
@@ -2628,7 +2634,7 @@
         openModal({
           iconKind: store.icon,
           title: store.name,
-          body: renderTemplate('tpl-store-quick', {slot0: store.photo, slot1: store.name, slot2: store.accent, slot3: store.tag, slot4: store.district || 'Goiânia', slot5: store.line, slot6: store.npc, slot7: store.id, slot8: store.id, slot9: liked ? 'rpg-btn-emerald ring-1 ring-emerald-400/50' : 'rpg-btn-dark', slot10: liked ? 'Curtido' : 'Curtir', slot11: store.id, slot12: favorited ? 'rpg-btn-amber ring-1 ring-amber-300/60 text-amber-200' : 'rpg-btn-dark', slot13: favorited ? 'Favorito' : 'Favoritar'})
+          body: renderTemplate('tpl-store-quick', {slot0: safeImageUrl(store.photo), slot1: escapeHtml(store.name), slot2: safeAccent(store.accent), slot3: escapeHtml(store.tag), slot4: escapeHtml(store.district || 'Goiânia'), slot5: escapeHtml(store.line), slot6: escapeHtml(store.npc), slot7: safeActionId(store.id), slot8: safeActionId(store.id), slot9: liked ? 'rpg-btn-emerald ring-1 ring-emerald-400/50' : 'rpg-btn-dark', slot10: liked ? 'Curtido' : 'Curtir', slot11: safeActionId(store.id), slot12: favorited ? 'rpg-btn-amber ring-1 ring-amber-300/60 text-amber-200' : 'rpg-btn-dark', slot13: favorited ? 'Favorito' : 'Favoritar'})
         });
       }
 
@@ -2658,7 +2664,7 @@
           title: 'Lojas no Mapa',
           body: state.stores
             .map(
-              (s) => renderTemplate('tpl-store-list-card', {slot0: s.id, slot1: s.photo, slot2: s.name, slot3: s.name, slot4: s.tag, slot5: s.npc})
+              (s) => renderTemplate('tpl-store-list-card', {slot0: safeActionId(s.id), slot1: safeImageUrl(s.photo), slot2: escapeHtml(s.name), slot3: escapeHtml(s.name), slot4: escapeHtml(s.tag), slot5: escapeHtml(s.npc)})
             )
             .join('')
         });
@@ -2941,6 +2947,21 @@
         return String(value ?? '').replace(/[&<>"']/g, char => ({
           '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
         })[char]);
+      }
+
+      function safeImageUrl(value) {
+        try {
+          const url = new URL(String(value ?? ''));
+          return url.protocol === 'https:' || url.protocol === 'http:' ? escapeHtml(url.href) : '';
+        } catch { return ''; }
+      }
+
+      function safeActionId(value) {
+        return escapeHtml(JSON.stringify(String(value ?? '')));
+      }
+
+      function safeAccent(value) {
+        return /^#[0-9a-f]{3}(?:[0-9a-f]{3})?$/i.test(String(value)) ? String(value) : '#38bdf8';
       }
 
       function renderTemplate(id, values = {}) {
