@@ -1184,8 +1184,9 @@
         }
       ],
       "release": {
-        "version": "1.0.84",
+        "version": "1.0.85",
         "changes": [
+          "Abertura de pedidos com painel expandido, proteção de dados antigos e mapa independente",
           "Linha do tempo de pedidos com acontecimentos, responsáveis, horários e locais",
           "Novo pedido inicia formulário limpo e reinicia estado visual da janela",
           "Badge de pedidos ativos e filtros de andamento e conclusão",
@@ -3458,7 +3459,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 
       function orderActionCard(order) {
         if (order.simulated !== true || !Array.isArray(order.segments)) return '';
-        const t = order.segments.find(x => !['Entregue','Dispensado'].includes(x.status));
+        const t = order.segments.find(x => x && !['Entregue','Dispensado'].includes(x.status));
         if (order.status === 'Aguardando finalização') return '<p class="text-xs text-amber-300">Entrega registrada · aguardando conferência administrativa</p>';
         if (!t || order.status !== 'Em andamento') return '';
         const pickup = ['Disponível','Aceito','A caminho da coleta'].includes(t.status);
@@ -3488,7 +3489,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       }
 
       function orderProgress(o){
-        const paid=['Pago','Isento'].includes(o.paymentStatus),segments=o.segments||[],done=segments.length>0&&segments.every(s=>['Entregue','Dispensado'].includes(s.status)),collected=segments.some(s=>['Coletado','Em trânsito','Aguardando recebimento','Entregue'].includes(s.status)),moving=segments.some(s=>['Em trânsito','Aguardando recebimento','Entregue'].includes(s.status));
+        const paid=['Pago','Isento'].includes(o.paymentStatus),segments=Array.isArray(o.segments)?o.segments.filter(t=>t&&typeof t==='object'):[],done=segments.length>0&&segments.every(s=>['Entregue','Dispensado'].includes(s.status)),collected=segments.some(s=>['Coletado','Em trânsito','Aguardando recebimento','Entregue'].includes(s.status)),moving=segments.some(s=>['Em trânsito','Aguardando recebimento','Entregue'].includes(s.status));
         return [['pix','Pagamento',paid],['pickup','Coleta',collected],['route','Transporte',moving],['check','Entrega',done]];
       }
       function orderProgressHtml(o){return '<div class="order-progress">'+orderProgress(o).map(([icon,label,done])=>'<div class="'+(done?'done':'')+'">'+svgIcon(icon,'w-5 h-5')+'<span>'+label+'</span></div>').join('')+'</div>';}
@@ -3496,7 +3497,8 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         const o=state.orders.find(x=>x.id===id);if(!o)return;
         const d=o.cargoDetails||{},f={type:o.type,originLatLng:o.originLatLng,destLatLng:o.destLatLng,thirdLatLng:o.returnLatLng,originText:o.addressLabels?.origin||'Origem',destText:o.addressLabels?.destination||'Destino',thirdText:o.addressLabels?.return||'Retorno',responsible:d.responsible||'Não informado',responsiblePhone:d.responsiblePhone||'',driverNotes:d.driverNotes||'Não informado',item:d.item||''};
         openModal({iconKind:'route',title:'Acompanhar pedido',body:renderTrackingPreview(f,{name:o.vehicle,price:Number.isSafeInteger(o.finance?.totalCents)?o.finance.totalCents/100:null},o),footer:'<button type="button" class="tracking-copy" onclick="RotaApp.openOrdersList()">Voltar aos pedidos</button>',fullscreen:true});
-        loadTrackingMap(f);
+        const panel=document.getElementById('trackingFloatingPanel');if(panel)setTrackingLevel(panel,1);
+        try{loadTrackingMap(f);}catch(error){console.error('Mapa do pedido',error);const status=document.getElementById('trackingRouteStatus');if(status)status.textContent='Mapa indisponível · detalhes acessíveis';if(panel)setTrackingLevel(panel,2);}
       }
       function isActiveOrder(o){return !["Concluído","Cancelado","Recusado","Devolvido"].includes(o.status);}
       function updateOrdersBadge(){const n=state.orders.filter(isActiveOrder).length,b=document.getElementById("ordersNavBadge"),btn=document.getElementById("ordersNavButton");if(b){b.hidden=!n;b.textContent=n>99?"99+":String(n);}if(btn)btn.setAttribute("aria-label",n?"Pedidos · "+n+" ativos":"Pedidos");}
@@ -3889,7 +3891,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       }
       function renderOrderPix(order,v){
         const f=order?.finance, money=c=>Number.isSafeInteger(c)?(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'}):'Não informado';
-        const total=f?.totalCents??(Number.isFinite(v.price)?Math.round(v.price*100):null), paid=order?.paymentStatus==='Pago', last=(f?.transactions||[]).filter(t=>t.action==='payment').slice(-1)[0];
+        const total=f?.totalCents??(Number.isFinite(v.price)?Math.round(v.price*100):null), paid=order?.paymentStatus==='Pago', last=(Array.isArray(f?.transactions)?f.transactions:[]).filter(t=>t?.action==='payment').slice(-1)[0];
         const header='<section class="track-section pix-card '+(paid?'pix-paid':'')+'"><h3>'+svgIcon(paid?'check':'pix')+' '+(paid?'Pagamento confirmado':'Pagamento via Pix')+'</h3>';
         if(paid)return header+'<strong class="pix-total">'+money(total)+'</strong><p>Pago'+(order.simulated?' · Simulação':'')+'</p><p class="track-muted">'+(last?.at?escapeHtml(new Date(last.at).toLocaleString('pt-BR')):'Horário não registrado')+'</p></section>';
         if(order&&(!['Pendente','Parcialmente pago'].includes(order.paymentStatus)||['Cancelado','Recusado','Devolvido'].includes(order.status)))return header+'<p>'+escapeHtml(order.paymentStatus)+'</p></section>';
@@ -3913,7 +3915,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         events.sort((a,b)=>stamp(b)-stamp(a)||b.index-a.index);
         const rows=events.map((e,i)=>{
           const key=e.to||e.action||e.kind||'Registro', info=Object.prototype.hasOwnProperty.call(labels,key)?labels[key]:['history',key];
-          const segment=(order.segments||[]).find(t=>t.id===e.segmentId);
+          const segment=(Array.isArray(order.segments)?order.segments:[]).find(t=>t&&t.id===e.segmentId);
           const point=e.location?.label||((key==='Coletado'||key==='A caminho da coleta')?segment?.pickup?.label:key==='Entregue'?segment?.delivery?.label:null);
           const actor=e.actorName||e.actor||e.driverId;
           const who=actor==='SIM-LOCAL'||actor==='Simulação local'?'Operador de demonstração':actor;
@@ -3942,7 +3944,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       function toggleTrackingPanel(button){
         const panel=button.closest('.tracking-sheet');if(!panel)return;
         const level=Number(panel.dataset.level||0);
-        setTrackingLevel(panel,level===2?1:level+1);
+        setTrackingLevel(panel,level===2?0:level+1);
       }
       function bindTrackingGestures(panel){
         if(panel.dataset.gestures)return;panel.dataset.gestures='1';
@@ -4035,7 +4037,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
           fullscreen: f.step >= 2 && f.step <= 5
         });
         if (f.step === 2) renderFlowAddressHistory();
-        if(f.step===5)loadTrackingMap(f);
+        if(f.step===5){const panel=document.getElementById('trackingFloatingPanel');if(panel)setTrackingLevel(panel,1);try{loadTrackingMap(f);}catch(error){console.error('Mapa da revisão',error);if(panel)setTrackingLevel(panel,2);}}
       }
 
       let flowAddressTarget = 'dest';
@@ -4183,7 +4185,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         state.flow.step = step;
         openDeliveryFlow();
         const content=document.getElementById('modalContent');if(content)content.scrollTop=0;
-        if(step===4)document.getElementById('flowResponsible')?.focus({preventScroll:true});
+        // Do not open the mobile keyboard automatically while switching screens.
       }
 
       let flowSearchSequence = 0;
