@@ -198,17 +198,20 @@
         },
         {
           "id": "JS.CONFIG",
-          "functions": []
+          "functions": [],
+          "functionCallCandidates": []
         },
         {
           "id": "JS.ICONS",
           "functions": [
             "svgIcon"
-          ]
+          ],
+          "functionCallCandidates": []
         },
         {
           "id": "JS.STATE",
-          "functions": []
+          "functions": [],
+          "functionCallCandidates": []
         },
         {
           "id": "JS.GEO_TILES",
@@ -217,16 +220,20 @@
             "worldToLatLng",
             "getTile",
             "detectNearestCity"
-          ]
+          ],
+          "functionCallCandidates": []
         },
         {
           "id": "JS.HUD",
           "functions": [
+            "openVersion",
             "updateHud",
             "toast",
             "addParticles",
-            "rewardPlayer",
-            "openVersion"
+            "rewardPlayer"
+          ],
+          "functionCallCandidates": [
+            "JS.MODAL"
           ]
         },
         {
@@ -235,6 +242,9 @@
             "createNearbyStores",
             "loadMarkerPhoto",
             "refreshStoresPositions"
+          ],
+          "functionCallCandidates": [
+            "JS.GEO_TILES"
           ]
         },
         {
@@ -247,6 +257,12 @@
             "setAnchor",
             "focusUser",
             "goHome"
+          ],
+          "functionCallCandidates": [
+            "JS.GEO_TILES",
+            "JS.HUD",
+            "JS.MODAL",
+            "JS.STORE_DATA"
           ]
         },
         {
@@ -254,6 +270,9 @@
           "functions": [
             "openOrdersList",
             "openProfile"
+          ],
+          "functionCallCandidates": [
+            "JS.MODAL"
           ]
         },
         {
@@ -266,6 +285,11 @@
             "toggleLikeStore",
             "toggleFavoriteStore",
             "openStoresList"
+          ],
+          "functionCallCandidates": [
+            "JS.CART",
+            "JS.HUD",
+            "JS.MODAL"
           ]
         },
         {
@@ -274,6 +298,11 @@
             "recenterGoiania",
             "focusCity",
             "locateUser"
+          ],
+          "functionCallCandidates": [
+            "JS.CAMERA",
+            "JS.HUD",
+            "JS.MODAL"
           ]
         },
         {
@@ -285,6 +314,13 @@
             "goFlowStep",
             "searchFlowField",
             "setVehicle"
+          ],
+          "functionCallCandidates": [
+            "JS.CAMERA",
+            "JS.GEO_SERVICES",
+            "JS.HUD",
+            "JS.ICONS",
+            "JS.MODAL"
           ]
         },
         {
@@ -293,12 +329,23 @@
             "openPixScreen",
             "copyPix",
             "closePixScreen"
+          ],
+          "functionCallCandidates": [
+            "JS.HUD",
+            "JS.ICONS",
+            "JS.MODAL",
+            "JS.TRANSPORT"
           ]
         },
         {
           "id": "JS.TRANSPORT_SUBMIT",
           "functions": [
             "finishFlow"
+          ],
+          "functionCallCandidates": [
+            "JS.GEO_SERVICES",
+            "JS.MISSION",
+            "JS.MODAL"
           ]
         },
         {
@@ -306,15 +353,19 @@
           "functions": [
             "geocodeAddress",
             "computeRoute"
-          ]
+          ],
+          "functionCallCandidates": []
         },
         {
           "id": "JS.MODAL",
           "functions": [
+            "renderTemplate",
             "openModal",
             "closeModal",
-            "bindModalGestures",
-            "renderTemplate"
+            "bindModalGestures"
+          ],
+          "functionCallCandidates": [
+            "JS.ICONS"
           ]
         },
         {
@@ -330,18 +381,32 @@
             "drawParticles",
             "renderScene",
             "loop"
+          ],
+          "functionCallCandidates": [
+            "JS.CAMERA",
+            "JS.GEO_TILES"
           ]
         },
         {
           "id": "JS.MAP_EVENTS",
           "functions": [
             "bindCanvasEvents"
+          ],
+          "functionCallCandidates": [
+            "JS.CAMERA",
+            "JS.HUD",
+            "JS.STORE_UI"
           ]
         },
         {
           "id": "JS.MISSION",
           "functions": [
             "startMission"
+          ],
+          "functionCallCandidates": [
+            "JS.GEO_SERVICES",
+            "JS.GEO_TILES",
+            "JS.HUD"
           ]
         },
         {
@@ -350,6 +415,11 @@
             "changeCartDetail",
             "changeCart",
             "sendStoreOrder"
+          ],
+          "functionCallCandidates": [
+            "JS.MISSION",
+            "JS.MODAL",
+            "JS.STORE_UI"
           ]
         },
         {
@@ -357,11 +427,20 @@
           "functions": [
             "resize",
             "init"
+          ],
+          "functionCallCandidates": [
+            "JS.CAMERA",
+            "JS.HUD",
+            "JS.MAP_EVENTS",
+            "JS.MAP_RENDER",
+            "JS.MODAL",
+            "JS.STORE_DATA"
           ]
         },
         {
           "id": "JS.PUBLIC_API",
-          "functions": []
+          "functions": [],
+          "functionCallCandidates": []
         },
         {
           "id": "HTML.TEMPLATE.PROFILE_BODY",
@@ -590,11 +669,11 @@
         }
       ],
       "release": {
-        "version": "1.0.9",
+        "version": "1.0.10",
         "changes": [
-          "Identificação semântica de cartões e campos reutilizáveis",
-          "Catálogo de quatro padrões de componentes no manifesto",
-          "Classes Tailwind originais preservadas"
+          "Inventário JavaScript sincronizado com os módulos reais",
+          "Mapeamento preliminar de chamadas entre módulos",
+          "Nenhuma alteração nas funções executáveis"
         ]
       },
       "componentStyles": [
@@ -618,7 +697,12 @@
           "utilities": "bg-slate-800/75 border border-slate-700/70 rounded-2xl p-3",
           "usage": "Marcador semântico; utilitários originais permanecem no HTML para preservar a cascata."
         }
-      ]
+      ],
+      "javascriptInventory": {
+        "functionCount": 65,
+        "moduleCount": 21,
+        "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
+      }
     }
   </script>
   <script src="https://cdn.tailwindcss.com"></script>
