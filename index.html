@@ -247,6 +247,7 @@
             "camX",
             "camY",
             "currentCityId",
+            "tileRevision",
             "tiles"
           ]
         },
@@ -558,7 +559,8 @@
             "drawUserMarker",
             "drawParticles",
             "renderScene",
-            "loop"
+            "loop",
+            "settleCameraValue"
           ],
           "functionCallCandidates": [
             "JS.CAMERA",
@@ -575,7 +577,8 @@
             "drawUserMarker",
             "drawParticles",
             "renderScene",
-            "loop"
+            "loop",
+            "settleCameraValue"
           ],
           "stateFieldReferences": [
             "activeMapChipId",
@@ -588,6 +591,7 @@
             "likedStores",
             "mapBufferCanvas",
             "mapBufferCtx",
+            "mapBufferKey",
             "mapChipExpand",
             "markerImages",
             "particles",
@@ -597,6 +601,7 @@
             "targetCamX",
             "targetCamY",
             "targetZoom",
+            "tileRevision",
             "userLatLng",
             "zoom"
           ]
@@ -1008,11 +1013,11 @@
         }
       ],
       "release": {
-        "version": "1.0.17",
+        "version": "1.0.18",
         "changes": [
-          "Cache de tiles limitado a 384 registros após cada quadro",
-          "Descarte dos tiles menos recentemente utilizados",
-          "Remoção dos callbacks dos registros descartados"
+          "Reutilização do buffer do mapa quando câmera e tiles não mudam",
+          "Invalidação automática ao carregar imagens ou alterar câmera e dimensões",
+          "Finalização precisa da interpolação da câmera"
         ]
       },
       "componentStyles": [
@@ -1038,7 +1043,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 73,
+        "functionCount": 74,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1080,7 +1085,9 @@
             "markerImages",
             "mapBufferCanvas",
             "mapBufferCtx",
-            "hasMapBuffer"
+            "hasMapBuffer",
+            "mapBufferKey",
+            "tileRevision"
           ],
           "stores": [
             "stores",
@@ -1103,7 +1110,7 @@
             "flow"
           ]
         },
-        "fieldCount": 40,
+        "fieldCount": 42,
         "persistence": "In-memory only; no session persistence added.",
         "referenceMethod": "Direct lexical state.field references; dynamic access and aliases not covered."
       }
@@ -2011,6 +2018,8 @@
         mapBufferCanvas: null,
         mapBufferCtx: null,
         hasMapBuffer: false,
+        mapBufferKey: null,
+        tileRevision: 0,
         // STATE: stores
         stores: [],
         activeMapChipId: null,
@@ -2126,6 +2135,7 @@
         const rec = { img, loaded: false, sourceIdx: 0, lastUsed: performance.now() };
         img.onload = () => {
           rec.loaded = true;
+          state.tileRevision++;
         };
         img.onerror = () => {
           rec.sourceIdx += 1;
@@ -3154,6 +3164,11 @@
         }
 
         ensureMapBuffer(w, h);
+        const bufferKey = [w, h, ...state.anchorLatLng, state.camX, state.camY, state.zoom, state.activeTileZoom, state.tileRevision].join('|');
+        if (state.hasMapBuffer && state.mapBufferKey === bufferKey) {
+          ctx.drawImage(state.mapBufferCanvas, 0, 0, w, h);
+          return;
+        }
         const bCtx = state.mapBufferCtx;
         bCtx.clearRect(0, 0, w, h);
         bCtx.fillStyle = '#050814';
@@ -3168,6 +3183,7 @@
 
         ctx.drawImage(state.mapBufferCanvas, 0, 0, w, h);
         state.hasMapBuffer = true;
+        state.mapBufferKey = bufferKey;
       }
 
       function drawRoute(w, h) {
@@ -3494,11 +3510,15 @@
         drawParticles(w, h);
       }
 
+      function settleCameraValue(current, target, epsilon) {
+        return Math.abs(target - current) <= epsilon ? target : current + (target - current) * 0.16;
+      }
+
       function loop() {
         state.pulse += 0.06;
-        state.camX += (state.targetCamX - state.camX) * 0.16;
-        state.camY += (state.targetCamY - state.camY) * 0.16;
-        state.zoom += (state.targetZoom - state.zoom) * 0.16;
+        state.camX = settleCameraValue(state.camX, state.targetCamX, 0.01);
+        state.camY = settleCameraValue(state.camY, state.targetCamY, 0.01);
+        state.zoom = settleCameraValue(state.zoom, state.targetZoom, 0.00001);
 
         detectNearestCity();
         renderScene();
