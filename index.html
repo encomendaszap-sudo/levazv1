@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.159",
+        "version": "1.0.160",
         "changes": [
+          "Chip de velocidade com velocímetro e legenda compacta",
           "Velocidade GPS em km/h acima do marcador de localização",
           "Rótulos compactos Google Maps e Waze na navegação",
           "Detalhes de pedido aceito compactos, ações lado a lado e miniatura com galeria",
@@ -5836,10 +5837,11 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         ctx.textAlign = 'center';
         ctx.fillStyle = '#0f172a';
         const label = quality === 'stale' || quality === 'weak' || !Number.isFinite(state.gpsSpeedKmh) ? '— km/h' : Math.round(state.gpsSpeedKmh) + ' km/h';
-        const labelWidth = ctx.measureText(label).width + 12;
-        ctx.fillRect(sx - labelWidth / 2, sy - 40, labelWidth, 17);
-        ctx.fillStyle = color;
-        ctx.fillText(label, sx, sy - 28);
+        ctx.font='bold 13px sans-serif';
+        const chipW=Math.max(86,ctx.measureText(label).width+39),chipH=34,cx=sx-chipW/2,cy=sy-59;
+        ctx.beginPath();ctx.roundRect(cx,cy,chipW,chipH,12);ctx.fillStyle='#0f172a';ctx.shadowColor='#0008';ctx.shadowBlur=6;ctx.fill();ctx.shadowBlur=0;ctx.strokeStyle='#475569';ctx.lineWidth=1;ctx.stroke();
+        const gx=cx+17,gy=cy+17;ctx.strokeStyle=color;ctx.lineWidth=1.8;ctx.lineCap='round';ctx.beginPath();ctx.arc(gx,gy,8,Math.PI*.85,Math.PI*2.15);ctx.stroke();ctx.beginPath();ctx.moveTo(gx,gy);ctx.lineTo(gx+4,gy-5);ctx.stroke();ctx.beginPath();ctx.arc(gx,gy,1.6,0,Math.PI*2);ctx.fillStyle=color;ctx.fill();
+        ctx.textAlign='center';ctx.fillStyle='#f8fafc';ctx.fillText(label,cx+chipW/2+10,cy+14);ctx.font='10px sans-serif';ctx.fillStyle='#94a3b8';ctx.fillText('Velocidade',cx+chipW/2+10,cy+26);
         ctx.restore();
       }
 
