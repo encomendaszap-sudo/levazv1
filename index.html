@@ -613,7 +613,8 @@
             "validCoordinates",
             "geocodeAddress",
             "computeRoute",
-            "createCoreCommand"
+            "createCoreCommand",
+            "getInstallationIdentity"
           ],
           "functionCallCandidates": [
             "JS.HUD"
@@ -623,7 +624,8 @@
             "validCoordinates",
             "geocodeAddress",
             "computeRoute",
-            "createCoreCommand"
+            "createCoreCommand",
+            "getInstallationIdentity"
           ],
           "stateFieldReferences": [
             "hasRealLocation",
@@ -1160,12 +1162,12 @@
         }
       ],
       "release": {
-        "version": "1.0.43",
+        "version": "1.0.44",
         "changes": [
-          "Contrato universal Levaz Core v1",
-          "Construtor interno de comandos independente de transporte",
-          "Especificação normativa de sincronização e adaptadores",
-          "Separação entre autenticação e eventos de domínio"
+          "Identidade persistente da instalação",
+          "Identificação automática nos comandos Core",
+          "Proteção contra substituição silenciosa de identidade inválida",
+          "Diagnóstico de indisponibilidade de armazenamento"
         ]
       },
       "componentStyles": [
@@ -1191,7 +1193,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 121,
+        "functionCount": 122,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1343,7 +1345,14 @@
           "Storage adapters implement transaction and uniqueness semantics",
           "No silent conflict overwrite or automatic cross-tenant replay",
           "Same logical server identity required for endpoint migration"
-        ]
+        ],
+        "installation": {
+          "key": "levaz.core.installation.v1",
+          "format": "UUID v4",
+          "storage": "localStorage provisional until IndexedDB adapter",
+          "failure": "fail closed for implicit command identity; invalid existing value preserved",
+          "scope": "browser origin/profile; not hardware identity or authentication; cross-tab first initialization not atomic"
+        }
       }
     }
   </script>
@@ -3787,7 +3796,22 @@
       }
 
       // LEVAZ CORE: transport-independent command envelope. No credentials in payload.
-      function createCoreCommand({installationId,userId=null,tenantId=null,module,action,entityId,expectedVersion=null,payload={}}) {
+      // Installation identity is not an authentication credential.
+      function getInstallationIdentity() {
+        const key = 'levaz.core.installation.v1';
+        const valid = v => typeof v === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(v);
+        try {
+          const saved = localStorage.getItem(key);
+          if (valid(saved)) return {id:saved,persistent:true};
+          if (saved !== null) return {id:null,persistent:false,reason:'invalid_identity'};
+          const id = crypto.randomUUID();
+          localStorage.setItem(key,id);
+          const confirmed = localStorage.getItem(key);
+          return valid(confirmed) ? {id:confirmed,persistent:true} : {id:null,persistent:false,reason:'storage'};
+        } catch (_) { return {id:null,persistent:false,reason:'storage_or_crypto'}; }
+      }
+
+      function createCoreCommand({installationId=getInstallationIdentity().id,userId=null,tenantId=null,module,action,entityId,expectedVersion=null,payload={}}) {
         const validId = v=>typeof v==='string' && v.trim().length>0 && v.length<=128;
         if (![installationId,module,action,entityId].every(validId) ||
             ![userId,tenantId].every(v=>v===null||validId(v)) ||
@@ -4742,6 +4766,8 @@
       }
 
       function init() {
+        const identity = getInstallationIdentity();
+        if (!identity.persistent) console.warn('Levaz Core: identidade persistente indisponível; comunicação oficial bloqueada.');
         restoreMapPosition();
         restoreOrders();
         reviewPendingFinalizations();
