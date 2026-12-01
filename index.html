@@ -1184,11 +1184,11 @@
         }
       ],
       "release": {
-        "version": "1.0.66",
+        "version": "1.0.67",
         "changes": [
-          "Cabeçalho compacto com identidade visual do serviço",
-          "Foco automático conforme coleta, entrega ou troca",
-          "Avanço para endereço pendente e validação GPS atualizada"
+          "Avanço automático após confirmação dos endereços",
+          "Etapa de mercadoria, tamanho, preço, responsável e instruções",
+          "Confirmação do pedido com validação obrigatória e dados locais"
         ]
       },
       "componentStyles": [
@@ -2489,6 +2489,8 @@
           step: 1,
           type: 'Coleta',
           item: '',
+          responsible: '',
+          driverNotes: '',
           originText: 'Minha localização atual',
           originLatLng: [...GOIANIA_CENTER],
           destText: '',
@@ -3809,7 +3811,8 @@
         const stepTitles = {
           1: 'Escolha o serviço',
           2: f.type + ' · Endereços',
-          3: 'Coleta e Entrega • Passo 3 de 3'
+          3: 'Dados da encomenda',
+          4: 'Confirmar pedido'
         };
 
         let bodyHtml = '';
@@ -3831,16 +3834,17 @@
                   : '';
           bodyHtml = renderTemplate('tpl-transport-addresses', {slot0: escapeHtml(f.originText), slot1: escapeHtml(f.destText), slot2: svgIcon('search', 'w-4 h-4'), slot3: thirdHtml});
           footerHtml = renderTemplate('tpl-transport-footer-2', {});
+        } else if(f.step===3) {
+          const sizes={moto:['Pequeno','Moto','Até 40 × 30 × 30 cm · 8 kg'],carro:['Médio','Carro','Até 80 × 60 × 50 cm · 25 kg'],van:['Grande','Van','Até 150 × 100 × 100 cm · 100 kg']};
+          bodyHtml='<div class="space-y-3"><div class="text-xs text-slate-400">Tamanho da encomenda · limites indicativos</div><div class="grid grid-cols-3 gap-2">'+Object.values(VEHICLES).map(v=>{
+            const s=sizes[v.id], selected=f.vehicle===v.id;
+            return '<button type="button" aria-pressed="'+selected+'" onclick="RotaApp.setVehicle(\''+v.id+'\')" class="rounded-xl border p-2 text-left '+(selected?'border-sky-400 bg-sky-950/60':'border-slate-700 bg-slate-800')+'"><span class="text-sky-300">'+svgIcon(v.kind,'w-6 h-6')+'</span><span class="block text-sm font-bold text-white">'+s[0]+'</span><span class="block text-xs text-slate-300">'+s[1]+'</span><span class="block text-[10px] text-slate-400 mt-1">'+s[2]+'</span><span class="block text-sm font-bold text-emerald-300 mt-1">'+v.price.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+'</span></button>';
+          }).join('')+'</div><label class="block text-xs font-semibold text-slate-300">Mercadoria (opcional)<input list="flowCargoOptions" maxlength="120" value="'+escapeHtml(f.item)+'" oninput="RotaApp._setFlowField(\'item\',this.value)" placeholder="Ex.: documentos, roupas, peças" class="block w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 mt-1 text-sm text-white"><datalist id="flowCargoOptions"><option value="Documentos"><option value="Roupas"><option value="Peças"><option value="Compras"><option value="Caixas"></datalist></label><label class="block text-xs font-semibold text-slate-300">Nome do responsável *<input id="flowResponsible" required maxlength="120" value="'+escapeHtml(f.responsible)+'" oninput="RotaApp._setFlowField(\'responsible\',this.value)" placeholder="Nome de quem estará no local" class="block w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 mt-1 text-sm text-white"><span class="block font-normal text-slate-400 mt-1">Pessoa que estará no local para receber ou entregar a encomenda.</span></label><label class="block text-xs font-semibold text-slate-300">Instruções para o motorista *<textarea id="flowDriverNotes" required maxlength="1000" rows="3" oninput="RotaApp._setFlowField(\'driverNotes\',this.value)" placeholder="Ex.: procurar João na recepção, portão azul, tocar interfone 02." class="block w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 mt-1 text-sm text-white">'+escapeHtml(f.driverNotes)+'</textarea></label></div>';
+          footerHtml='<div class="flex gap-2"><button type="button" onclick="RotaApp.goFlowStep(2)" class="rpg-btn rpg-btn-dark px-4 py-3">←</button><button type="button" onclick="RotaApp.goFlowStep(4)" class="rpg-btn rpg-btn-cyan flex-1 py-3 text-sm">Avançar →</button></div>';
         } else {
-          const chosen = VEHICLES[f.vehicle] || VEHICLES.moto;
-          bodyHtml = renderTemplate('tpl-transport-vehicle-body', {slot0: Object.values(VEHICLES)
-                .map((v) => {
-                  const sel = f.vehicle === v.id;
-                  return renderTemplate('tpl-transport-vehicle-card', {slot0: v.id, slot1: sel
-                        ? 'bg-sky-950/60 border-sky-400 text-white'
-                        : 'bg-slate-800/80 hover:bg-slate-800 border-slate-700/70 text-slate-200', slot2: svgIcon(v.kind, 'w-5 h-5'), slot3: v.name, slot4: v.desc, slot5: v.price.toFixed(2)});
-                }).join(''), slot1: f.type, slot2: chosen.price.toFixed(2)});
-          footerHtml = renderTemplate('tpl-transport-footer-3', {slot0: svgIcon('pix', 'w-4 h-4 text-sky-300')});
+          const v=VEHICLES[f.vehicle];
+          bodyHtml='<div class="space-y-3 text-sm text-slate-200"><div class="rounded-xl bg-slate-800 p-3"><b>'+escapeHtml(f.type)+'</b><p>Coleta: '+escapeHtml(f.originText)+'</p><p>Entrega: '+escapeHtml(f.destText)+'</p>'+(f.type==='Troca'?'<p>Retorno: '+escapeHtml(f.thirdText)+'</p>':'')+'</div><div class="rounded-xl bg-slate-800 p-3"><p>'+escapeHtml(v.name)+' · '+v.price.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+'</p><p>Responsável: '+escapeHtml(f.responsible)+'</p><p>Instruções: '+escapeHtml(f.driverNotes)+'</p>'+(f.item?'<p>Mercadoria: '+escapeHtml(f.item)+'</p>':'')+'</div></div>';
+          footerHtml='<div class="flex gap-2"><button type="button" onclick="RotaApp.goFlowStep(3)" class="rpg-btn rpg-btn-dark px-3 py-3">←</button><button type="button" onclick="RotaApp.openPixScreen()" class="rpg-btn rpg-btn-amber px-3 py-3">Pix</button><button type="button" onclick="RotaApp.finishFlow()" class="rpg-btn rpg-btn-cyan flex-1 py-3">Confirmar</button></div>';
         }
 
         openModal({
@@ -3848,7 +3852,7 @@
           title: stepTitles[f.step] || 'Coleta e Entrega',
           body: bodyHtml,
           footer: footerHtml,
-          fullscreen: f.step === 2
+          fullscreen: f.step === 2 || f.step === 3
         });
         if (f.step === 2) renderFlowAddressHistory();
       }
@@ -3899,6 +3903,7 @@
         state.flow[flowAddressTarget+'LatLng']=[...x.coords];
         rememberFlowAddress(x);
         const next=['origin','dest',...(state.flow.type==='Troca'?['third']:[])].find(k=>!state.flow[k+'Text'].trim() || (!validCoordinates(state.flow[k+'LatLng']) && state.flow[k+'Text']!=='Minha localização atual'));
+        if(!validateFlowAddresses()){goFlowStep(3);return;}
         if(next)flowAddressTarget=next;
         openDeliveryFlow();
         if(next)focusActiveFlowInput();
@@ -3913,13 +3918,17 @@
         if(!state.hasRealLocation){toast('Aguarde a localização GPS');return;}
         state.flow[flowAddressTarget+'Text']='Minha localização atual';
         state.flow[flowAddressTarget+'LatLng']=[...state.userLatLng];
+        if(!validateFlowAddresses()){goFlowStep(3);return;}
+        const next=['origin','dest',...(state.flow.type==='Troca'?['third']:[])].find(k=>!validCoordinates(state.flow[k+'LatLng']));
+        if(next)flowAddressTarget=next;
         openDeliveryFlow();
+        if(next)focusActiveFlowInput();
       }
       function _setFlowField(key, val) {
-        if (!['item', 'originText', 'destText', 'thirdText'].includes(key) || typeof val !== 'string') return;
+        if (!['item', 'responsible', 'driverNotes', 'originText', 'destText', 'thirdText'].includes(key) || typeof val !== 'string') return;
         if (state.flow[key] === val) return;
         state.flow[key] = val;
-        if (key !== 'item') { state.flow[key.replace('Text', 'LatLng')] = null; flowSearchSequence++; flowSearchResults=[]; renderFlowAddressHistory(); }
+        if (['originText','destText','thirdText'].includes(key)) { state.flow[key.replace('Text', 'LatLng')] = null; flowSearchSequence++; flowSearchResults=[]; renderFlowAddressHistory(); }
       }
 
       function focusActiveFlowInput() {
@@ -3967,9 +3976,17 @@
         return '';
       }
 
+      function validateFlowCargo(){
+        const f=state.flow;
+        if(!Object.prototype.hasOwnProperty.call(VEHICLES,f.vehicle))return 'Escolha o tamanho da encomenda';
+        if(!f.responsible.trim())return 'Informe o nome do responsável';
+        if(!f.driverNotes.trim())return 'Informe as instruções para o motorista';
+        return '';
+      }
       function goFlowStep(step) {
-        if (![1, 2, 3].includes(step)) return;
-        if (step === 3) { const error = validateFlowAddresses(); if (error) { toast(error); return; } }
+        if (![1, 2, 3, 4].includes(step)) return;
+        if (step >= 3) { const error = validateFlowAddresses(); if (error) { toast(error); return; } }
+        if(step===4){const error=validateFlowCargo();if(error){toast(error);document.getElementById(!state.flow.responsible.trim()?'flowResponsible':'flowDriverNotes')?.focus();return;}}
         state.flow.step = step;
         openDeliveryFlow();
       }
@@ -3997,6 +4014,7 @@
         flowSearchSequence++;
         flowSearchResults=[];
         const next=['origin','dest',...(state.flow.type==='Troca'?['third']:[])].find(k=>!state.flow[k+'Text'].trim() || (!validCoordinates(state.flow[k+'LatLng']) && state.flow[k+'Text']!=='Minha localização atual'));
+        if(!validateFlowAddresses()){goFlowStep(3);return;}
         if(next)flowAddressTarget=next;
         openDeliveryFlow();
         if(next)focusActiveFlowInput();
@@ -4044,6 +4062,7 @@
       function openPixScreen() {
         const error = validateFlowAddresses();
         if (error) { toast(error); state.flow.step = 2; openDeliveryFlow(); return; }
+        const cargoError=validateFlowCargo();if(cargoError){toast(cargoError);goFlowStep(3);return;}
         const chosen = VEHICLES[state.flow.vehicle] || VEHICLES.moto;
         openModal({
           iconKind: 'pix',
@@ -4079,6 +4098,7 @@
         const f = state.flow;
         const error = validateFlowAddresses();
         if (error) { toast(error); f.step = 2; openDeliveryFlow(); return; }
+        const cargoError=validateFlowCargo();if(cargoError){toast(cargoError);goFlowStep(3);return;}
         const dest = [...f.destLatLng];
 
         const itemLabel = f.item.trim() ? ` • ${f.item.trim()}` : '';
@@ -4087,6 +4107,7 @@
           label: `${f.type}${itemLabel}`,
           addressLabels: { origin: f.originText, destination: f.destText, return: f.type === 'Troca' ? f.thirdText : null },
           orderType: f.type,
+          cargoDetails: {item:f.item.trim(),responsible:f.responsible.trim(),driverNotes:f.driverNotes.trim(),size:f.vehicle},
           originLatLng: [...f.originLatLng],
           destLatLng: dest,
           extraLatLng: f.type === 'Troca' ? [...f.thirdLatLng] : null,
@@ -5351,7 +5372,7 @@
       // LEVAZ MODULE: JS.MAP_EVENTS | END
       // LEVAZ MODULE: JS.MISSION | BEGIN
       // ---------------- EXECUÇÃO SIMULADA DE PEDIDOS ----------------
-      async function startMission({ label, destLatLng, extraLatLng = null, originLatLng = state.hasRealLocation ? state.userLatLng : null, riderCall = false, addressLabels = null, orderType = 'Loja' }) {
+      async function startMission({ label, destLatLng, extraLatLng = null, originLatLng = state.hasRealLocation ? state.userLatLng : null, riderCall = false, addressLabels = null, orderType = 'Loja', cargoDetails = null }) {
         if (state.missionStarting || state.questTimer !== null || state.orders.some(o=>o.status==='Em andamento')) { toast('Já existe uma rota em andamento'); return; }
         state.missionStarting = true;
         const vehicle = riderCall ? (VEHICLES[state.flow.vehicle]?.name || 'Moto Expressa') : 'Rota Local';
@@ -5377,6 +5398,7 @@
           destLatLng: destinationSnapshot,
           returnLatLng: returnSnapshot,
           addressLabels,
+          ...(cargoDetails?{cargoDetails:{...cargoDetails}}:{}),
           createdAt,
           updatedAt: createdAt,
           simulated: true,
