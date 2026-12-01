@@ -365,7 +365,11 @@
             "transitionOrder",
             "transitionSegment",
             "collectFromDriver",
-            "finalizeSimulatedOrder"
+            "finalizeSimulatedOrder",
+            "validateCenter",
+            "restoreCenters",
+            "saveCenter",
+            "centerStop"
           ],
           "functionCallCandidates": [
             "JS.HUD",
@@ -384,12 +388,17 @@
             "transitionOrder",
             "transitionSegment",
             "collectFromDriver",
-            "finalizeSimulatedOrder"
+            "finalizeSimulatedOrder",
+            "validateCenter",
+            "restoreCenters",
+            "saveCenter",
+            "centerStop"
           ],
           "stateFieldReferences": [
             "coins",
             "currentCityId",
             "level",
+            "logisticsCenters",
             "orders",
             "userAvatarUrl",
             "xp"
@@ -1098,12 +1107,12 @@
         }
       ],
       "release": {
-        "version": "1.0.31",
+        "version": "1.0.32",
         "changes": [
-          "Separação da entrega operacional e finalização administrativa",
-          "Transferência simulada por coleta do próximo motorista",
-          "Registro de localização real da transferência simulada sem alterar planejamento",
-          "Política operacional documentada no manifesto"
+          "Cadastro interno de centrais com identificador, endereço e coordenadas",
+          "Persistência local e validação",
+          "Ativação e desativação sem excluir histórico",
+          "Snapshot de central para planejamento de trechos"
         ]
       },
       "componentStyles": [
@@ -1129,7 +1138,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 93,
+        "functionCount": 97,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1192,7 +1201,8 @@
             "favoriteStores"
           ],
           "orders": [
-            "orders"
+            "orders",
+            "logisticsCenters"
           ],
           "effects": [
             "particles",
@@ -1206,8 +1216,8 @@
             "flow"
           ]
         },
-        "fieldCount": 52,
-        "persistence": "Camera center and zoom and up to 200 simulated orders persisted locally; other state remains in memory.",
+        "fieldCount": 53,
+        "persistence": "Camera center and zoom and up to 200 simulated orders persisted locally; other state remains in memory. Central registry: levaz.centers.v1 (localStorage).",
         "referenceMethod": "Direct lexical state.field references; dynamic access and aliases not covered."
       },
       "operationalPolicy": {
@@ -1220,6 +1230,20 @@
         "handoff": "Receiving authorized driver closes previous custody; production requires atomic server authorization",
         "finalization": "Manual default; automatic and timed policies planned; confirmed final delivery required",
         "gps": "Suggestion only, never automatic proof"
+      },
+      "centerRegistry": {
+        "storage": "levaz.centers.v1",
+        "fields": [
+          "id",
+          "name",
+          "city",
+          "address",
+          "coords",
+          "active",
+          "updatedAt"
+        ],
+        "stopSnapshot": "centerStop(id) returns active center snapshot; no fictional centers seeded",
+        "scope": "Local prototype; server authorization and UI pending"
       }
     }
   </script>
@@ -2143,6 +2167,7 @@
         likedStores: {},
         favoriteStores: {},
         // STATE: orders
+        logisticsCenters: [],
         orders: [
           {
             id: 'PED-104',
@@ -2768,6 +2793,40 @@
         if (order.simulated !== true || order.status !== 'Aguardando finalização' ||
             typeof actor !== 'string' || !actor.trim()) return false;
         return transitionOrder(order,'Concluído','Conferência administrativa simulada: '+actor);
+      }
+
+      function validateCenter(value) {
+        return !!value && ['id','name','city','address'].every(k => typeof value[k] === 'string' && value[k].trim().length > 0) &&
+          validCoordinates(value.coords) && typeof value.active === 'boolean';
+      }
+
+      function restoreCenters() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('levaz.centers.v1') || '[]');
+          if (!Array.isArray(saved)) return;
+          const seen = new Set();
+          state.logisticsCenters = saved.filter(c => {
+            if (!validateCenter(c) || seen.has(c.id)) return false;
+            seen.add(c.id);
+            return true;
+          });
+        } catch (_) {}
+      }
+
+      function saveCenter(value) {
+        if (!validateCenter(value)) return false;
+        const center = {id:value.id.trim(),name:value.name.trim(),city:value.city.trim(),address:value.address.trim(),
+          coords:[...value.coords],active:value.active,updatedAt:new Date().toISOString()};
+        const next = state.logisticsCenters.filter(c => c.id !== center.id).concat(center);
+        try { localStorage.setItem('levaz.centers.v1',JSON.stringify(next)); }
+        catch (_) { return false; }
+        state.logisticsCenters = next;
+        return true;
+      }
+
+      function centerStop(id) {
+        const c = state.logisticsCenters.find(c => c.id === id && c.active);
+        return c ? {kind:'central',centerId:c.id,label:c.name,city:c.city,address:c.address,coords:[...c.coords]} : null;
       }
 
       function saveOrders() {
@@ -4251,6 +4310,7 @@
       function init() {
         restoreMapPosition();
         restoreOrders();
+        restoreCenters();
         document.getElementById('levazVersion').textContent = 'v' + JSON.parse(document.getElementById('levaz-manifest').textContent).release.version;
         resize();
         updateHud();
