@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.133",
+        "version": "1.0.134",
         "changes": [
+          "Marcador de ganhos no topo do mapa do motorista",
           "Seleção de veículo com destaque visual e indicador de confirmação",
           "Tela de ativação do motorista fullscreen responsiva",
           "Seleção persistente de veículo antes de ficar online",
@@ -2104,6 +2105,13 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 #driverOnlineStatus i{width:8px;height:8px;border-radius:50%;background:#34d399}
 #driverOnlineStatus small{font-size:10px}
 .driver-map-active #activeQuestBadge{display:none!important}
+#driverEarningsBadge[hidden]{display:none!important}
+#driverEarningsBadge{position:absolute;left:50%;top:8px;transform:translateX(-50%);display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:7px 15px;border-radius:999px;background:#334155ed;border:1px solid #64748b;color:#fff;font-size:clamp(20px,5.5vw,28px);font-weight:700;line-height:1;white-space:nowrap;box-shadow:0 3px 10px #0003;pointer-events:auto;font-variant-numeric:tabular-nums}
+#driverEarningsBadge .earnings-currency{color:#6ee7b7}
+#driverEarningsBadge svg{width:15px;height:15px;flex:none}
+#driverEarningsBadge:active{background:#475569}
+#driverEarningsBadge:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
+@media(max-width:340px){#driverEarningsBadge{padding:7px 10px;gap:4px;font-size:19px}}
 .driver-panel{display:grid;gap:10px;padding:10px;color:#cbd5e1;font-size:14px}
 .driver-panel h2{font-size:19px;font-weight:700;color:white}
 .driver-panel button{background:#24364b;border:1px solid #475569;border-radius:10px;padding:14px;text-align:left;color:white}
@@ -2213,6 +2221,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
     <!-- HUD SUPERIOR (BARRA DE APLICATIVO) -->
     <header class="fixed top-0 left-0 right-0 z-30 px-3.5 py-2 flex items-start justify-between pointer-events-none">
       <button id="levazVersion" type="button" onclick="RotaApp.openVersion()" aria-label="Consultar versão do LevaZ" class="pointer-events-auto rounded-md bg-slate-950/80 border border-slate-600/60 px-2 py-1 text-xs font-semibold text-slate-200 shadow-sm">v…</button>
+      <button id="driverEarningsBadge" type="button" hidden onclick="RotaApp.openDriverTab('earnings')" aria-label="Ganhos do motorista: zero reais, abrir detalhes"><span class="earnings-currency">R$</span><span>0,00</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
       <button id="hudProfileAvatar" type="button" onclick="RotaApp.openProfile()" aria-label="Abrir meu perfil" title="Meu perfil" class="pointer-events-auto w-11 h-11 rounded-full border-2 border-sky-400/70 bg-slate-900 shadow-lg overflow-hidden flex items-center justify-center text-sky-300">
         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="#levaz-icon-user"></use></svg>
       </button>
@@ -6259,7 +6268,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       function roleScreen(){
         closeDriverOffer();closeQuickSettings();
         const shell=document.getElementById('roleShell'),sw=document.getElementById('roleSwitch');
-        const driving=driverMapActive();document.body.classList.toggle('driver-role-active',demoRole==='driver');document.body.classList.toggle('driver-map-active',driving);document.getElementById('clientBottomNav').hidden=driving;document.getElementById('driverBottomNav').hidden=!driving;document.getElementById('driverOnlineStatus').hidden=!driving;
+        const driving=driverMapActive();document.body.classList.toggle('driver-role-active',demoRole==='driver');document.body.classList.toggle('driver-map-active',driving);document.getElementById('clientBottomNav').hidden=driving;document.getElementById('driverBottomNav').hidden=!driving;document.getElementById('driverOnlineStatus').hidden=!driving;document.getElementById('driverEarningsBadge').hidden=!driving;
         roleSubpage=false;settingsPage=null;shell.hidden=false;sw.hidden=!demoRole;shell.classList.toggle('admin-shell',demoRole==='admin');requestAnimationFrame(animateRolePage);
         if(!demoRole){shell.innerHTML='<div class="role-wrap"><h1>LevaZ</h1><p>Escolha seu perfil de acesso</p><div class="role-grid">'+Object.entries(ROLE_PROFILES).map(([key,[name,desc,icon]])=>'<button type="button" data-role="'+key+'"><span class="role-tile-icon" aria-hidden="true">'+ROLE_SYMBOLS[key]+'</span><strong>'+name+'</strong><small>'+desc+'</small></button>').join('')+'</div><p>Ambiente de demonstração · sem autenticação real</p></div>';shell.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{demoRole=b.dataset.role;driverService=driverStartedAt>0;storeRole(demoRole);roleScreen()});return;}
         if(demoRole==='client'){shell.hidden=true;sw.hidden=false;centerMapOnEntry();return;}
