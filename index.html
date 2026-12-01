@@ -1184,11 +1184,11 @@
         }
       ],
       "release": {
-        "version": "1.0.60",
+        "version": "1.0.61",
         "changes": [
-          "Primeiro passo com três botões coloridos e explicativos",
-          "Seleção do serviço avança diretamente para endereços",
-          "Descrição opcional do item transferida para o segundo passo"
+          "Gestos de diálogo por Pointer Events, com área ampliada no cabeçalho",
+          "Fechamento por distância proporcional ou velocidade, com animação de saída",
+          "Cancelamento seguro do gesto e preservação da rolagem do conteúdo"
         ]
       },
       "componentStyles": [
@@ -1921,10 +1921,10 @@
   <!-- MODAL REUTILIZÁVEL COM GESTO DE ARRASTAR PARA BAIXO -->
   <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-end justify-center p-2 pb-[calc(10px+env(safe-area-inset-bottom,6px))]">
     <div id="modalBox" class="w-full max-w-md bg-slate-900/88 backdrop-blur-xl border border-slate-400/25 rounded-3xl max-h-[82dvh] flex flex-col overflow-hidden shadow-2xl transition-transform duration-150">
-      <div id="modalHandle" class="pt-2.5 pb-1 flex justify-center cursor-grab active:cursor-grabbing touch-none shrink-0">
+      <div id="modalHandle" class="pt-3 pb-3 flex justify-center cursor-grab active:cursor-grabbing touch-none shrink-0">
         <span class="w-11 h-1.5 rounded-full bg-slate-600"></span>
       </div>
-      <div class="px-4 pb-3 pt-1 flex items-center justify-between gap-2 shrink-0">
+      <div id="modalDragHeader" class="px-4 pb-3 pt-1 flex items-center justify-between gap-2 shrink-0 touch-none select-none">
         <div class="flex items-center gap-2 min-w-0">
           <span id="modalEmoji" class="text-slate-300 shrink-0"></span>
           <h2 id="modalHeading" class="text-[15px] font-bold text-white truncate">Janela</h2>
@@ -1933,7 +1933,7 @@
           <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
         </button>
       </div>
-      <div id="modalContent" class="px-4 pb-4 overflow-y-auto custom-scroll space-y-3 flex-1"></div>
+      <div id="modalContent" class="px-4 pb-4 overscroll-contain overflow-y-auto custom-scroll space-y-3 flex-1"></div>
       <div id="modalBottom" class="hidden px-4 py-3 bg-slate-950/70 shrink-0"></div>
     </div>
   </div>
@@ -4417,6 +4417,8 @@
         const overlay = document.getElementById('modalOverlay');
         if (overlay.classList.contains('hidden')) {
           box.style.transform = '';
+          box.style.transition = '';
+          overlay.style.backgroundColor = '';
           box.classList.remove('modal-float-enter');
           overlay.classList.remove('hidden');
           box.classList.add('modal-float-enter');
@@ -4425,7 +4427,10 @@
 
       function closeModal() {
         const box = document.getElementById('modalBox');
-        document.getElementById('modalOverlay').classList.add('hidden');
+        const overlay = document.getElementById('modalOverlay');
+        overlay.classList.add('hidden');
+        overlay.style.backgroundColor = '';
+        overlay.dispatchEvent(new Event('levaz-modal-reset'));
         if (box) {
           box.style.transform = '';
           box.classList.remove('modal-float-enter');
@@ -4435,41 +4440,71 @@
       function bindModalGestures() {
         const overlay = document.getElementById('modalOverlay');
         const box = document.getElementById('modalBox');
-        const handle = document.getElementById('modalHandle');
-        let startY = 0;
-        let currentDeltaY = 0;
-        let dragging = false;
+        const surfaces = [document.getElementById('modalHandle'), document.getElementById('modalDragHeader')];
+        let drag = null;
+        let closing = false;
+        let timer = null;
+        let suppressClickUntil = 0;
 
-        overlay.addEventListener('click', (e) => {
-          if (e.target === overlay) closeModal();
-        });
-
-        handle.addEventListener('touchstart', (e) => {
-          if (!e.touches.length) return;
-          startY = e.touches[0].clientY;
-          currentDeltaY = 0;
-          dragging = true;
-          box.style.transition = 'none';
-        });
-
-        handle.addEventListener('touchmove', (e) => {
-          if (!dragging || !e.touches.length) return;
-          const dy = e.touches[0].clientY - startY;
-          currentDeltaY = Math.max(0, dy);
-          box.style.transform = `translateY(${currentDeltaY}px)`;
-        });
-
-        handle.addEventListener('touchend', () => {
-          if (!dragging) return;
-          dragging = false;
+        function reset() {
+          clearTimeout(timer);
+          timer = null;
+          drag = null;
+          closing = false;
           box.style.transition = '';
-          if (currentDeltaY > 90) {
-            closeModal();
+          box.style.transform = '';
+          overlay.style.backgroundColor = '';
+        }
+        overlay.addEventListener('levaz-modal-reset', reset);
+        overlay.addEventListener('click', e => {
+          if (e.target === overlay && !closing && performance.now() > suppressClickUntil) closeModal();
+        });
+        function finish(e, cancelled = false) {
+          if (!drag || e.pointerId !== drag.id) return;
+          const d = drag;
+          drag = null;
+          const distance = d.distance;
+          const velocity = performance.now() - d.lastTime < 100 ? d.velocity : 0;
+          const threshold = Math.min(110, Math.max(42, box.offsetHeight * 0.22));
+          const dismiss = !cancelled && (distance >= threshold || (distance > 18 && velocity > 0.55));
+          if (distance > 6) suppressClickUntil = performance.now() + 350;
+          const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+          box.style.transition = reduced ? 'none' : 'transform 200ms cubic-bezier(.2,.8,.2,1)';
+          if (dismiss) {
+            closing = true;
+            box.style.transform = 'translateY(' + (box.offsetHeight + 48) + 'px)';
+            overlay.style.backgroundColor = 'rgba(2,6,23,0)';
+            if (reduced) closeModal();
+            else timer = setTimeout(closeModal, 210);
           } else {
             box.style.transform = '';
+            overlay.style.backgroundColor = '';
           }
-          currentDeltaY = 0;
-        });
+        }
+        for (const surface of surfaces) {
+          surface.addEventListener('pointerdown', e => {
+            if (closing || drag || !e.isPrimary || e.button !== 0 || e.target.closest('button,input,select,textarea,a')) return;
+            const now = performance.now();
+            drag = {id:e.pointerId, startY:e.clientY, lastY:e.clientY, lastTime:now, distance:0, velocity:0};
+            box.classList.remove('modal-float-enter');
+            box.style.transition = 'none';
+            surface.setPointerCapture(e.pointerId);
+          });
+          surface.addEventListener('pointermove', e => {
+            if (!drag || e.pointerId !== drag.id) return;
+            const now = performance.now();
+            const dt = Math.max(1, now - drag.lastTime);
+            drag.velocity = 0.35 * drag.velocity + 0.65 * (e.clientY - drag.lastY) / dt;
+            drag.lastY = e.clientY;
+            drag.lastTime = now;
+            drag.distance = Math.max(0, e.clientY - drag.startY);
+            box.style.transform = 'translateY(' + drag.distance + 'px)';
+            overlay.style.backgroundColor = 'rgba(2,6,23,' + (0.65 * Math.max(0, 1 - drag.distance / Math.max(1, box.offsetHeight))) + ')';
+          });
+          surface.addEventListener('pointerup', e => finish(e));
+          surface.addEventListener('pointercancel', e => finish(e, true));
+          surface.addEventListener('lostpointercapture', e => finish(e, true));
+        }
       }
 
       // LEVAZ MODULE: JS.MODAL | END
