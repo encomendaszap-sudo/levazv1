@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.171",
+        "version": "1.0.172",
         "changes": [
+          "Remover distância e tempo duplicados no local do pedido aceito",
           "Nome completo do cliente e responsável junto ao estabelecimento em destaque",
           "Contato do cliente em botão único com nome e WhatsApp",
           "Pedido aceito mostra apenas parada atual e cidades de origem e destino",
@@ -6539,7 +6540,7 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
         closeDriverOffer();const o=driverAccepted,card=document.createElement('section');card.id='driverOfferCard';card.setAttribute('aria-label','Pedido aceito');card.classList.add('offer-accepted');
         card.innerHTML=o.details;
         card.querySelector('.offer-head span').textContent='Pedido aceito';if(!card.querySelector('[data-km]'))card.querySelector('#offerMetrics').innerHTML='<div><small>Distância até coleta</small><strong data-km>—</strong></div><div><small>Chegada estimada</small><strong data-eta>—</strong></div><small data-route-total>Calculando rota…</small>';const dwell=document.createElement('div');dwell.id='pickupDwell';dwell.hidden=true;dwell.innerHTML='<div><b>Tempo no local</b><small>No local de coleta</small></div><strong>00:00:00</strong>';card.querySelector('#offerMetrics').after(dwell);card.querySelector('[data-offer-customer]').textContent=o.customer.name;fillDriverCities(card,o);card.querySelectorAll('.offer-stop').forEach((stop,i)=>{let el=stop.querySelector('.offer-closing');if(!el){el=document.createElement('span');el.className='offer-closing';stop.lastElementChild.append(el);}el.textContent='Fechamento: '+((i===0?o.pickupClosing:o.destClosing)||'não informado');});
-        const cities=driverCities(o),citySummary=document.createElement('div');citySummary.className='accepted-city-summary';for(const [label,value] of [['Cidade de origem',cities.pickupCity],['Cidade de destino',cities.destCity]]){const row=document.createElement('div'),caption=document.createElement('small'),name=document.createElement('strong');caption.textContent=label;name.textContent=value;row.append(caption,name);citySummary.append(row);}const stops=card.querySelectorAll('.offer-stop');stops[o.stage==='delivery'?0:1]?.remove();const currentStop=card.querySelector('.offer-stop');currentStop?.querySelector('.offer-city')?.remove();currentStop?.before(citySummary);card.querySelector('[data-route-total]').hidden=true;
+        const cities=driverCities(o),citySummary=document.createElement('div');citySummary.className='accepted-city-summary';for(const [label,value] of [['Cidade de origem',cities.pickupCity],['Cidade de destino',cities.destCity]]){const row=document.createElement('div'),caption=document.createElement('small'),name=document.createElement('strong');caption.textContent=label;name.textContent=value;row.append(caption,name);citySummary.append(row);}const stops=card.querySelectorAll('.offer-stop');stops[o.stage==='delivery'?0:1]?.remove();const currentStop=card.querySelector('.offer-stop');currentStop?.querySelector('.offer-city')?.remove();currentStop?.querySelector('#offerPickup,#offerDest')?.remove();currentStop?.before(citySummary);card.querySelector('[data-route-total]').hidden=true;
         const dismiss=card.querySelector('[data-dismiss]');dismiss.setAttribute('aria-label','Fechar detalhes');dismiss.onclick=closeDriverOffer;
         const action=card.querySelector('[data-interest]');action.textContent=o.stage==='delivery'?'Finalizar entrega':'Coletar';action.onclick=()=>{if(o.stage!=='delivery'){openPickupCamera(o);return;}if(!completeDriverDelivery(o))return;closeDriverOffer();toast('Entrega finalizada');};if(o.stage==='delivery')card.querySelector('#offerMetrics>div small').textContent='Distância até entrega';
         const navRow=document.createElement('div');navRow.className='offer-nav-row';
