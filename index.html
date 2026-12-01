@@ -1184,13 +1184,11 @@
         }
       ],
       "release": {
-        "version": "1.0.56",
+        "version": "1.0.57",
         "changes": [
-          "Auditoria estrutural do Core",
-          "Comparação canônica de duplicidades",
-          "Proteção adicional contra troca de conta",
-          "Correção de abertura IndexedDB bloqueada",
-          "Registro de pendências de produção"
+          "Correção visual: animação modal somente na abertura, sem reinício em atualizações internas",
+          "Remoção de reflow forçado na abertura",
+          "Limpeza da animação ao fechar"
         ]
       },
       "componentStyles": [
@@ -4427,17 +4425,22 @@
         }
 
         const box = document.getElementById('modalBox');
-        box.style.transform = '';
-        box.classList.remove('modal-float-enter');
-        void box.offsetWidth;
-        box.classList.add('modal-float-enter');
-        document.getElementById('modalOverlay').classList.remove('hidden');
+        const overlay = document.getElementById('modalOverlay');
+        if (overlay.classList.contains('hidden')) {
+          box.style.transform = '';
+          box.classList.remove('modal-float-enter');
+          overlay.classList.remove('hidden');
+          box.classList.add('modal-float-enter');
+        }
       }
 
       function closeModal() {
         const box = document.getElementById('modalBox');
-        if (box) box.style.transform = '';
         document.getElementById('modalOverlay').classList.add('hidden');
+        if (box) {
+          box.style.transform = '';
+          box.classList.remove('modal-float-enter');
+        }
       }
 
       function bindModalGestures() {
