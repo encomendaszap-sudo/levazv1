@@ -1184,11 +1184,11 @@
         }
       ],
       "release": {
-        "version": "1.0.69",
+        "version": "1.0.70",
         "changes": [
-          "Biblioteca SVG local centralizada e ícones padronizados",
-          "Ícones de navegação, mapa, serviços, veículos e favoritos unificados",
-          "Ícones sem dependência de CDN, com cores e tamanhos herdados"
+          "Seleção de veículos em cartões horizontais com preço e capacidade",
+          "Campos de encomenda acessíveis com rótulos, exemplos e sugestões rápidas",
+          "Seleção de veículo sem reconstruir formulário ou perder posição"
         ]
       },
       "componentStyles": [
@@ -1853,6 +1853,32 @@
 .levaz-address-row button {width:40px;height:40px}
 .levaz-address-list h3 {margin:7px 0 2px;font-size:11px}
 .levaz-address-list button.levaz-compact-result {padding-top:5px;padding-bottom:5px;min-height:44px}
+ .levaz-cargo{padding:12px 2px 16px;display:grid;gap:20px;color:#f8fafc}
+.levaz-cargo h3{font-size:16px;font-weight:700;margin:0 0 5px}
+.cargo-help{font-size:12px;line-height:1.5;color:#94a3b8;margin:4px 0 9px}
+.cargo-vehicles{display:grid;gap:8px}
+.cargo-vehicle{display:grid;grid-template-columns:48px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;padding:12px 10px;text-align:left;border:1px solid #334155;border-radius:14px;background:#1e293b}
+.cargo-vehicle[aria-pressed=true]{border-color:#38bdf8;background:#123047}
+.cargo-vehicle-icon{display:grid;place-items:center;width:48px;height:48px;border-radius:12px;background:#0f172a;color:#7dd3fc}
+.cargo-vehicle-info,.cargo-vehicle-price{display:grid;gap:3px}
+.cargo-vehicle-info strong{font-size:16px;line-height:1.25}
+.cargo-vehicle-info small{font-size:13px;color:#cbd5e1;font-weight:500}
+.cargo-vehicle-info>span{font-size:12px;color:#cbd5e1;line-height:1.35}
+.cargo-vehicle-price{justify-items:end;color:#6ee7b7;font-size:15px;white-space:nowrap}
+.cargo-radio{width:20px;height:20px;border:1px solid #64748b;border-radius:50%;display:grid;place-items:center;color:transparent}
+.cargo-vehicle[aria-pressed=true] .cargo-radio{background:#38bdf8;color:#082f49;border-color:#38bdf8}
+.cargo-fields{display:grid;gap:16px}
+.cargo-field label{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:14px;font-weight:600;color:#f1f5f9;margin-bottom:7px}
+.cargo-field label svg{color:#7dd3fc}
+.cargo-field label small{font-size:11px;font-weight:500;color:#94a3b8;margin-left:auto}
+.cargo-field label small.required{color:#fbbf24}
+.cargo-field input,.cargo-field textarea{display:block;width:100%;min-height:48px;padding:12px;border:1px solid #475569;border-radius:12px;background:#1e293b;color:#fff;font-size:16px;line-height:1.4}
+.cargo-field textarea{resize:vertical;min-height:100px}
+.cargo-field input:focus,.cargo-field textarea:focus,.cargo-vehicle:focus-visible,.cargo-chips button:focus-visible{outline:2px solid #38bdf8;outline-offset:2px}
+.cargo-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.cargo-chips button{padding:8px 12px;border:1px solid #475569;border-radius:20px;color:#cbd5e1;font-size:12px;min-height:36px}
+.cargo-chips button[aria-pressed=true]{border-color:#38bdf8;background:#123047;color:#e0f2fe}
+@media(max-width:340px){.cargo-vehicle{grid-template-columns:36px minmax(0,1fr) auto;gap:6px;padding:10px 6px}.cargo-vehicle-icon{width:36px;height:40px}.cargo-vehicle-price{font-size:13px}}
 </style>
 </head>
 <body class="w-screen h-screen overflow-hidden bg-slate-950">
@@ -3814,11 +3840,11 @@
           bodyHtml = renderTemplate('tpl-transport-addresses', {slot0: escapeHtml(f.originText), slot1: escapeHtml(f.destText), slot2: svgIcon('search', 'w-4 h-4'), slot3: thirdHtml});
           footerHtml = renderTemplate('tpl-transport-footer-2', {});
         } else if(f.step===3) {
-          const sizes={moto:['Pequeno','Moto','Até 40 × 30 × 30 cm · 8 kg'],carro:['Médio','Carro','Até 80 × 60 × 50 cm · 25 kg'],van:['Grande','Van','Até 150 × 100 × 100 cm · 100 kg']};
-          bodyHtml='<div class="space-y-3"><div class="text-xs text-slate-400">Tamanho da encomenda · limites indicativos</div><div class="grid grid-cols-3 gap-2">'+Object.values(VEHICLES).map(v=>{
+          const sizes={moto:['Pequeno','Moto','40 × 30 × 30 cm','8 kg'],carro:['Médio','Carro','80 × 60 × 50 cm','25 kg'],van:['Grande','Van','150 × 100 × 100 cm','100 kg']};
+          bodyHtml='<div class="levaz-cargo"><section><h3>Qual o tamanho da encomenda?</h3><p class="cargo-help">Escolha o veículo conforme o tamanho e peso.</p><div class="cargo-vehicles" role="group" aria-label="Tamanho da encomenda">'+Object.values(VEHICLES).map(v=>{
             const s=sizes[v.id], selected=f.vehicle===v.id;
-            return '<button type="button" aria-pressed="'+selected+'" onclick="RotaApp.setVehicle(\''+v.id+'\')" class="rounded-xl border p-2 text-left '+(selected?'border-sky-400 bg-sky-950/60':'border-slate-700 bg-slate-800')+'"><span class="text-sky-300">'+svgIcon(v.kind,'w-6 h-6')+'</span><span class="block text-sm font-bold text-white">'+s[0]+'</span><span class="block text-xs text-slate-300">'+s[1]+'</span><span class="block text-[10px] text-slate-400 mt-1">'+s[2]+'</span><span class="block text-sm font-bold text-emerald-300 mt-1">'+v.price.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+'</span></button>';
-          }).join('')+'</div><label class="block text-xs font-semibold text-slate-300">Mercadoria (opcional)<input list="flowCargoOptions" maxlength="120" value="'+escapeHtml(f.item)+'" oninput="RotaApp._setFlowField(\'item\',this.value)" placeholder="Ex.: documentos, roupas, peças" class="block w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 mt-1 text-sm text-white"><datalist id="flowCargoOptions"><option value="Documentos"><option value="Roupas"><option value="Peças"><option value="Compras"><option value="Caixas"></datalist></label><label class="block text-xs font-semibold text-slate-300">Nome do responsável *<input id="flowResponsible" required maxlength="120" value="'+escapeHtml(f.responsible)+'" oninput="RotaApp._setFlowField(\'responsible\',this.value)" placeholder="Nome de quem estará no local" class="block w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 mt-1 text-sm text-white"><span class="block font-normal text-slate-400 mt-1">Pessoa que estará no local para receber ou entregar a encomenda.</span></label><label class="block text-xs font-semibold text-slate-300">Instruções para o motorista *<textarea id="flowDriverNotes" required maxlength="1000" rows="3" oninput="RotaApp._setFlowField(\'driverNotes\',this.value)" placeholder="Ex.: procurar João na recepção, portão azul, tocar interfone 02." class="block w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 mt-1 text-sm text-white">'+escapeHtml(f.driverNotes)+'</textarea></label></div>';
+            return '<button type="button" data-cargo-vehicle="'+v.id+'" aria-pressed="'+selected+'" onclick="RotaApp.setVehicle(\''+v.id+'\')" class="cargo-vehicle"><span class="cargo-vehicle-icon">'+svgIcon(v.kind,'w-8 h-8')+'</span><span class="cargo-vehicle-info"><strong>'+s[0]+' <small>· '+s[1]+'</small></strong><span>Até '+s[2]+'</span><span>Até '+s[3]+'</span></span><span class="cargo-vehicle-price"><strong>'+v.price.toLocaleString('pt-BR',{style:'currency',currency:'BRL'})+'</strong><span class="cargo-radio">'+svgIcon('check','w-3.5 h-3.5')+'</span></span></button>';
+          }).join('')+'</div><p class="cargo-help">Limites indicativos de capacidade.</p></section><section class="cargo-fields"><h3>Informações para o transporte</h3><div class="cargo-field"><label for="flowCargoItem">'+svgIcon('box','w-5 h-5')+' O que vamos transportar? <small>Opcional</small></label><input id="flowCargoItem" list="flowCargoOptions" maxlength="120" value="'+escapeHtml(f.item)+'" oninput="RotaApp._setFlowField(\'item\',this.value)" placeholder="Selecione ou digite a mercadoria"><datalist id="flowCargoOptions"><option value="Documentos"><option value="Roupas"><option value="Peças"><option value="Compras"><option value="Caixas"></datalist><div class="cargo-chips">'+['Documentos','Roupas','Peças','Compras','Caixas'].map(x=>'<button type="button" data-cargo-item="'+x+'" aria-pressed="'+(f.item===x)+'" onclick="RotaApp._setFlowField(\'item\',this.dataset.cargoItem);document.getElementById(\'flowCargoItem\').value=this.dataset.cargoItem">'+x+'</button>').join('')+'</div></div><div class="cargo-field"><label for="flowResponsible">'+svgIcon('user','w-5 h-5')+' Nome do responsável <small class="required">Obrigatório</small></label><p class="cargo-help" id="cargoResponsibleHelp">Quem estará no local para entregar ou receber a encomenda?</p><input id="flowResponsible" aria-describedby="cargoResponsibleHelp" required maxlength="120" value="'+escapeHtml(f.responsible)+'" oninput="RotaApp._setFlowField(\'responsible\',this.value)" placeholder="Ex.: Maria Silva" autocomplete="off"></div><div class="cargo-field"><label for="flowDriverNotes">'+svgIcon('list','w-5 h-5')+' Instruções ao motorista <small class="required">Obrigatório</small></label><p class="cargo-help" id="cargoNotesHelp">Como encontrar o local e com quem falar?</p><textarea id="flowDriverNotes" aria-describedby="cargoNotesHelp" required maxlength="1000" rows="3" oninput="RotaApp._setFlowField(\'driverNotes\',this.value)" placeholder="Ex.: portão azul, tocar interfone 02, procurar João na recepção.">'+escapeHtml(f.driverNotes)+'</textarea></div></section></div>';
           footerHtml='<div class="flex gap-2"><button type="button" onclick="RotaApp.goFlowStep(2)" class="rpg-btn rpg-btn-dark px-4 py-3" aria-label="Voltar"><svg class="w-4 h-4 inline-block align-middle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-back"></use></svg></button><button type="button" onclick="RotaApp.goFlowStep(4)" class="rpg-btn rpg-btn-cyan flex-1 py-3 text-sm">Avançar <svg class="w-4 h-4 inline-block align-middle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-next"></use></svg></button></div>';
         } else {
           const v=VEHICLES[f.vehicle];
@@ -3900,6 +3926,7 @@
         if (!['item', 'responsible', 'driverNotes', 'originText', 'destText', 'thirdText'].includes(key) || typeof val !== 'string') return;
         if (state.flow[key] === val) return;
         state.flow[key] = val;
+        if(key==='item')document.querySelectorAll('[data-cargo-item]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.cargoItem===val)));
         if (['originText','destText','thirdText'].includes(key)) { state.flow[key.replace('Text', 'LatLng')] = null; flowSearchSequence++; flowSearchResults=[]; renderFlowAddressHistory(); }
       }
 
@@ -4036,6 +4063,7 @@
       function setVehicle(vId) {
         if (typeof vId !== 'string' || !Object.prototype.hasOwnProperty.call(VEHICLES, vId)) return;
         state.flow.vehicle = vId;
+        if(state.flow.step===3){document.querySelectorAll('[data-cargo-vehicle]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.cargoVehicle===vId)));return;}
         openDeliveryFlow();
       }
 
