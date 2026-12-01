@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.139",
+        "version": "1.0.140",
         "changes": [
+          "Botão único de navegação com seta seletora integrada",
           "Preferência persistente de navegação Google Maps ou Waze",
           "Marcador de coleta após aceitar pedido, com detalhes e navegação",
           "Oferta do motorista sem classificação redundante de coleta ou entrega",
@@ -2178,8 +2179,8 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 #driverPickupMarker::after{content:'';position:absolute;left:50%;top:100%;width:10px;height:10px;background:#0f172a;border-right:2px solid #38bdf8;border-bottom:2px solid #38bdf8;transform:translate(-50%,-5px) rotate(45deg)}
 .pickup-pin{width:34px;height:34px;border-radius:10px;background:#0284c7;display:grid;place-items:center;flex:none}.pickup-pin svg{width:22px;height:22px}.pickup-copy{min-width:0}.pickup-copy small,.pickup-copy strong{display:block}.pickup-copy small{font-size:10px;color:#7dd3fc;font-weight:800}.pickup-copy strong{font-size:13px;line-height:1.2;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #driverOfferCard .offer-navigate{display:flex;align-items:center;justify-content:center;gap:8px;background:#0369a1;color:white;border-radius:10px;min-height:48px;font-size:18px;font-weight:800}#driverOfferCard .offer-navigate svg{width:22px;height:22px}
-#driverOfferCard .offer-nav-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(104px,36%);gap:7px;align-items:stretch}
-#driverOfferCard .offer-nav-select{width:100%;min-width:0;min-height:48px;padding:6px;border:1px solid #64748b;border-radius:10px;background:#24364b;color:#f8fafc;font-size:13px;font-weight:700;color-scheme:dark}
+#driverOfferCard .offer-nav-row{display:grid;grid-template-columns:minmax(0,1fr) 52px;gap:0;align-items:stretch;background:#0369a1;border-radius:10px;overflow:hidden} #driverOfferCard .offer-nav-row .offer-navigate{border-radius:0;font-size:clamp(14px,4vw,18px);padding:8px;min-height:54px} #driverOfferCard .offer-nav-picker{position:relative;display:grid;place-items:center;border-left:1px solid #ffffff55;color:white} #driverOfferCard .offer-nav-picker svg{width:22px;height:22px;pointer-events:none}
+#driverOfferCard .offer-nav-select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:16px} #driverOfferCard .offer-nav-picker:focus-within{outline:2px solid #7dd3fc;outline-offset:-3px}
 #driverOfferCard .offer-nav-select:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
 .driver-role-active #roleSwitch{width:56px;height:56px}
 .driver-role-active #roleSwitch svg{width:28px;height:28px}
@@ -6373,10 +6374,10 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         const nav=document.createElement('button');nav.type='button';nav.className='offer-navigate';
         const select=document.createElement('select');select.className='offer-nav-select';select.setAttribute('aria-label','Aplicativo de navegação');select.innerHTML='<option value="google">Google Maps</option><option value="waze">Waze</option>';
         let provider='google';try{if(localStorage.getItem('levaz.driver.navigation')==='waze')provider='waze';}catch(_){}select.value=provider;
-        const refreshNav=()=>{nav.innerHTML=svgIcon('route')+' Navegar';nav.setAttribute('aria-label','Navegar pelo '+(select.value==='waze'?'Waze':'Google Maps'));};refreshNav();
+        const refreshNav=()=>{const label=select.value==='waze'?'Navegar pelo Waze':'Navegar pelo Google Maps';nav.innerHTML=svgIcon('route')+' <span>'+label+'</span>';nav.setAttribute('aria-label',label);};refreshNav();
         select.onchange=()=>{try{localStorage.setItem('levaz.driver.navigation',select.value);}catch(_){}refreshNav();};
         nav.onclick=()=>{const coords=encodeURIComponent(o.pickup.join(','));const url=select.value==='waze'?'https://waze.com/ul?ll='+coords+'&navigate=yes':'https://www.google.com/maps/dir/?api=1&destination='+coords+'&travelmode=driving&dir_action=navigate';window.open(url,'_blank','noopener,noreferrer');};
-        navRow.append(nav,select);action.before(navRow);
+        const picker=document.createElement('div');picker.className='offer-nav-picker';picker.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';picker.append(select);navRow.append(nav,picker);action.before(navRow);
         card.querySelector(':scope > small').textContent='Pedido simulado · sem integração com servidor';document.body.appendChild(card);
       }
       function fitDriverOffer(){
