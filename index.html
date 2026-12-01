@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.121",
+        "version": "1.0.122",
         "changes": [
+          "Suavização GPS adaptativa com velocidade contínua e filtro de ruído visual",
           "Versão visível no canto superior esquerdo do mapa",
           "Centralização inicial por GPS e interpolação suave do marcador",
           "Barra superior simplificada com avatar de acesso ao perfil",
@@ -3979,9 +3980,32 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       let markerMotion=null;
       function visualGpsPosition(now=performance.now()){
         if(!markerMotion)return state.userLatLng;
-        const t=Math.max(0,Math.min(1,(now-markerMotion.start)/markerMotion.duration));
-        const eased=t*t*(3-2*t);
-        return markerMotion.from.map((v,i)=>v+(markerMotion.to[i]-v)*eased);
+        const m=markerMotion,dt=Math.max(0,Math.min(0.1,(now-m.last)/1000));
+        m.last=now;
+        if(dt>0){
+          const omega=4.6/Math.max(.35,m.period);
+          const decay=Math.exp(-omega*dt);
+          for(let i=0;i<2;i++){
+            const error=m.position[i]-m.target[i],v=m.velocity[i],c=v+omega*error;
+            m.position[i]=m.target[i]+(error+c*dt)*decay;
+            m.velocity[i]=(v-omega*c*dt)*decay;
+          }
+        }
+        return m.position;
+      }
+      function updateVisualGps(coords,pos,now,interval){
+        if(!markerMotion||!state.hasRealLocation||interval>15000){
+          markerMotion={position:[...coords],target:[...coords],velocity:[0,0],last:now,period:1};return;
+        }
+        visualGpsPosition(now);
+        const m=markerMotion,delta=distanceMeters(m.target,coords),accuracy=pos.coords.accuracy;
+        const speed=pos.coords.speed;
+        const stationary=Number.isFinite(speed)&&speed<0.5;
+        const deadband=stationary?Math.min(12,Math.max(2,accuracy*.35)):Number.isFinite(speed)&&speed>=0.5?0:Math.min(5,accuracy*.15);
+        if(delta<=deadband)return;
+        const gain=accuracy>40?.45:accuracy>15?.72:1;
+        m.target=m.target.map((v,i)=>v+(coords[i]-v)*gain);
+        m.period=Math.max(.55,Math.min(3.5,m.period*.65+Math.max(.15,interval/1000)*.35));
       }
       function centerMapOnEntry(){
         initialGpsCenterPending=true;
@@ -4001,9 +4025,8 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         if (!Number.isFinite(pos.coords.accuracy) || pos.coords.accuracy < 0) return false;
         if (Number.isFinite(pos.timestamp) && pos.timestamp < state.gpsTimestamp) return false;
         const now=performance.now(),previousTimestamp=state.gpsTimestamp;
-        const from=state.hasRealLocation?visualGpsPosition(now):coords;
         const interval=Number.isFinite(pos.timestamp)&&previousTimestamp>0?pos.timestamp-previousTimestamp:1000;
-        markerMotion={from:[...from],to:[...coords],start:now,duration:Math.max(250,Math.min(1800,interval*0.85))};
+        updateVisualGps(coords,pos,now,interval);
         state.gpsTimestamp = Number.isFinite(pos.timestamp) ? pos.timestamp : Date.now();
         state.gpsAccuracy = pos.coords.accuracy;
         state.userLatLng = coords;
