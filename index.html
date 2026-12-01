@@ -1184,11 +1184,11 @@
         }
       ],
       "release": {
-        "version": "1.0.65",
+        "version": "1.0.66",
         "changes": [
-          "Etapa de endereços sem cabeçalho e com maior densidade visual",
-          "Campos e listas compactos, textos reduzidos",
-          "Rodapé reduzido com navegação preservada"
+          "Cabeçalho compacto com identidade visual do serviço",
+          "Foco automático conforme coleta, entrega ou troca",
+          "Avanço para endereço pendente e validação GPS atualizada"
         ]
       },
       "componentStyles": [
@@ -1838,7 +1838,10 @@
 .levaz-address-list {min-width:0}
 .levaz-address-list h3 {font-size:12px;font-weight:700;color:#94a3b8;margin:18px 0 5px}
 .levaz-address-list button:focus-visible,.levaz-address-row button:focus-visible {outline:2px solid #38bdf8;outline-offset:2px}
-#modalOverlay.levaz-fullscreen #modalDragHeader {display:none}
+#modalOverlay.levaz-fullscreen #modalDragHeader {display:flex;padding:6px 10px;min-height:40px;background:#111e30;border-bottom:1px solid #334155}
+#modalOverlay.levaz-fullscreen #modalHeading {font-size:13px;letter-spacing:.015em}
+#modalOverlay.levaz-fullscreen #modalDragHeader button {min-width:36px;min-height:32px}
+#modalOverlay.levaz-fullscreen #modalEmoji {display:grid;place-items:center;width:28px;height:28px;border-radius:8px;background:#1e293b}
 #modalOverlay.levaz-fullscreen #modalContent {padding:0 10px 4px}
 #modalOverlay.levaz-fullscreen #modalContent > :not([hidden]) ~ :not([hidden]) {margin-top:0}
 #modalOverlay.levaz-fullscreen #modalBottom {padding:6px 10px}
@@ -3805,7 +3808,7 @@
 
         const stepTitles = {
           1: 'Escolha o serviço',
-          2: 'Definir endereços',
+          2: f.type + ' · Endereços',
           3: 'Coleta e Entrega • Passo 3 de 3'
         };
 
@@ -3841,7 +3844,7 @@
         }
 
         openModal({
-          iconKind: 'box',
+          iconKind: f.step === 2 ? MISSION_META[f.type].icon : 'box',
           title: stepTitles[f.step] || 'Coleta e Entrega',
           body: bodyHtml,
           footer: footerHtml,
@@ -3895,9 +3898,10 @@
         state.flow[flowAddressTarget+'Text']=x.label;
         state.flow[flowAddressTarget+'LatLng']=[...x.coords];
         rememberFlowAddress(x);
-        if(flowAddressTarget==='origin') flowAddressTarget='dest';
-        else if(flowAddressTarget==='dest' && state.flow.type==='Troca') flowAddressTarget='third';
+        const next=['origin','dest',...(state.flow.type==='Troca'?['third']:[])].find(k=>!state.flow[k+'Text'].trim() || (!validCoordinates(state.flow[k+'LatLng']) && state.flow[k+'Text']!=='Minha localização atual'));
+        if(next)flowAddressTarget=next;
         openDeliveryFlow();
+        if(next)focusActiveFlowInput();
       }
       function toggleFlowAddressFavorite(index) {
         const list=readFlowAddresses();
@@ -3918,16 +3922,44 @@
         if (key !== 'item') { state.flow[key.replace('Text', 'LatLng')] = null; flowSearchSequence++; flowSearchResults=[]; renderFlowAddressHistory(); }
       }
 
+      function focusActiveFlowInput() {
+        const id={origin:'flowOriginInput',dest:'flowDestInput',third:'flowThirdInput'}[flowAddressTarget];
+        const input=document.getElementById(id);
+        if(!input || state.flow.step!==2)return;
+        input.focus({preventScroll:true});
+        if(input.value)input.select();
+      }
       function setFlowType(type) {
         if (!['Coleta', 'Entrega', 'Troca'].includes(type)) return;
-        state.flow.type = type;
-        state.flow.item = '';
-        flowAddressTarget = type === 'Coleta' ? 'origin' : 'dest';
+        const f=state.flow;
+        const previous=f.type;
+        f.type=type;
+        f.item='';
+        if(type==='Coleta'){
+          if(f.originText==='Minha localização atual' || !f.originText.trim()){
+            f.originText='';f.originLatLng=null;
+          }
+          if(!f.destText.trim() || (previous!=='Coleta' && f.destText==='Minha localização atual')){
+            f.destText='Minha localização atual';f.destLatLng=state.hasRealLocation?[...state.userLatLng]:null;
+          }
+          flowAddressTarget='origin';
+        }else{
+          if(!f.originText.trim() || (previous==='Coleta' && f.destText==='Minha localização atual')){
+            if(previous==='Coleta' && f.originText.trim() && f.originText!=='Minha localização atual'){
+              f.destText=f.originText;f.destLatLng=f.originLatLng;
+            }
+            f.originText='Minha localização atual';f.originLatLng=state.hasRealLocation?[...state.userLatLng]:null;
+          }
+          if(f.destText==='Minha localização atual'){f.destText='';f.destLatLng=null;}
+          flowAddressTarget=type==='Troca'&&!validCoordinates(f.originLatLng)&&f.originText!=='Minha localização atual'?'origin':type==='Troca'&&validCoordinates(f.destLatLng)&&!validCoordinates(f.thirdLatLng)?'third':'dest';
+        }
         goFlowStep(2);
+        focusActiveFlowInput();
       }
 
       function validateFlowAddresses() {
         const f = state.flow;
+        for(const field of ['origin','dest','third']) if(f[field+'Text']==='Minha localização atual') f[field+'LatLng']=state.hasRealLocation?[...state.userLatLng]:null;
         if (!f.originText.trim() || !validCoordinates(f.originLatLng) ||
             (f.originText === 'Minha localização atual' && !state.hasRealLocation)) return 'Confirme o endereço de coleta';
         if (!f.destText.trim() || !validCoordinates(f.destLatLng)) return 'Confirme o endereço de entrega';
@@ -3964,9 +3996,10 @@
         state.flow[field+'LatLng']=[...x.coords];
         flowSearchSequence++;
         flowSearchResults=[];
-        if(field==='origin') flowAddressTarget='dest';
-        else if(field==='dest' && state.flow.type==='Troca') flowAddressTarget='third';
+        const next=['origin','dest',...(state.flow.type==='Troca'?['third']:[])].find(k=>!state.flow[k+'Text'].trim() || (!validCoordinates(state.flow[k+'LatLng']) && state.flow[k+'Text']!=='Minha localização atual'));
+        if(next)flowAddressTarget=next;
         openDeliveryFlow();
+        if(next)focusActiveFlowInput();
       }
       async function searchFlowField(field) {
         if (!['origin','dest','third'].includes(field)) return;
