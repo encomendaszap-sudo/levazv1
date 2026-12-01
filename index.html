@@ -618,7 +618,8 @@
             "createMemoryStorageAdapter",
             "openCoreStorage",
             "createCoreEventEngine",
-            "createCoreOutbox"
+            "createCoreOutbox",
+            "createCoreSync"
           ],
           "functionCallCandidates": [
             "JS.HUD"
@@ -633,7 +634,8 @@
             "createMemoryStorageAdapter",
             "openCoreStorage",
             "createCoreEventEngine",
-            "createCoreOutbox"
+            "createCoreOutbox",
+            "createCoreSync"
           ],
           "stateFieldReferences": [
             "hasRealLocation",
@@ -1170,13 +1172,13 @@
         }
       ],
       "release": {
-        "version": "1.0.48",
+        "version": "1.0.49",
         "changes": [
-          "Fila persistente Outbox",
-          "Isolamento por instalação, usuário e empresa",
-          "Reenvio com identificador original",
-          "Ordenação causal por entidade",
-          "Registro de confirmações e bloqueio de conflitos"
+          "Motor universal de sincronização",
+          "Envio em lote e validação de respostas",
+          "Recepção paginada com cursor persistente",
+          "Recuo exponencial após falhas",
+          "Proteção contra ciclos simultâneos na mesma instância"
         ]
       },
       "componentStyles": [
@@ -1202,7 +1204,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 126,
+        "functionCount": 127,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1422,6 +1424,23 @@
             "conflict resolution",
             "cross-entity dependencies",
             "retry scheduling"
+          ]
+        },
+        "sync": {
+          "factory": "createCoreSync",
+          "transport": "injected push(commands), pull(cursor); authenticated logical server validation required",
+          "batch": 50,
+          "pullPageLimit": 10,
+          "retry": "exponential backoff with jitter; caller schedules retries",
+          "cursor": "events committed before cursor; replay on crash",
+          "pending": [
+            "atomic acknowledgement and projection",
+            "cross-tab locking",
+            "automatic scheduler",
+            "real transport",
+            "retryable outcome backoff",
+            "snapshot recovery",
+            "native IndexedDB tests"
           ]
         }
       }
@@ -4035,6 +4054,51 @@
               return row;
             });
           }
+        });
+      }
+
+      // Transport is injected and must authenticate and validate logical server identity.
+      function createCoreSync({adapter,outbox,engine,transport,identity}) {
+        const scope=JSON.stringify(['sync',identity.installationId,identity.userId,identity.tenantId]);
+        let running=null, failures=0, nextAttempt=0;
+        async function cycle() {
+          if(!adapter.durable||!outbox.durable)throw Error('Sincronização exige persistência');
+          const pending=await outbox.pending(50);
+          if(pending.length){
+            const commands=pending.map(r=>r.command);
+            const outcomes=await transport.push(commands);
+            if(!Array.isArray(outcomes)||outcomes.length!==commands.length)throw Error('Confirmações incompletas');
+            const ids=new Set(commands.map(c=>c.eventId));
+            for(const o of outcomes){
+              if(!o||!ids.delete(o.commandId)||!['accepted','duplicate','conflict','rejected','retryable'].includes(o.status))throw Error('Confirmação inválida');
+            }
+            for(const o of outcomes)await outbox.recordOutcome(o.commandId,o);
+          }
+          let cursor=await adapter.transaction(tx=>tx.get(scope,'cursor'));
+          cursor=cursor?.value??null;
+          let received=0, hasMore=false;
+          for(let page=0;page<10;page++){
+            const result=await transport.pull(cursor);
+            if(!result||!Array.isArray(result.events)||result.events.length>200||typeof result.cursor!=='string'||!result.cursor||typeof result.hasMore!=='boolean'||(result.hasMore&&result.cursor===cursor))throw Error('Página de eventos inválida');
+            // Persist events first; a crash before cursor write safely replays the page.
+            const applied=await engine.apply(result.events,identity.tenantId);
+            await adapter.transaction(tx=>tx.put(scope,'cursor',{value:result.cursor}));
+            cursor=result.cursor;received+=applied.applied;hasMore=result.hasMore;
+            if(!hasMore)break;
+          }
+          return {sent:pending.length,received,hasMore};
+        }
+        return Object.freeze({
+          syncOnce(){
+            if(running)return running;
+            if(Date.now()<nextAttempt)return Promise.resolve({deferred:true,nextAttempt});
+            running=cycle().then(result=>{failures=0;nextAttempt=0;return result;},error=>{
+              failures++;nextAttempt=Date.now()+Math.min(60000,1000*2**Math.min(failures,6))+Math.floor(Math.random()*500);
+              throw error;
+            }).finally(()=>{running=null;});
+            return running;
+          },
+          status(){return {running:running!==null,failures,nextAttempt};}
         });
       }
 
