@@ -535,7 +535,9 @@
             "geocodeAddress",
             "computeRoute"
           ],
-          "functionCallCandidates": [],
+          "functionCallCandidates": [
+            "JS.HUD"
+          ],
           "publicFunctions": [],
           "internalFunctions": [
             "validCoordinates",
@@ -543,7 +545,8 @@
             "computeRoute"
           ],
           "stateFieldReferences": [
-            "anchorLatLng",
+            "hasRealLocation",
+            "routeApproximate",
             "routePoints",
             "userLatLng"
           ]
@@ -636,6 +639,7 @@
             "markerImages",
             "particles",
             "pulse",
+            "routeApproximate",
             "routePoints",
             "stores",
             "targetCamX",
@@ -696,9 +700,12 @@
           ],
           "stateFieldReferences": [
             "flow",
+            "hasRealLocation",
+            "missionStarting",
             "orders",
             "questTimer",
-            "routePoints"
+            "routePoints",
+            "userLatLng"
           ]
         },
         {
@@ -710,6 +717,7 @@
             "validCartChange"
           ],
           "functionCallCandidates": [
+            "JS.HUD",
             "JS.STORE_UI",
             "JS.MODAL",
             "JS.MISSION"
@@ -724,6 +732,9 @@
           ],
           "stateFieldReferences": [
             "cart",
+            "hasRealLocation",
+            "missionStarting",
+            "questTimer",
             "stores"
           ]
         },
@@ -1066,13 +1077,12 @@
         }
       ],
       "release": {
-        "version": "1.0.26",
+        "version": "1.0.27",
         "changes": [
-          "Validação obrigatória dos endereços antes da contratação",
-          "Remoção de destinos fictícios automáticos",
-          "Invalidação das coordenadas ao editar endereços",
-          "Bloqueio de resultados de busca desatualizados",
-          "Validação antes da tela Pix demonstrativa"
+          "Rotas partem da origem confirmada no pedido",
+          "Troca segue origem, destino e retorno",
+          "Trajeto aproximado identificado em amarelo tracejado",
+          "Bloqueio de rotas simultâneas na simulação"
         ]
       },
       "componentStyles": [
@@ -1167,13 +1177,15 @@
             "particles",
             "routePoints",
             "questTimer",
-            "toastTimer"
+            "toastTimer",
+            "routeApproximate",
+            "missionStarting"
           ],
           "transport": [
             "flow"
           ]
         },
-        "fieldCount": 50,
+        "fieldCount": 52,
         "persistence": "Camera center and zoom persisted locally under levaz.map.position.v1; other state remains in memory.",
         "referenceMethod": "Direct lexical state.field references; dynamic access and aliases not covered."
       }
@@ -2112,6 +2124,8 @@
         // STATE: effects
         particles: [],
         routePoints: null,
+        routeApproximate: false,
+        missionStarting: false,
         questTimer: null,
         toastTimer: null,
         // STATE: transport
@@ -3057,8 +3071,9 @@
         closeModal();
         await startMission({
           label: `${f.type}${itemLabel}`,
+          originLatLng: [...f.originLatLng],
           destLatLng: dest,
-          extraLatLng: f.type === 'Troca' ? f.thirdLatLng : null,
+          extraLatLng: f.type === 'Troca' ? [...f.thirdLatLng] : null,
           riderCall: true
         });
       }
@@ -3093,15 +3108,14 @@
         }
       }
 
-      async function computeRoute(destLatLng, extraLatLng = null) {
-        const origin = state.userLatLng || state.anchorLatLng;
+      async function computeRoute(destLatLng, extraLatLng = null, origin = state.hasRealLocation ? state.userLatLng : null) {
+        state.routeApproximate = false;
         if (!validCoordinates(origin) || !validCoordinates(destLatLng) || (extraLatLng !== null && !validCoordinates(extraLatLng))) {
           state.routePoints = null;
-          return;
+          return false;
         }
-        const points = [origin];
+        const points = [origin, destLatLng];
         if (extraLatLng) points.push(extraLatLng);
-        points.push(destLatLng);
 
         try {
           const coordsStr = points.map((p) => `${p[1]},${p[0]}`).join(';');
@@ -3111,12 +3125,15 @@
             const line = json?.routes?.[0]?.geometry?.coordinates;
             if (Array.isArray(line) && line.length > 1 && line.every(p => Array.isArray(p) && validCoordinates([p[1], p[0]]))) {
               state.routePoints = line.map(([lng, lat]) => [lat, lng]);
-              return;
+              return true;
             }
           }
         } catch (_) {}
 
         state.routePoints = points;
+        state.routeApproximate = true;
+        toast('Trajeto aproximado • rota viária indisponível');
+        return true;
       }
 
       // LEVAZ MODULE: JS.GEO_SERVICES | END
@@ -3328,7 +3345,8 @@
         ctx.lineWidth = 9;
         ctx.stroke();
 
-        ctx.strokeStyle = '#38bdf8';
+        ctx.strokeStyle = state.routeApproximate ? '#fbbf24' : '#38bdf8';
+        if (state.routeApproximate) ctx.setLineDash([8, 8]);
         ctx.lineWidth = 5;
         ctx.stroke();
         ctx.restore();
@@ -3885,9 +3903,13 @@
       // LEVAZ MODULE: JS.MAP_EVENTS | END
       // LEVAZ MODULE: JS.MISSION | BEGIN
       // ---------------- EXECUÇÃO SIMULADA DE PEDIDOS ----------------
-      async function startMission({ label, destLatLng, extraLatLng = null, riderCall = false }) {
-        clearInterval(state.questTimer);
-        await computeRoute(destLatLng, extraLatLng);
+      async function startMission({ label, destLatLng, extraLatLng = null, originLatLng = state.hasRealLocation ? state.userLatLng : null, riderCall = false }) {
+        if (state.missionStarting || state.questTimer !== null) { toast('Já existe uma rota em andamento'); return; }
+        state.missionStarting = true;
+        let ready;
+        try { ready = await computeRoute(destLatLng, extraLatLng, originLatLng); }
+        finally { state.missionStarting = false; }
+        if (!ready) { toast('Localização de origem ou destino inválida'); return; }
 
         const orderId = `PED-${Math.floor(105 + Math.random() * 890)}`;
         const now = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
@@ -3912,7 +3934,7 @@
           badge.classList.remove('hidden');
         }
 
-        const worldDest = latLngToWorld(destLatLng);
+        const worldDest = latLngToWorld(extraLatLng || destLatLng);
         addParticles(worldDest.x, worldDest.y, '#34d399', 18);
 
         state.questTimer = setInterval(() => {
@@ -3922,6 +3944,7 @@
             toast(stages[stepIdx]);
           } else {
             clearInterval(state.questTimer);
+            state.questTimer = null;
             newOrder.status = 'Concluído';
             rewardPlayer(25, 35);
             state.routePoints = null;
@@ -3962,6 +3985,7 @@
       async function sendStoreOrder(storeId) {
         const store = state.stores.find((s) => s.id === storeId);
         if (!store) return;
+        if (!state.hasRealLocation || state.missionStarting || state.questTimer !== null) { toast('Aguarde a localização ou a conclusão da rota atual'); return; }
         const count = Object.values(state.cart[store.id] || {}).reduce((a, b) => a + b, 0);
         state.cart[store.id] = {};
         closeStoreProfile();
