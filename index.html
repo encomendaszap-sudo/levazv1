@@ -590,11 +590,11 @@
         }
       ],
       "release": {
-        "version": "1.0.7",
+        "version": "1.0.8",
         "changes": [
-          "Centralização de 13 tokens CSS",
-          "Cores, superfícies, bordas, sombras e animações reutilizáveis",
-          "Preservação dos valores visuais originais"
+          "Consolidação de estilos comuns dos quatro botões",
+          "Remoção de declarações CSS repetidas",
+          "Preservação das variantes e estados visuais"
         ]
       }
     }
@@ -765,13 +765,24 @@
       transform: translateY(1px) scale(0.99);
     }
 
-    .rpg-btn-cyan {
+    .rpg-btn-cyan,
+    .rpg-btn-emerald,
+    .rpg-btn-amber,
+    .rpg-btn-dark {
       background: var(--levaz-surface-glass);
-      color: var(--levaz-color-text);
-      border: 1px solid rgba(56, 189, 248, 0.65);
-      box-shadow: var(--levaz-shadow-button);
       backdrop-filter: var(--levaz-blur-button);
       -webkit-backdrop-filter: var(--levaz-blur-button);
+    }
+
+    .rpg-btn-cyan,
+    .rpg-btn-emerald,
+    .rpg-btn-amber {
+      box-shadow: var(--levaz-shadow-button);
+    }
+
+    .rpg-btn-cyan {
+      color: var(--levaz-color-text);
+      border: 1px solid rgba(56, 189, 248, 0.65);
     }
 
     .rpg-btn-cyan:hover {
@@ -779,12 +790,8 @@
     }
 
     .rpg-btn-emerald {
-      background: var(--levaz-surface-glass);
       color: var(--levaz-color-text);
       border: 1px solid rgba(16, 185, 129, 0.65);
-      box-shadow: var(--levaz-shadow-button);
-      backdrop-filter: var(--levaz-blur-button);
-      -webkit-backdrop-filter: var(--levaz-blur-button);
     }
 
     .rpg-btn-emerald:hover {
@@ -792,12 +799,8 @@
     }
 
     .rpg-btn-amber {
-      background: var(--levaz-surface-glass);
       color: #e2e8f0;
       border: 1px solid rgba(148, 163, 184, 0.35);
-      box-shadow: var(--levaz-shadow-button);
-      backdrop-filter: var(--levaz-blur-button);
-      -webkit-backdrop-filter: var(--levaz-blur-button);
     }
 
     .rpg-btn-amber:hover {
@@ -805,12 +808,9 @@
     }
 
     .rpg-btn-dark {
-      background: var(--levaz-surface-glass);
       color: #cbd5e1;
       border: 1px solid rgba(148, 163, 184, 0.24);
       box-shadow: 0 4px 10px rgba(2, 6, 23, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-      backdrop-filter: var(--levaz-blur-button);
-      -webkit-backdrop-filter: var(--levaz-blur-button);
     }
 
     .rpg-btn-dark:hover {
