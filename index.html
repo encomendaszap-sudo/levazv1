@@ -362,7 +362,8 @@
             "restoreOrders",
             "buildOrderSegments",
             "normalizeOrder",
-            "transitionOrder"
+            "transitionOrder",
+            "transitionSegment"
           ],
           "functionCallCandidates": [
             "JS.HUD",
@@ -378,7 +379,8 @@
             "restoreOrders",
             "buildOrderSegments",
             "normalizeOrder",
-            "transitionOrder"
+            "transitionOrder",
+            "transitionSegment"
           ],
           "stateFieldReferences": [
             "coins",
@@ -1092,13 +1094,13 @@
         }
       ],
       "release": {
-        "version": "1.0.29",
+        "version": "1.0.30",
         "changes": [
-          "Modelo de pedidos com múltiplos trechos sequenciais",
-          "Motor central de transições do pedido",
-          "Campos independentes de pagamento e custódia",
-          "Migração local dos pedidos anteriores",
-          "Conclusão condicionada à entrega de todos os trechos"
+          "Motor de transições dos trechos",
+          "Liberação sequencial após entrega anterior",
+          "Vínculo de motorista simulado e custódia",
+          "Registro de coleta, entrega e eventos por trecho",
+          "Simulação percorre cada etapa individualmente"
         ]
       },
       "componentStyles": [
@@ -1124,7 +1126,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 90,
+        "functionCount": 91,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -2672,6 +2674,48 @@
         return true;
       }
 
+      const SEGMENT_TRANSITIONS = Object.freeze({
+        'Aguardando liberação': ['Disponível'],
+        'Disponível': ['Aceito'],
+        'Aceito': ['A caminho da coleta'],
+        'A caminho da coleta': ['Coletado'],
+        'Coletado': ['Em trânsito'],
+        'Em trânsito': ['Aguardando recebimento'],
+        'Aguardando recebimento': ['Entregue'],
+        'Entregue': []
+      });
+
+      function transitionSegment(order, segmentId, next, driverId = null) {
+        if (!['Aprovado','Aguardando motorista','Em andamento'].includes(order.status)) return false;
+        const segment = order.segments.find(t => t.id === segmentId);
+        if (!segment || !Object.prototype.hasOwnProperty.call(SEGMENT_TRANSITIONS, segment.status) ||
+            !SEGMENT_TRANSITIONS[segment.status].includes(next)) return false;
+        if (segment.dependsOn && !order.segments.some(t => t.id === segment.dependsOn && t.status === 'Entregue')) return false;
+        if (next === 'Aceito' && (typeof driverId !== 'string' || !driverId.trim())) return false;
+        if (!['Disponível','Aceito'].includes(next) && (!segment.assignedDriverId || driverId !== segment.assignedDriverId)) return false;
+        const at = new Date().toISOString();
+        const from = segment.status;
+        if (next === 'Aceito') segment.assignedDriverId = driverId;
+        segment.status = next;
+        segment.updatedAt = at;
+        if (next === 'Coletado') {
+          segment.collectedAt = at;
+          order.custody = {type:'Motorista', holderId:segment.assignedDriverId, at, simulated:true};
+        }
+        if (next === 'Entregue') {
+          segment.deliveredAt = at;
+          order.custody = {type:'Local de entrega', holderId:null, location:segment.delivery, at, simulated:true};
+        }
+        order.events.push({kind:'Trecho', segmentId, from, to:next, at, actor:driverId || 'Simulação local'});
+        order.updatedAt = at;
+        if (next === 'Entregue') {
+          const following = order.segments.find(t => t.dependsOn === segmentId);
+          if (following) transitionSegment(order, following.id, 'Disponível');
+          else if (order.segments.every(t => t.status === 'Entregue')) transitionOrder(order, 'Concluído', 'Conclusão simulada dos trechos');
+        }
+        return true;
+      }
+
       function saveOrders() {
         try { localStorage.setItem('levaz.orders.v1', JSON.stringify(state.orders.slice(0, 200))); return true; }
         catch (_) { toast('Histórico não pôde ser salvo neste dispositivo'); return false; }
@@ -4029,42 +4073,47 @@
         };
         normalizeOrder(newOrder);
         for (const next of ['Aguardando aprovação','Aprovado','Aguardando motorista','Em andamento']) transitionOrder(newOrder, next, 'Fluxo demonstrativo');
-        if (newOrder.segments[0]) newOrder.segments[0].status = 'Em trânsito';
+        if (newOrder.segments[0]) transitionSegment(newOrder, newOrder.segments[0].id, 'Disponível');
         state.orders.unshift(newOrder);
         state.orders = state.orders.slice(0, 200);
         saveOrders();
 
         const badge = document.getElementById('activeQuestBadge');
-        const stages = riderCall
-          ? ['Chamando motoboy • 25%', 'Motoboy a caminho • 65%', 'Chegou ao destino • 100%']
-          : ['Aceito • 30%', 'Em Rota • 70%', 'Concluído • 100%'];
+        const stages = ['Aceito','A caminho da coleta','Coletado','Em trânsito','Aguardando recebimento','Entregue'];
+        let segmentIndex = 0;
         let stepIdx = 0;
-
         if (badge) {
-          badge.textContent = `${label} (${stages[0]})`;
+          badge.textContent = 'Simulação • ' + label;
           badge.classList.remove('hidden');
         }
-
         const worldDest = latLngToWorld(extraLatLng || destLatLng);
         addParticles(worldDest.x, worldDest.y, '#34d399', 18);
-
         state.questTimer = setInterval(() => {
-          stepIdx += 1;
-          if (stepIdx < stages.length) {
-            if (badge) badge.textContent = `${label} (${stages[stepIdx]})`;
-            toast(stages[stepIdx]);
-          } else {
+          const segment = newOrder.segments[segmentIndex];
+          const next = stages[stepIdx];
+          const driverId = 'SIM-' + (segmentIndex + 1);
+          if (!segment || !transitionSegment(newOrder, segment.id, next, driverId)) {
             clearInterval(state.questTimer);
             state.questTimer = null;
-            newOrder.segments.forEach(t => t.status = 'Entregue');
-            transitionOrder(newOrder, 'Concluído', 'Conclusão simulada');
+            transitionOrder(newOrder, 'Interrompido', 'Falha na sequência simulada');
             saveOrders();
+            state.routePoints = null;
+            if (badge) badge.classList.add('hidden');
+            toast('Simulação interrompida');
+            return;
+          }
+          saveOrders();
+          if (badge) badge.textContent = 'Simulação • Trecho ' + (segmentIndex + 1) + '/' + newOrder.segments.length + ' • ' + next;
+          if (++stepIdx === stages.length) { stepIdx = 0; segmentIndex++; }
+          if (newOrder.status === 'Concluído') {
+            clearInterval(state.questTimer);
+            state.questTimer = null;
             rewardPlayer(25, 35);
             state.routePoints = null;
             if (badge) badge.classList.add('hidden');
-            toast('Rota concluída • +25 XP e +35 moedas');
+            toast('Simulação concluída • +25 XP e +35 moedas');
           }
-        }, 2600);
+        }, 1300);
       }
 
       // LEVAZ MODULE: JS.MISSION | END
