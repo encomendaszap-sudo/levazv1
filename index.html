@@ -1179,7 +1179,7 @@
         }
       ],
       "release": {
-        "version": "1.0.231",
+        "version": "1.0.232",
         "changes": [
           "Avatar e setas dos marcadores agrupados padronizados com os individuais",
           "Ponta do balão agrupado alinhada à esquerda no padrão dos marcadores individuais",
@@ -3455,8 +3455,8 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
       function syncGpsFollow(){updateFollowButton();}
       function updateGpsCameraFrame(){
         if(driverNav?.manualUntil&&!driverOffer&&!state.isPanning&&state.pinchStartDist===null&&Date.now()>=driverNav.manualUntil){state.targetZoom=driverNav.manualZoom||state.targetZoom;driverNav.manualUntil=0;state.gpsFollowEnabled=true;state.gpsFollowPausedUntil=0;}const mode=gpsCameraMode(),heading=visualGpsHeading(),target=mode==='navigation'?(heading??navAngle):0;
-        navAngle+=Math.atan2(Math.sin(target-navAngle),Math.cos(target-navAngle))*(1-Math.pow(.86,state.frameScale));
-        if(mode!=='navigation'&&Math.abs(navAngle)<.005)navAngle=0;
+        const now=performance.now(),dt=navTurnTime?Math.min(.1,Math.max(0,(now-navTurnTime)/1000)):1/60;navTurnTime=now;const error=angleDelta(navAngle,target),omega=7,decay=Math.exp(-omega*dt),c=navTurnVelocity+omega*error;const nextError=(error+c*dt)*decay;navTurnVelocity=(navTurnVelocity-omega*c*dt)*decay;navAngle+=nextError-error;if(Math.abs(error)<.002&&Math.abs(navTurnVelocity)<.01){navAngle=target;navTurnVelocity=0;}
+        if(mode!=='navigation'&&Math.abs(navAngle)<.005&&Math.abs(navTurnVelocity)<.02){navAngle=0;navTurnVelocity=0;}
         state.zoom=settleCameraValue(state.zoom,state.targetZoom,.00001);
         cameraGpsFrame=state.hasRealLocation?latLngToWorld(visualGpsPosition()):null;
         if(cameraGpsFrame&&(mode==='navigation'||mode==='follow')){
@@ -4337,15 +4337,17 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
 
       let initialGpsCenterPending=false;
       let markerMotion=null;
-      let gpsHeading=null,gpsHeadingTarget=null,gpsHeadingTime=0,gpsHeadingSample=null;
+      let gpsHeading=null,gpsHeadingTarget=null,gpsHeadingTime=0,gpsHeadingSample=null,navTurnVelocity=0,navTurnTime=0;
+      function angleDelta(a,b){return Math.atan2(Math.sin(a-b),Math.cos(a-b));}
+      function setGpsHeadingTarget(angle,accuracy,speed){if(gpsHeadingTarget===null){gpsHeadingTarget=angle;return;}const delta=angleDelta(angle,gpsHeadingTarget),deadband=(Number.isFinite(speed)&&speed>4?2:5)*Math.PI/180;if(Math.abs(delta)<deadband)return;const gain=accuracy>35?.45:accuracy>20?.7:1;gpsHeadingTarget+=delta*gain;}
       function updateGpsHeading(coords,pos){
         const speed=pos.coords.speed,heading=pos.coords.heading;
-        if(Number.isFinite(speed)&&speed<0.5){if(!driverNav){gpsHeadingTarget=null;gpsHeading=null;}gpsHeadingSample=coords;return;}
-        if(Number.isFinite(heading)&&heading>=0&&heading<=360){gpsHeadingTarget=heading*Math.PI/180;gpsHeadingSample=coords;return;}
+        if(Number.isFinite(speed)&&speed<1){if(!driverNav){gpsHeadingTarget=null;gpsHeading=null;}gpsHeadingSample=coords;return;}
+        if(pos.coords.accuracy<=50&&Number.isFinite(heading)&&heading>=0&&heading<=360&&(speed==null||speed>=1)){setGpsHeadingTarget(heading*Math.PI/180,pos.coords.accuracy,speed);gpsHeadingSample=coords;return;}
         if(!gpsHeadingSample){gpsHeadingSample=coords;return;}
         if(distanceMeters(gpsHeadingSample,coords)<Math.max(5,Math.min(20,pos.coords.accuracy*.5)))return;
         const [a,b]=gpsHeadingSample.map(v=>v*Math.PI/180),[c,d]=coords.map(v=>v*Math.PI/180),dl=d-b;
-        gpsHeadingTarget=Math.atan2(Math.sin(dl)*Math.cos(c),Math.cos(a)*Math.sin(c)-Math.sin(a)*Math.cos(c)*Math.cos(dl));gpsHeadingSample=coords;
+        if(pos.coords.accuracy<=50)setGpsHeadingTarget(Math.atan2(Math.sin(dl)*Math.cos(c),Math.cos(a)*Math.sin(c)-Math.sin(a)*Math.cos(c)*Math.cos(dl)),pos.coords.accuracy,speed);gpsHeadingSample=coords;
       }
       function visualGpsHeading(now=performance.now()){
         if(gpsHeadingTarget===null)return null;
