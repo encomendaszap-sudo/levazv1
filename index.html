@@ -464,7 +464,8 @@
             "gpsQuality",
             "gpsAccuracyRadius",
             "distanceMeters",
-            "suggestMovementLocations"
+            "suggestMovementLocations",
+            "nearbyPickupOffers"
           ],
           "functionCallCandidates": [
             "JS.HUD",
@@ -485,7 +486,8 @@
             "gpsQuality",
             "gpsAccuracyRadius",
             "distanceMeters",
-            "suggestMovementLocations"
+            "suggestMovementLocations",
+            "nearbyPickupOffers"
           ],
           "stateFieldReferences": [
             "currentCityId",
@@ -1128,13 +1130,12 @@
         }
       ],
       "release": {
-        "version": "1.0.35",
+        "version": "1.0.36",
         "changes": [
-          "Distância geográfica entre coordenadas",
-          "Sugestões de coleta e entrega por proximidade",
-          "Identificação de centrais e destino final",
-          "GPS impreciso permite identificação manual",
-          "Centrais não planejadas exigem avaliação de replanejamento"
+          "Filtro de oportunidades de coleta por proximidade",
+          "Compatibilidade de veículo e disponibilidade do motorista",
+          "Exclusão de trechos bloqueados, atribuídos ou futuros",
+          "Preparação para notificações sem atribuição automática"
         ]
       },
       "componentStyles": [
@@ -1160,7 +1161,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 106,
+        "functionCount": 107,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1252,7 +1253,8 @@
         "plannedSegments": "Flexible; actual movements must be preserved",
         "handoff": "Receiving authorized driver closes previous custody; production requires atomic server authorization",
         "finalization": "Manual default; automatic and timed policies planned; confirmed final delivery required",
-        "gps": "Suggestion only: good GPS, radius 100m, manual fallback; unplanned centers require replanning; no custody mutation."
+        "gps": "Suggestion only: good GPS, radius 100m, manual fallback; unplanned centers require replanning; no custody mutation.",
+        "pickupOffers": "Local candidate filter: active driver, matching vehicle, available unassigned segment, released dependency, due schedule, good GPS, configurable radius default 1000m. Server authorization, notifications, deduplication and acceptance pending."
       },
       "centerRegistry": {
         "storage": "levaz.centers.v1",
@@ -3270,6 +3272,28 @@
           .filter(c => c.distance <= 100)
           .sort((a,b) => a.distance-b.distance);
         return result;
+      }
+
+      function nearbyPickupOffers(orders, driver, radius = 1000, now = Date.now()) {
+        if (!driver || driver.active !== true || typeof driver.id !== 'string' ||
+            !driver.id.trim() || typeof driver.vehicle !== 'string' ||
+            gpsQuality(now) !== 'good' || !validCoordinates(state.userLatLng) ||
+            !Array.isArray(orders) || !Number.isFinite(radius) || radius <= 0) return [];
+        const offers = [];
+        for (const order of orders) {
+          if (!order || !['Aprovado','Aguardando motorista','Em andamento'].includes(order.status) ||
+              !Array.isArray(order.segments)) continue;
+          for (const t of order.segments) {
+            if (t.status !== 'Disponível' || t.assignedDriverId || t.vehicle !== driver.vehicle ||
+                (t.dependsOn && !order.segments.some(p => p.id === t.dependsOn && p.status === 'Entregue'))) continue;
+            if (order.scheduledAt && (!Number.isFinite(Date.parse(order.scheduledAt)) ||
+                Date.parse(order.scheduledAt) > now)) continue;
+            const distance = distanceMeters(state.userLatLng,t.pickup?.coords);
+            if (distance <= radius) offers.push({orderId:order.id,segmentId:t.id,distance,
+              vehicle:t.vehicle,kind:t.pickup.kind || 'origem'});
+          }
+        }
+        return offers.sort((a,b)=>a.distance-b.distance);
       }
 
       function gpsQuality(now = Date.now()) {
