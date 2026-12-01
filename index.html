@@ -4,12 +4,350 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rota RPG Engine — Goiânia</title>
+  <!-- LEVAZ MANIFESTO: índice para manutenção humana e por IA -->
+  <script type="application/json" id="levaz-manifest">
+    {
+      "project": "Levaz",
+      "architecture": "single-file",
+      "schemaVersion": 1,
+      "runtime": "Vanilla JS; RotaApp closure; Canvas 2D",
+      "rules": [
+        "Localize o módulo pelo ID BEGIN/END antes de editar.",
+        "Preserve a ordem CSS, IDs DOM e API pública RotaApp.",
+        "Templates dinâmicos permanecem nas funções JS responsáveis.",
+        "Não duplique funções ou estilos; atualize este índice ao alterar módulos.",
+        "Valide sintaxe e comportamento após alterações."
+      ],
+      "dependencies": {
+        "external": [
+          "Tailwind CDN",
+          "Google Fonts",
+          "OSM/CARTO",
+          "Nominatim",
+          "OSRM",
+          "Unsplash",
+          "placehold.co"
+        ],
+        "internal": "Estado compartilhado na closure RotaApp; módulos são divisões documentais, não isolamento de execução."
+      },
+      "modules": [
+        {
+          "id": "CSS.BASE",
+          "selectors": [
+            "*",
+            "html, body"
+          ]
+        },
+        {
+          "id": "CSS.MAP",
+          "selectors": [
+            ".game-viewport",
+            "#gameCanvas",
+            "#gameCanvas:active"
+          ]
+        },
+        {
+          "id": "CSS.NAVIGATION",
+          "selectors": [
+            ".bottom-action-dock",
+            ".bottom-action-dock > *",
+            ".bottom-nav-bar",
+            ".nav-item-btn",
+            ".nav-item-btn:hover",
+            ".nav-item-btn:active",
+            ".nav-center-plus",
+            ".nav-center-plus:hover",
+            ".nav-center-plus:active"
+          ]
+        },
+        {
+          "id": "CSS.BUTTONS",
+          "selectors": [
+            ".rpg-btn",
+            ".rpg-btn:active",
+            ".rpg-btn-cyan",
+            ".rpg-btn-cyan:hover",
+            ".rpg-btn-emerald",
+            ".rpg-btn-emerald:hover",
+            ".rpg-btn-amber",
+            ".rpg-btn-amber:hover",
+            ".rpg-btn-dark",
+            ".rpg-btn-dark:hover"
+          ]
+        },
+        {
+          "id": "CSS.HUD",
+          "selectors": [
+            ".xp-bar-bg",
+            ".xp-bar-fill"
+          ]
+        },
+        {
+          "id": "CSS.SCROLL",
+          "selectors": [
+            ".custom-scroll::-webkit-scrollbar",
+            ".custom-scroll::-webkit-scrollbar-thumb"
+          ]
+        },
+        {
+          "id": "CSS.MODAL",
+          "selectors": [
+            "@keyframes modalFloatUp",
+            ".modal-float-enter"
+          ]
+        },
+        {
+          "id": "CSS.STORE_PROFILE",
+          "selectors": [
+            "@keyframes storeProfileIn",
+            ".store-profile-enter"
+          ]
+        },
+        {
+          "id": "HTML.HUD",
+          "domIds": [
+            "hudLevel",
+            "hudCoins",
+            "hudXp",
+            "hudXpBar",
+            "hudCityLabel"
+          ]
+        },
+        {
+          "id": "HTML.MAP_CONTROLS",
+          "domIds": []
+        },
+        {
+          "id": "HTML.TOAST",
+          "domIds": [
+            "gameToast"
+          ]
+        },
+        {
+          "id": "HTML.MAP",
+          "domIds": [
+            "gameCanvas"
+          ]
+        },
+        {
+          "id": "HTML.NAVIGATION",
+          "domIds": [
+            "activeQuestBadge"
+          ]
+        },
+        {
+          "id": "HTML.MODAL",
+          "domIds": [
+            "modalOverlay",
+            "modalBox",
+            "modalHandle",
+            "modalEmoji",
+            "modalHeading",
+            "modalContent",
+            "modalBottom"
+          ]
+        },
+        {
+          "id": "HTML.STORE_PROFILE",
+          "domIds": [
+            "storeProfileOverlay",
+            "storeProfileTopAvatar",
+            "storeProfileTopName",
+            "storeProfileTopHandle",
+            "storeProfileLikeTopBtn",
+            "storeProfileFavTopBtn",
+            "storeProfileScroll",
+            "storeProfileBanner",
+            "storeProfileAvatar",
+            "storeProfileStatusPill",
+            "storeProfileDistrictPill",
+            "storeProfileTitle",
+            "storeProfileMeta",
+            "storeProfileBio",
+            "storeProfileProductsCount",
+            "storeProfileSelectedCount",
+            "storeProfileProductsList",
+            "storeProfileBottomBar",
+            "storeProfileCartSummary",
+            "storeProfileCartTotal",
+            "storeProfileOrderBtn"
+          ]
+        },
+        {
+          "id": "JS.CONFIG",
+          "functions": []
+        },
+        {
+          "id": "JS.ICONS",
+          "functions": [
+            "svgIcon"
+          ]
+        },
+        {
+          "id": "JS.STATE",
+          "functions": []
+        },
+        {
+          "id": "JS.GEO_TILES",
+          "functions": [
+            "latLngToWorld",
+            "worldToLatLng",
+            "getTile",
+            "detectNearestCity"
+          ]
+        },
+        {
+          "id": "JS.HUD",
+          "functions": [
+            "updateHud",
+            "toast",
+            "addParticles",
+            "rewardPlayer"
+          ]
+        },
+        {
+          "id": "JS.STORE_DATA",
+          "functions": [
+            "createNearbyStores",
+            "loadMarkerPhoto",
+            "refreshStoresPositions"
+          ]
+        },
+        {
+          "id": "JS.CAMERA",
+          "functions": [
+            "pickTileZoom",
+            "warmupTilesAroundAnchor",
+            "scheduleTileZoomUpdate",
+            "zoom",
+            "setAnchor",
+            "focusUser",
+            "goHome"
+          ]
+        },
+        {
+          "id": "JS.ORDERS_PROFILE",
+          "functions": [
+            "openOrdersList",
+            "openProfile"
+          ]
+        },
+        {
+          "id": "JS.STORE_UI",
+          "functions": [
+            "openItemDetail",
+            "openSingleStore",
+            "closeStoreProfile",
+            "openStoreQuickCard",
+            "toggleLikeStore",
+            "toggleFavoriteStore",
+            "openStoresList"
+          ]
+        },
+        {
+          "id": "JS.GPS",
+          "functions": [
+            "recenterGoiania",
+            "focusCity",
+            "locateUser"
+          ]
+        },
+        {
+          "id": "JS.TRANSPORT",
+          "functions": [
+            "openDeliveryFlow",
+            "_setFlowField",
+            "setFlowType",
+            "goFlowStep",
+            "searchFlowField",
+            "setVehicle"
+          ]
+        },
+        {
+          "id": "JS.PIX",
+          "functions": [
+            "openPixScreen",
+            "copyPix",
+            "closePixScreen"
+          ]
+        },
+        {
+          "id": "JS.TRANSPORT_SUBMIT",
+          "functions": [
+            "finishFlow"
+          ]
+        },
+        {
+          "id": "JS.GEO_SERVICES",
+          "functions": [
+            "geocodeAddress",
+            "computeRoute"
+          ]
+        },
+        {
+          "id": "JS.MODAL",
+          "functions": [
+            "openModal",
+            "closeModal",
+            "bindModalGestures"
+          ]
+        },
+        {
+          "id": "JS.MAP_RENDER",
+          "functions": [
+            "ensureMapBuffer",
+            "drawTileLayer",
+            "drawMap",
+            "drawRoute",
+            "drawCircularPhoto",
+            "drawStores",
+            "drawUserMarker",
+            "drawParticles",
+            "renderScene",
+            "loop"
+          ]
+        },
+        {
+          "id": "JS.MAP_EVENTS",
+          "functions": [
+            "bindCanvasEvents"
+          ]
+        },
+        {
+          "id": "JS.MISSION",
+          "functions": [
+            "startMission"
+          ]
+        },
+        {
+          "id": "JS.CART",
+          "functions": [
+            "changeCartDetail",
+            "changeCart",
+            "sendStoreOrder"
+          ]
+        },
+        {
+          "id": "JS.INIT",
+          "functions": [
+            "resize",
+            "init"
+          ]
+        },
+        {
+          "id": "JS.PUBLIC_API",
+          "functions": []
+        }
+      ]
+    }
+  </script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Estilos internos: manter a aplicação em um único HTML. -->
   <style>
+    /* LEVAZ MODULE: CSS.BASE | BEGIN */
     * {
       font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
       box-sizing: border-box;
@@ -30,7 +368,9 @@
       -webkit-font-smoothing: antialiased;
     }
 
+    /* LEVAZ MODULE: CSS.BASE | END */
 
+    /* LEVAZ MODULE: CSS.MAP | BEGIN */
     .game-viewport {
       position: relative;
       width: 100vw;
@@ -50,6 +390,8 @@
       cursor: grabbing;
     }
 
+    /* LEVAZ MODULE: CSS.MAP | END */
+    /* LEVAZ MODULE: CSS.NAVIGATION | BEGIN */
     .bottom-action-dock {
       position: fixed;
       left: 0;
@@ -132,6 +474,8 @@
     }
 
 
+    /* LEVAZ MODULE: CSS.NAVIGATION | END */
+    /* LEVAZ MODULE: CSS.BUTTONS | BEGIN */
     .rpg-btn {
       border-radius: 12px;
       font-weight: 700;
@@ -198,6 +542,8 @@
       color: #f8fafc;
     }
 
+    /* LEVAZ MODULE: CSS.BUTTONS | END */
+    /* LEVAZ MODULE: CSS.HUD | BEGIN */
     .xp-bar-bg {
       height: 6px;
       width: 100%;
@@ -214,6 +560,8 @@
       transition: width 0.25s ease;
     }
 
+    /* LEVAZ MODULE: CSS.HUD | END */
+    /* LEVAZ MODULE: CSS.SCROLL | BEGIN */
     .custom-scroll::-webkit-scrollbar {
       width: 5px;
     }
@@ -223,6 +571,8 @@
       border-radius: 9999px;
     }
 
+    /* LEVAZ MODULE: CSS.SCROLL | END */
+    /* LEVAZ MODULE: CSS.MODAL | BEGIN */
     @keyframes modalFloatUp {
       from {
         opacity: 0;
@@ -238,6 +588,8 @@
       animation: modalFloatUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
 
+    /* LEVAZ MODULE: CSS.MODAL | END */
+    /* LEVAZ MODULE: CSS.STORE_PROFILE | BEGIN */
     @keyframes storeProfileIn {
       from {
         opacity: 0;
@@ -252,11 +604,13 @@
     .store-profile-enter {
       animation: storeProfileIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
+    /* LEVAZ MODULE: CSS.STORE_PROFILE | END */
   </style>
 </head>
 <body class="w-screen h-screen overflow-hidden bg-slate-950">
 
   <div class="game-viewport">
+  <!-- LEVAZ MODULE: HTML.HUD | BEGIN -->
     <!-- HUD SUPERIOR (BARRA DE APLICATIVO) -->
     <header class="fixed top-0 left-0 right-0 z-30 bg-slate-950/70 backdrop-blur-md border-b border-slate-400/20 px-3.5 py-2 flex items-center justify-between gap-2.5 shadow-sm">
       <div class="flex items-center gap-2.5 min-w-0 flex-1">
@@ -287,6 +641,8 @@
       </button>
     </header>
 
+  <!-- LEVAZ MODULE: HTML.HUD | END -->
+  <!-- LEVAZ MODULE: HTML.MAP_CONTROLS | BEGIN -->
     <!-- CONTROLES LATERAIS -->
     <aside class="fixed right-3 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-2 pointer-events-none">
       <button type="button" onclick="RotaApp.zoom(0.18)" title="Aproximar zoom" aria-label="Aproximar zoom" class="rpg-btn rpg-btn-dark pointer-events-auto w-10 h-10 flex items-center justify-center">
@@ -303,12 +659,18 @@
       </button>
     </aside>
 
+  <!-- LEVAZ MODULE: HTML.MAP_CONTROLS | END -->
+  <!-- LEVAZ MODULE: HTML.TOAST | BEGIN -->
     <!-- NOTIFICAÇÃO FLUTUANTE -->
     <div id="gameToast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-30 bg-slate-950/75 backdrop-blur-md border border-slate-400/25 text-slate-100 text-[13px] font-semibold px-4 py-2 rounded-full shadow-lg pointer-events-none whitespace-nowrap"></div>
 
+  <!-- LEVAZ MODULE: HTML.TOAST | END -->
+  <!-- LEVAZ MODULE: HTML.MAP | BEGIN -->
     <!-- CANVAS DA ENGINE -->
     <canvas id="gameCanvas"></canvas>
 
+  <!-- LEVAZ MODULE: HTML.MAP | END -->
+  <!-- LEVAZ MODULE: HTML.NAVIGATION | BEGIN -->
     <!-- DOCK INFERIOR -->
     <div class="bottom-action-dock">
       <div id="activeQuestBadge" class="hidden bg-slate-950/75 backdrop-blur-md border border-slate-400/25 text-slate-100 text-xs font-semibold px-3.5 py-1.5 rounded-full shadow"></div>
@@ -339,8 +701,10 @@
         </button>
       </nav>
     </div>
+  <!-- LEVAZ MODULE: HTML.NAVIGATION | END -->
   </div>
 
+  <!-- LEVAZ MODULE: HTML.MODAL | BEGIN -->
   <!-- MODAL REUTILIZÁVEL COM GESTO DE ARRASTAR PARA BAIXO -->
   <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-end justify-center p-2 pb-[calc(10px+env(safe-area-inset-bottom,6px))]">
     <div id="modalBox" class="w-full max-w-md bg-slate-900/88 backdrop-blur-xl border border-slate-400/25 rounded-3xl max-h-[82dvh] flex flex-col overflow-hidden shadow-2xl transition-transform duration-150">
@@ -361,6 +725,8 @@
     </div>
   </div>
 
+  <!-- LEVAZ MODULE: HTML.MODAL | END -->
+  <!-- LEVAZ MODULE: HTML.STORE_PROFILE | BEGIN -->
   <!-- TELA CHEIA DE PERFIL DA LOJA (PADRONIZADA ESTILO LOJA) -->
   <section id="storeProfileOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/95 backdrop-blur-xl flex flex-col overflow-hidden">
     <header class="sticky top-0 z-20 bg-slate-950/85 backdrop-blur-md border-b border-slate-800 px-3.5 py-2.5 flex items-center justify-between gap-2 shrink-0">
@@ -451,12 +817,14 @@
       </div>
     </div>
   </section>
+  <!-- LEVAZ MODULE: HTML.STORE_PROFILE | END -->
 
   <script>
     const RotaApp = (() => {
       const canvas = document.getElementById('gameCanvas');
       const ctx = canvas.getContext('2d');
 
+      // LEVAZ MODULE: JS.CONFIG | BEGIN
       // Constantes geográficas e de renderização
       const CITIES = {
         goiania: { id: 'goiania', name: 'Goiânia', coords: [-16.6869, -49.2648] },
@@ -488,6 +856,8 @@
         Troca: { icon: 'swap', badge: '2+ pontos' }
       };
 
+      // LEVAZ MODULE: JS.CONFIG | END
+      // LEVAZ MODULE: JS.ICONS | BEGIN
       // ---------------- ÍCONES E COMPONENTES VISUAIS ----------------
       function svgIcon(kind, cls = 'w-4 h-4') {
         const icons = {
@@ -516,6 +886,8 @@
       }
 
       // Estado central da aplicação
+      // LEVAZ MODULE: JS.ICONS | END
+      // LEVAZ MODULE: JS.STATE | BEGIN
       const state = {
         level: 4,
         xp: 65,
@@ -581,6 +953,8 @@
         }
       };
 
+      // LEVAZ MODULE: JS.STATE | END
+      // LEVAZ MODULE: JS.GEO_TILES | BEGIN
       // ---------------- PROJEÇÃO GEOGRÁFICA E TILES ----------------
       function latLngToWorld(latLng) {
         const [lat, lng] = latLng;
@@ -674,6 +1048,8 @@
         }
       }
 
+      // LEVAZ MODULE: JS.GEO_TILES | END
+      // LEVAZ MODULE: JS.HUD | BEGIN
       // ---------------- HUD, NOTIFICAÇÕES E RECOMPENSAS ----------------
       function updateHud() {
         document.getElementById('hudLevel').textContent = state.level;
@@ -724,6 +1100,8 @@
         updateHud();
       }
 
+      // LEVAZ MODULE: JS.HUD | END
+      // LEVAZ MODULE: JS.STORE_DATA | BEGIN
       // ---------------- DADOS DEMONSTRATIVOS E IMAGENS DAS LOJAS ----------------
       function createNearbyStores(center) {
         const [lat, lng] = center;
@@ -918,6 +1296,8 @@
         });
       }
 
+      // LEVAZ MODULE: JS.STORE_DATA | END
+      // LEVAZ MODULE: JS.CAMERA | BEGIN
       // ---------------- CÂMERA E CONTROLES ----------------
       function pickTileZoom(safeZoom) {
         if (safeZoom >= 0.7) return MAP_ZOOM;
@@ -981,6 +1361,8 @@
         state.targetZoom = 1;
       }
 
+      // LEVAZ MODULE: JS.CAMERA | END
+      // LEVAZ MODULE: JS.ORDERS_PROFILE | BEGIN
       // ---------------- TELAS DE PEDIDOS E PERFIL ----------------
       function openOrdersList() {
         openModal({
@@ -1045,6 +1427,8 @@
         });
       }
 
+      // LEVAZ MODULE: JS.ORDERS_PROFILE | END
+      // LEVAZ MODULE: JS.STORE_UI | BEGIN
       // ---------------- VITRINES, PRODUTOS E INTERAÇÕES ----------------
       function openItemDetail(storeId, itemId, photoIdx = 0) {
         const store = state.stores.find((s) => s.id === storeId);
@@ -1312,6 +1696,8 @@
         });
       }
 
+      // LEVAZ MODULE: JS.STORE_UI | END
+      // LEVAZ MODULE: JS.GPS | BEGIN
       // ---------------- CIDADES E GEOLOCALIZAÇÃO ----------------
       function recenterGoiania() {
         const currentCity = CITIES[state.currentCityId] || CITIES.goiania;
@@ -1383,6 +1769,8 @@
         }
       }
 
+      // LEVAZ MODULE: JS.GPS | END
+      // LEVAZ MODULE: JS.TRANSPORT | BEGIN
       // ---------------- FLUXO DE SOLICITAÇÃO DE TRANSPORTE ----------------
       function openDeliveryFlow() {
         const f = state.flow;
@@ -1565,6 +1953,8 @@
         openDeliveryFlow();
       }
 
+      // LEVAZ MODULE: JS.TRANSPORT | END
+      // LEVAZ MODULE: JS.PIX | BEGIN
       // ---------------- PAGAMENTO DEMONSTRATIVO ----------------
       function openPixScreen() {
         const chosen = VEHICLES[state.flow.vehicle] || VEHICLES.moto;
@@ -1617,6 +2007,8 @@
         openDeliveryFlow();
       }
 
+      // LEVAZ MODULE: JS.PIX | END
+      // LEVAZ MODULE: JS.TRANSPORT_SUBMIT | BEGIN
       async function finishFlow() {
         const f = state.flow;
         let dest = f.destLatLng;
@@ -1639,6 +2031,8 @@
         });
       }
 
+      // LEVAZ MODULE: JS.TRANSPORT_SUBMIT | END
+      // LEVAZ MODULE: JS.GEO_SERVICES | BEGIN
       // ---------------- SERVIÇOS EXTERNOS DE ENDEREÇOS E ROTAS ----------------
       async function geocodeAddress(query) {
         try {
@@ -1682,6 +2076,8 @@
         state.routePoints = points;
       }
 
+      // LEVAZ MODULE: JS.GEO_SERVICES | END
+      // LEVAZ MODULE: JS.MODAL | BEGIN
       // ---------------- MODAL & GESTO DE ARRASTAR ----------------
       function openModal({ iconKind = 'box', title = 'Janela', body = '', footer = '' }) {
         document.getElementById('modalEmoji').innerHTML = svgIcon(iconKind, 'w-4 h-4 text-sky-400');
@@ -1751,6 +2147,8 @@
         });
       }
 
+      // LEVAZ MODULE: JS.MODAL | END
+      // LEVAZ MODULE: JS.MAP_RENDER | BEGIN
       // ---------------- RENDERIZAÇÃO DO CANVAS E MAPA ----------------
       function ensureMapBuffer(w, h) {
         if (!state.mapBufferCanvas) {
@@ -2171,6 +2569,8 @@
         requestAnimationFrame(loop);
       }
 
+      // LEVAZ MODULE: JS.MAP_RENDER | END
+      // LEVAZ MODULE: JS.MAP_EVENTS | BEGIN
       // ---------------- EVENTOS DE INTERAÇÃO COM O MAPA ----------------
       function bindCanvasEvents() {
         canvas.addEventListener('mousedown', (e) => {
@@ -2339,6 +2739,8 @@
         });
       }
 
+      // LEVAZ MODULE: JS.MAP_EVENTS | END
+      // LEVAZ MODULE: JS.MISSION | BEGIN
       // ---------------- EXECUÇÃO SIMULADA DE PEDIDOS ----------------
       async function startMission({ label, destLatLng, extraLatLng = null, riderCall = false }) {
         clearInterval(state.questTimer);
@@ -2386,6 +2788,8 @@
         }, 2600);
       }
 
+      // LEVAZ MODULE: JS.MISSION | END
+      // LEVAZ MODULE: JS.CART | BEGIN
       // ---------------- CARRINHO E PEDIDOS DE LOJAS ----------------
       function changeCartDetail(storeId, itemId, photoIdx, delta) {
         if (!state.cart[storeId]) state.cart[storeId] = {};
@@ -2416,6 +2820,8 @@
         });
       }
 
+      // LEVAZ MODULE: JS.CART | END
+      // LEVAZ MODULE: JS.INIT | BEGIN
       // ---------------- INICIALIZAÇÃO ----------------
       function resize() {
         const dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -2462,6 +2868,8 @@
         refreshStoresPositions();
       });
 
+      // LEVAZ MODULE: JS.INIT | END
+      // LEVAZ MODULE: JS.PUBLIC_API | BEGIN
       return {
         zoom,
         focusUser,
@@ -2493,6 +2901,7 @@
         closeModal,
         _setFlowField
       };
+      // LEVAZ MODULE: JS.PUBLIC_API | END
     })();
   </script>
 </body>
