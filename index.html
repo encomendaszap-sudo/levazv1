@@ -624,7 +624,8 @@
             "createCoreConnection",
             "createCoreSessionPolicy",
             "createCoreAuthorizedCommand",
-            "createCoreDomainGateway"
+            "createCoreDomainGateway",
+            "coreCanonicalJson"
           ],
           "functionCallCandidates": [
             "JS.HUD"
@@ -645,7 +646,8 @@
             "createCoreConnection",
             "createCoreSessionPolicy",
             "createCoreAuthorizedCommand",
-            "createCoreDomainGateway"
+            "createCoreDomainGateway",
+            "coreCanonicalJson"
           ],
           "stateFieldReferences": [
             "hasRealLocation",
@@ -1182,12 +1184,13 @@
         }
       ],
       "release": {
-        "version": "1.0.55",
+        "version": "1.0.56",
         "changes": [
-          "Fundação SQLite do servidor",
-          "Identidade lógica persistente",
-          "Migração aditiva de comandos, eventos e projeções",
-          "Rotas Core bloqueadas até autenticação"
+          "Auditoria estrutural do Core",
+          "Comparação canônica de duplicidades",
+          "Proteção adicional contra troca de conta",
+          "Correção de abertura IndexedDB bloqueada",
+          "Registro de pendências de produção"
         ]
       },
       "componentStyles": [
@@ -1213,7 +1216,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 132,
+        "functionCount": 133,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1511,6 +1514,25 @@
             "transactional push/pull handlers",
             "domain validation",
             "runtime migration tests"
+          ]
+        },
+        "audit": {
+          "version": "1.0.56",
+          "status": "static review and targeted simulated tests; not production ready",
+          "fixes": [
+            "canonical duplicate comparison",
+            "gateway and sync account binding",
+            "close late IndexedDB open after blocked"
+          ],
+          "blockers": [
+            "real authentication and offline grant verification",
+            "per-user authorized event projection isolation",
+            "atomic cursor and acknowledgement integration",
+            "cross-tab sync locking and cancellation on logout",
+            "domain reducers and UI integration",
+            "server push/pull and transactional validation",
+            "native IndexedDB and SQLite migration tests",
+            "offline app shell"
           ]
         }
       }
@@ -3964,8 +3986,9 @@
           const req=indexedDB.open('levaz.core',1);
           req.onupgradeneeded=()=>{if(!req.result.objectStoreNames.contains('records'))req.result.createObjectStore('records',{keyPath:['collection','id']});};
           req.onerror=()=>reject(req.error);
-          req.onblocked=()=>reject(Error('Banco local bloqueado por outra aba'));
-          req.onsuccess=()=>resolve(req.result);
+          let blocked=false;
+          req.onblocked=()=>{blocked=true;reject(Error('Banco local bloqueado por outra aba'));};
+          req.onsuccess=()=>{if(blocked)req.result.close();else resolve(req.result);};
         });
         db.onversionchange=()=>db.close();
         const request=req=>new Promise((resolve,reject)=>{req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});
@@ -4024,6 +4047,12 @@
         });
       }
 
+      function coreCanonicalJson(value) {
+        if(value===null||typeof value!=='object')return JSON.stringify(value);
+        if(Array.isArray(value))return '['+value.map(coreCanonicalJson).join(',')+']';
+        return '{'+Object.keys(value).sort().map(k=>JSON.stringify(k)+':'+coreCanonicalJson(value[k])).join(',')+'}';
+      }
+
       // Confirmed-event projection engine. Reducers must be deterministic and synchronous.
       function createCoreEventEngine(adapter, reducers) {
         const copy=v=>JSON.parse(JSON.stringify(v));
@@ -4051,7 +4080,7 @@
                 const log=JSON.stringify(['events',tenantId]), projections=JSON.stringify(['projections',tenantId]);
                 const key=JSON.stringify([e.module,e.entityId]);
                 const old=await tx.get(log,e.eventId);
-                if(old){if(JSON.stringify(old)!==JSON.stringify(e))throw Error('ID de evento reutilizado');duplicates++;continue;}
+                if(old){if(coreCanonicalJson(old)!==coreCanonicalJson(e))throw Error('ID de evento reutilizado');duplicates++;continue;}
                 const previous=await tx.get(projections,key);
                 if(e.entityVersion!==(previous?.version||0)+1)throw Error('Versão de evento incompatível');
                 const value=reduce(previous?.value??null,e);
@@ -4078,13 +4107,14 @@
         const copy=v=>JSON.parse(JSON.stringify(v));
         return Object.freeze({
           durable:adapter.durable===true,
+          matchesIdentity(i){return !!i&&i.installationId===installationId&&i.userId===userId&&i.tenantId===tenantId;},
           async enqueue(command) {
             if(!adapter.durable)throw Error('Outbox exige armazenamento persistente');
             const c=copy(command);
             if(c.protocolVersion!==1||![c.eventId,c.module,c.action,c.entityId].every(valid)||c.installationId!==installationId||c.userId!==userId||c.tenantId!==tenantId)throw Error('Comando incompatível');
             return adapter.transaction(async tx=>{
               const old=await tx.get(collection,c.eventId);
-              if(old){if(JSON.stringify(old.command)!==JSON.stringify(c))throw Error('ID reutilizado');return old;}
+              if(old){if(coreCanonicalJson(old.command)!==coreCanonicalJson(c))throw Error('ID reutilizado');return old;}
               const counter=await tx.get(collection,'@sequence');
               const sequence=(counter?.value||0)+1;
               if(!Number.isSafeInteger(sequence))throw Error('Sequência esgotada');
@@ -4132,6 +4162,7 @@
         const scope=JSON.stringify(['sync',identity.installationId,identity.userId,identity.tenantId]);
         let running=null, failures=0, nextAttempt=0;
         async function cycle() {
+          if(!outbox.matchesIdentity(identity))throw Error('Fila incompatível');
           if(!adapter.durable||!outbox.durable)throw Error('Sincronização exige persistência');
           const pending=await outbox.pending(50);
           if(pending.length){
@@ -4159,6 +4190,7 @@
           return {sent:pending.length,received,hasMore};
         }
         return Object.freeze({
+          matchesIdentity(i){return !!i&&i.installationId===identity.installationId&&i.userId===identity.userId&&i.tenantId===identity.tenantId;},
           syncOnce(){
             if(running)return running;
             if(Date.now()<nextAttempt)return Promise.resolve({deferred:true,nextAttempt});
@@ -4266,7 +4298,8 @@
             return {commandId:command.eventId,status:row.status,officialConfirmed:false};
           },
           async synchronize(){
-            if(!policy.identity())throw Error('Sessão indisponível');
+            const identity=policy.identity();
+            if(!identity||!outbox.matchesIdentity(identity)||!sync.matchesIdentity(identity))throw Error('Sessão ou fila incompatível');
             return sync.syncOnce();
           }
         });
