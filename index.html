@@ -335,7 +335,6 @@
             "targetCamY",
             "targetZoom",
             "userLatLng",
-            "zoom",
             "zoomSettleTimer"
           ]
         },
@@ -400,22 +399,33 @@
           "functions": [
             "recenterGoiania",
             "focusCity",
-            "locateUser"
+            "locateUser",
+            "applyGpsPosition",
+            "stopGpsWatch",
+            "startGpsWatch"
           ],
           "functionCallCandidates": [
             "JS.CAMERA",
             "JS.HUD",
-            "JS.MODAL"
+            "JS.MODAL",
+            "JS.GEO_SERVICES"
           ],
           "publicFunctions": [
             "recenterGoiania",
             "focusCity",
             "locateUser"
           ],
-          "internalFunctions": [],
+          "internalFunctions": [
+            "applyGpsPosition",
+            "stopGpsWatch",
+            "startGpsWatch"
+          ],
           "stateFieldReferences": [
             "currentCityId",
             "flow",
+            "gpsAccuracy",
+            "gpsTimestamp",
+            "gpsWatchId",
             "hasRealLocation",
             "targetZoom",
             "userLatLng"
@@ -591,6 +601,7 @@
             "frameScale",
             "frameTime",
             "hasMapBuffer",
+            "hasRealLocation",
             "likedStores",
             "mapBufferCanvas",
             "mapBufferCtx",
@@ -706,7 +717,8 @@
             "JS.MAP_EVENTS",
             "JS.MAP_RENDER",
             "JS.MODAL",
-            "JS.STORE_DATA"
+            "JS.STORE_DATA",
+            "JS.GPS"
           ],
           "publicFunctions": [],
           "internalFunctions": [
@@ -720,8 +732,6 @@
             "anchorLatLng",
             "camX",
             "camY",
-            "flow",
-            "hasRealLocation",
             "stores",
             "targetCamX",
             "targetCamY",
@@ -1030,12 +1040,13 @@
         }
       ],
       "release": {
-        "version": "1.0.22",
+        "version": "1.0.23",
         "changes": [
-          "Persistência local do centro e zoom do mapa",
-          "Restauração da câmera ao reabrir o aplicativo",
-          "GPS inicial não substitui a posição restaurada",
-          "Validação dos dados locais e salvamento periódico"
+          "Monitoramento GPS contínuo em primeiro plano",
+          "Localização independente da câmera",
+          "Validação de coordenadas, precisão e ordem temporal",
+          "Suspensão do GPS em segundo plano",
+          "Marcador exibido somente após localização real"
         ]
       },
       "componentStyles": [
@@ -1061,7 +1072,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 76,
+        "functionCount": 79,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1077,7 +1088,10 @@
             "userLatLng",
             "userAvatarUrl",
             "hasRealLocation",
-            "currentCityId"
+            "currentCityId",
+            "gpsWatchId",
+            "gpsAccuracy",
+            "gpsTimestamp"
           ],
           "camera": [
             "camX",
@@ -1131,7 +1145,7 @@
             "flow"
           ]
         },
-        "fieldCount": 45,
+        "fieldCount": 48,
         "persistence": "Camera center and zoom persisted locally under levaz.map.position.v1; other state remains in memory.",
         "referenceMethod": "Direct lexical state.field references; dynamic access and aliases not covered."
       }
@@ -2015,6 +2029,9 @@
         userLatLng: [...GOIANIA_CENTER],
         userAvatarUrl: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=240&q=80',
         hasRealLocation: false,
+        gpsWatchId: null,
+        gpsAccuracy: null,
+        gpsTimestamp: 0,
         currentCityId: 'goiania',
         // STATE: camera
         camX: 0,
@@ -2760,30 +2777,50 @@
         state.targetZoom = 1;
       }
 
+      function applyGpsPosition(pos) {
+        const coords = [pos.coords.latitude, pos.coords.longitude];
+        if (!validCoordinates(coords) || Math.abs(coords[0]) > 85.05112878) return false;
+        if (!Number.isFinite(pos.coords.accuracy) || pos.coords.accuracy < 0) return false;
+        if (Number.isFinite(pos.timestamp) && pos.timestamp < state.gpsTimestamp) return false;
+        state.gpsTimestamp = Number.isFinite(pos.timestamp) ? pos.timestamp : Date.now();
+        state.gpsAccuracy = pos.coords.accuracy;
+        state.userLatLng = coords;
+        state.hasRealLocation = true;
+        if (state.flow.originText === 'Minha localização atual') state.flow.originLatLng = [...coords];
+        return true;
+      }
+
+      function stopGpsWatch() {
+        if (state.gpsWatchId !== null && navigator.geolocation) navigator.geolocation.clearWatch(state.gpsWatchId);
+        state.gpsWatchId = null;
+      }
+
+      function startGpsWatch() {
+        if (!navigator.geolocation || document.hidden || state.gpsWatchId !== null) return;
+        try {
+          state.gpsWatchId = navigator.geolocation.watchPosition(
+            pos => { if (!document.hidden) applyGpsPosition(pos); },
+            err => { if (err.code === 1) { stopGpsWatch(); state.hasRealLocation = false; } },
+            { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
+          );
+        } catch (_) {}
+      }
+
       function locateUser() {
-        if (!navigator.geolocation) {
-          setAnchor(state.userLatLng, 'Localização atual');
-          return;
-        }
+        if (!navigator.geolocation) { toast('GPS indisponível neste dispositivo'); return; }
         toast('Buscando sua localização...');
         try {
           navigator.geolocation.getCurrentPosition(
-            (pos) => {
-              const coords = [pos.coords.latitude, pos.coords.longitude];
-              state.userLatLng = coords;
-              state.hasRealLocation = true;
-              state.flow.originLatLng = [...coords];
-              setAnchor(coords, 'Localização atualizada');
+            pos => {
+              if (!applyGpsPosition(pos) && !state.hasRealLocation) { toast('Localização inválida'); return; }
+              setAnchor(state.userLatLng, 'Localização atualizada');
               state.targetZoom = 1.15;
+              startGpsWatch();
             },
-            () => {
-              setAnchor(state.userLatLng, 'Usando localização atual');
-            },
-            { enableHighAccuracy: false, timeout: 2500, maximumAge: 60000 }
+            err => { toast(err.code === 1 ? 'Permissão de localização negada' : 'Não foi possível obter a localização'); },
+            { enableHighAccuracy: true, timeout: 15000, maximumAge: 5000 }
           );
-        } catch (_) {
-          setAnchor(state.userLatLng, 'Usando localização atual');
-        }
+        } catch (_) { toast('GPS indisponível'); }
       }
 
       // LEVAZ MODULE: JS.GPS | END
@@ -3459,6 +3496,7 @@
       }
 
       function drawUserMarker(w, h) {
+        if (!state.hasRealLocation) return;
         const pt = latLngToWorld(state.userLatLng);
         const sx = w * 0.5 + (pt.x - state.camX) * state.zoom;
         const sy = h * 0.5 + (pt.y - state.camY) * state.zoom;
@@ -3862,7 +3900,7 @@
       }
 
       function init() {
-        const restoredPosition = restoreMapPosition();
+        restoreMapPosition();
         document.getElementById('levazVersion').textContent = 'v' + JSON.parse(document.getElementById('levaz-manifest').textContent).release.version;
         resize();
         updateHud();
@@ -3873,23 +3911,13 @@
         state.stores = createNearbyStores(state.userLatLng);
         refreshStoresPositions();
 
-        if (navigator.geolocation) {
-          try {
-            navigator.geolocation.getCurrentPosition(
-              (pos) => {
-                const coords = [pos.coords.latitude, pos.coords.longitude];
-                state.userLatLng = coords;
-                state.hasRealLocation = true;
-                state.flow.originLatLng = [...coords];
-                if (!restoredPosition && state.targetCamX === 0 && state.targetCamY === 0 && state.targetZoom === 1 && state.anchorLatLng.every((v, i) => v === GOIANIA_CENTER[i])) {
-                  setAnchor(coords, 'Localização atual carregada');
-                }
-              },
-              () => {},
-              { enableHighAccuracy: false, timeout: 2500, maximumAge: 60000 }
-            );
-          } catch (_) {}
-        }
+        startGpsWatch();
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) stopGpsWatch();
+          else startGpsWatch();
+        });
+        window.addEventListener('pagehide', stopGpsWatch);
+        window.addEventListener('pageshow', startGpsWatch);
 
         window.addEventListener('pagehide', saveMapPosition);
         document.addEventListener('visibilitychange', () => { if (document.hidden) saveMapPosition(); });
