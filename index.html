@@ -1184,8 +1184,9 @@
         }
       ],
       "release": {
-        "version": "1.0.102",
+        "version": "1.0.103",
         "changes": [
+          "Navegação voltar do Android, troca de perfil e correção de referência no formulário",
           "Menus de perfis redesenhados com resposta ao toque e transições rápidas",
           "Login demonstrativo persistente com seis perfis e ativação de serviço do motorista",
           "Refatoração independente dos cartões para evitar interferência do CSS antigo",
@@ -4315,7 +4316,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         if(step===5){const error=validateFlowCargo();if(error){toast(error);document.getElementById(!state.flow.responsible.trim()?'flowResponsible':error.includes('telefone')?'flowResponsiblePhone':'flowDriverNotes')?.focus();return;}}
         state.flow.step = step;
         openDeliveryFlow();
-        const content=document.getElementById('modalContent');if(content)content.scrollTop=0;content.classList.toggle('dense-orders-content',!!ordersFilter);
+        const content=document.getElementById('modalContent');if(content)content.scrollTop=0;
         // Do not open the mobile keyboard automatically while switching screens.
       }
 
@@ -4882,7 +4883,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         document.getElementById('modalHeading').textContent = title;
         const filterHost=document.getElementById('modalFilterHost'),filterMenu=document.getElementById('modalFilterMenu');filterHost.hidden=!ordersFilter;filterMenu.hidden=true;filterMenu.innerHTML=ordersFilter;document.getElementById('modalFilterButton').setAttribute('aria-expanded','false');
         const back=document.getElementById('modalBackButton');back.hidden=!backToOrders;back.style.display=backToOrders?'inline-flex':'none';
-        const content=document.getElementById('modalContent');content.innerHTML=body;content.classList.toggle('tracking-content',!!content.querySelector('.tracking-layout'));content.scrollTop=0;
+        const content=document.getElementById('modalContent');content.innerHTML=body;content.classList.toggle('tracking-content',!!content.querySelector('.tracking-layout'));content.scrollTop=0;content.classList.toggle('dense-orders-content',!!ordersFilter);
 
         const bottom = document.getElementById('modalBottom');
         if (footer) {
@@ -4921,6 +4922,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
           box.classList.remove('modal-float-enter');
         }
         syncRenderVisibility();
+        if(roleReturn){roleReturn=false;roleScreen();}
       }
 
       function bindModalGestures() {
@@ -5871,7 +5873,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         merchant:['Lojista','Administrar lojas e produtos','🏪',[['Minhas lojas','Gerenciar estabelecimentos'],['Produtos','Catálogo demonstrativo'],['Pedidos','Consultar pedidos de exemplo'],['Configurações','Dados comerciais']]],
         affiliate:['Afiliado','Divulgação e indicações','📣',[['Divulgação','Materiais e campanhas'],['Indicações','Acompanhar indicações'],['Comissões','Resumo demonstrativo'],['Meu link','Link de indicação fictício']]]
       };
-      let demoRole=null,driverService=false,roleReturn=false;
+      let demoRole=null,driverService=false,roleReturn=false,roleSubpage=false,navReady=false;
       function storeRole(role){try{localStorage.setItem('levaz.demo.role',role)}catch(_){}}
       const ROLE_SYMBOLS={admin:'🛡',client:'👤',driver:'🏍',attendant:'🎧',merchant:'🏪',affiliate:'📣'};
       const MODULE_SYMBOLS={'Motoristas':'🏍','Usuários':'👥','Pedidos':'📋','Cadastros':'🗂','Configurações':'⚙','Novo pedido':'＋','Clientes':'👥','Atendimento':'💬','Minhas lojas':'🏪','Produtos':'📦','Divulgação':'📣','Indicações':'👥','Comissões':'＄','Meu link':'🔗','Serviços disponíveis':'📦','Minhas rotas':'📍','Histórico':'◷','Encerrar serviço':'✓'};
@@ -5881,7 +5883,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       }
       function roleScreen(){
         const shell=document.getElementById('roleShell'),sw=document.getElementById('roleSwitch');
-        shell.hidden=false;sw.hidden=true;requestAnimationFrame(animateRolePage);
+        roleSubpage=false;shell.hidden=false;sw.hidden=true;requestAnimationFrame(animateRolePage);
         if(!demoRole){shell.innerHTML='<div class="role-wrap"><h1>LevaZ</h1><p>Escolha seu perfil de acesso</p><div class="role-grid">'+Object.entries(ROLE_PROFILES).map(([key,[name,desc,icon]])=>'<button type="button" data-role="'+key+'"><span class="role-tile-icon" aria-hidden="true">'+ROLE_SYMBOLS[key]+'</span><strong>'+name+'</strong><small>'+desc+'</small></button>').join('')+'</div><p>Ambiente de demonstração · sem autenticação real</p></div>';shell.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{demoRole=b.dataset.role;driverService=false;storeRole(demoRole);roleScreen()});return;}
         if(demoRole==='client'){shell.hidden=true;sw.hidden=false;return;}
         const [name,desc,icon,items]=ROLE_PROFILES[demoRole];
@@ -5897,13 +5899,40 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
           thumb.onkeydown=e=>{if(e.key==='ArrowRight'){e.preventDefault();activate()}};
         }else{
           shell.innerHTML='<div class="role-wrap">'+top+'<p>'+desc+' · demonstração</p>'+(demoRole==='driver'?'<div class="role-card"><strong>🟢 Serviço ativo</strong><p>Disponível para receber solicitações de exemplo</p></div>':'')+'<div class="role-grid">'+items.map(([label,detail],i)=>'<button type="button" data-module="'+i+'"><span class="role-tile-icon" aria-hidden="true">'+(MODULE_SYMBOLS[label]||'›')+'</span><strong>'+label+'</strong><small>'+detail+'</small></button>').join('')+'</div>'+(demoRole==='merchant'?'<button data-client>Voltar à área do cliente</button>':'')+'</div>';
-          shell.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>{const [label,detail]=items[Number(b.dataset.module)];if(label==='Encerrar serviço'){driverService=false;roleScreen();return;}if(label==='Novo pedido'||label==='Pedidos'){roleReturn=true;shell.hidden=true;sw.hidden=false;if(label==='Novo pedido')startNewOrder();else{showDemoOrders=true;openOrdersList()}return;}shell.querySelector('.role-wrap').innerHTML=top+'<div class="role-card"><h2>'+label+'</h2><p>'+detail+'</p><p>Área demonstrativa. Integração e cadastro real ainda não implementados.</p><button data-back>Voltar</button></div>';animateRolePage();shell.querySelector('[data-back]').onclick=roleScreen;shell.querySelector('[data-switch]').onclick=chooseRole;});
+          shell.querySelectorAll('[data-module]').forEach(b=>b.onclick=()=>{const [label,detail]=items[Number(b.dataset.module)];if(label==='Encerrar serviço'){driverService=false;roleScreen();return;}if(label==='Novo pedido'||label==='Pedidos'){roleReturn=true;shell.hidden=true;sw.hidden=false;if(label==='Novo pedido')startNewOrder();else{showDemoOrders=true;openOrdersList()}return;}roleSubpage=true;shell.querySelector('.role-wrap').innerHTML=top+'<div class="role-card"><h2>'+label+'</h2><p>'+detail+'</p><p>Área demonstrativa. Integração e cadastro real ainda não implementados.</p><button data-back>Voltar</button></div>';animateRolePage();shell.querySelector('[data-back]').onclick=roleScreen;shell.querySelector('[data-switch]').onclick=chooseRole;});
           const client=shell.querySelector('[data-client]');if(client)client.onclick=()=>{demoRole='client';storeRole(demoRole);roleScreen()};
         }
         shell.querySelector('[data-switch]').onclick=chooseRole;
       }
-      function chooseRole(){demoRole=null;driverService=false;roleReturn=false;storeRole('');roleScreen()}
-      function initRoles(){try{const saved=localStorage.getItem('levaz.demo.role');if(Object.hasOwn(ROLE_PROFILES,saved))demoRole=saved}catch(_){}document.getElementById('roleSwitch').onclick=()=>{if(roleReturn){roleReturn=false;closeModal();roleScreen()}else chooseRole()};roleScreen()}
+      function chooseRole(){closeModal();closeStoreProfile();demoRole=null;driverService=false;roleReturn=false;storeRole('');roleScreen()}
+      function navigateBack(){
+        const filter=document.getElementById('modalFilterMenu');
+        if(filter&&!filter.hidden){toggleOrdersFilter();return;}
+        const overlay=document.getElementById('modalOverlay'),shell=document.getElementById('roleShell');
+        if(!overlay.classList.contains('hidden')){
+          const title=document.getElementById('modalHeading').textContent;
+          if(title==='Acompanhar pedido'){openOrdersList(currentOrdersFilter);return;}
+          if(title==='Pagamento via Pix'){closePixScreen();return;}
+          if(['Escolha o serviço','Dados da encomenda','Responsável e instruções','Confirmar pedido'].includes(title)||title.endsWith(' · Endereços')){
+            if(state.flow.step>1){state.flow.step--;openDeliveryFlow();return;}
+          }
+          closeModal();return;
+        }
+        const store=document.getElementById('storeProfileOverlay');
+        if(store&&!store.classList.contains('hidden')){closeStoreProfile();return;}
+        if(roleReturn){roleReturn=false;roleScreen();return;}
+        if(!shell.hidden&&roleSubpage){roleScreen();return;}
+        if(demoRole==='driver'&&driverService){driverService=false;roleScreen();return;}
+        if(demoRole){chooseRole();return;}
+        toast('Você está na tela inicial do LevaZ');
+      }
+      function initBackNavigation(){
+        if(navReady)return;navReady=true;
+        try{history.replaceState({levazBackBase:true},'');history.pushState({levazBackGuard:true},'')}catch(_){}
+        window.addEventListener('popstate',()=>{try{history.pushState({levazBackGuard:true},'')}catch(_){}navigateBack()});
+        document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!e.defaultPrevented){e.preventDefault();navigateBack()}});
+      }
+      function initRoles(){try{const saved=localStorage.getItem('levaz.demo.role');if(Object.hasOwn(ROLE_PROFILES,saved))demoRole=saved}catch(_){}document.getElementById('roleSwitch').onclick=chooseRole;roleScreen();initBackNavigation()}
       window.addEventListener('DOMContentLoaded',()=>{init();initRoles()});
       // LEVAZ MODULE: JS.ROLE_DEMO | END
       window.addEventListener('resize', () => {
