@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.128",
+        "version": "1.0.129",
         "changes": [
+          "Painel de serviço deslizante com veículo e sessão online persistente",
           "Tipografia ampliada e controles de toque maiores exclusivos do motorista",
           "Simulação de oferta ao motorista com alerta sonoro e rota no mapa",
           "Configurações flutuantes arrastáveis com posição persistente e ações do motorista",
@@ -2149,6 +2150,17 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 .driver-role-active #roleSwitch svg{width:28px;height:28px}
 .driver-role-active #gpsFollowButton{width:48px;height:48px}
 .driver-role-active #gpsFollowButton svg{width:23px;height:23px}
+ .driver-map-active .bottom-action-dock{touch-action:none}
+#driverOnlineStatus{cursor:pointer;touch-action:none;pointer-events:auto}
+[data-driver-clock]{font-variant-numeric:tabular-nums}
+.driver-session-time{display:grid;gap:5px;text-align:center;padding:16px;background:#064e3b;border-radius:14px;color:#d1fae5}
+.driver-session-time strong{font-size:clamp(32px,9vw,48px);line-height:1.2}
+.driver-session-time small{font-size:13px}
+.driver-vehicles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.driver-vehicles button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 4px;min-height:85px}
+.driver-vehicles button svg{width:32px;height:32px}
+.driver-vehicles button[aria-pressed=true]{background:#064e3b;border-color:#34d399;color:#d1fae5}
+.driver-session .driver-offline-action{text-align:center;min-height:64px}
 </style>
 </head>
 <body class="w-screen h-screen overflow-hidden bg-slate-950"><section id="roleShell" aria-label="Acesso LevaZ"><div class="role-wrap"><h1>LevaZ</h1><p>Carregando acesso…</p></div></section><button id="roleSwitch" hidden type="button" aria-label="Configurações rápidas" aria-expanded="false" title="Configurações rápidas"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 2-1 3-3 1-3-1-1 3 2 2v4l-2 2 1 3 3-1 3 1 1 3h4l1-3 3-1 3 1 1-3-2-2v-4l2-2-1-3-3 1-3-1-1-3z"/><circle cx="12" cy="12" r="3"/></svg></button><div id="quickSettings" hidden role="group" aria-label="Configurações rápidas"></div>
@@ -2220,7 +2232,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
           <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-user"></use></svg>
         </button>
       </nav>
-      <div id="driverOnlineStatus" hidden><i></i> Online <small>· demonstração</small></div>
+      <button type="button" id="driverOnlineStatus" hidden aria-label="Abrir controle do serviço"><i></i> Online <span data-driver-clock>00:00:00</span> <span aria-hidden="true">⌃</span></button>
       <nav id="driverBottomNav" hidden aria-label="Navegação do motorista" class="bottom-nav-bar"><button type="button" class="nav-item-btn" onclick="RotaApp.openDriverTab('home')" aria-label="Início"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="#levaz-icon-home"></use></svg><span>Início</span></button><button type="button" class="nav-item-btn" onclick="RotaApp.openDriverTab('orders')" aria-label="Pedidos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="#levaz-icon-list"></use></svg><span>Pedidos</span></button><button type="button" class="nav-item-btn" onclick="RotaApp.openDriverTab('earnings')" aria-label="Ganhos"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="#levaz-icon-coin"></use></svg><span>Ganhos</span></button><button type="button" class="nav-item-btn" onclick="RotaApp.openDriverTab('menu')" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="#levaz-icon-burger"></use></svg><span>Menu</span></button></nav>
     </div>
   <!-- LEVAZ MODULE: HTML.NAVIGATION | END -->
@@ -6174,6 +6186,22 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         const orders=state.orders,active=orders.filter(isActiveOrder).length,pending=orders.filter(hasPendingPayment).length;
         return '<section class="admin-overview"><div class="admin-overview-title"><strong>Visão geral</strong><small>Dados locais</small></div><div class="admin-metrics"><div><b>'+orders.length+'</b><span>Pedidos</span></div><div><b>'+active+'</b><span>Ativos</span></div><div><b>'+pending+'</b><span>Pix pendente</span></div></div></section>';
       }
+      let driverStartedAt=0,driverVehicle='moto';
+      function restoreDriverSession(){try{const v=JSON.parse(localStorage.getItem('levaz.driver.session')||'null');if(v&&Number.isFinite(v.startedAt)&&v.startedAt>0&&v.startedAt<=Date.now()){driverStartedAt=v.startedAt;driverService=true;}if(['moto','carro','van'].includes(v?.vehicle))driverVehicle=v.vehicle;}catch(_){}}
+      function saveDriverSession(){try{localStorage.setItem('levaz.driver.session',JSON.stringify({startedAt:driverStartedAt,vehicle:driverVehicle}));}catch(_){}}
+      function updateDriverClock(){const n=driverStartedAt?Math.max(0,Math.floor((Date.now()-driverStartedAt)/1000)):0;const t=[Math.floor(n/3600),Math.floor(n/60)%60,n%60].map(x=>String(x).padStart(2,'0')).join(':');document.querySelectorAll('[data-driver-clock]').forEach(e=>e.textContent=t);}
+      function openDriverServicePanel(){
+        if(!driverMapActive())return;closeDriverOffer();
+        openModal({iconKind:'moto',title:'Meu serviço',body:'<div class="driver-panel driver-session"><div class="driver-session-time"><span>Tempo online</span><strong data-driver-clock>00:00:00</strong><small>Disponibilidade ativa · demonstração</small></div><h2>Veículo de trabalho</h2><div class="driver-vehicles">'+[['moto','Moto'],['carro','Carro'],['van','Van']].map(([key,label])=>'<button data-driver-vehicle="'+key+'" aria-pressed="'+(driverVehicle===key)+'">'+svgIcon(key)+'<span>'+label+'</span></button>').join('')+'</div><button class="driver-offline-action" onclick="RotaApp.endDriverService()">Encerrar serviço</button><p>Fechar esta janela não encerra o serviço.</p></div>'});
+        document.querySelectorAll('[data-driver-vehicle]').forEach(b=>b.onclick=()=>{driverVehicle=b.dataset.driverVehicle;saveDriverSession();document.querySelectorAll('[data-driver-vehicle]').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.driverVehicle===driverVehicle)));});updateDriverClock();
+      }
+      function bindDriverPanelGesture(){const dock=document.querySelector('.bottom-action-dock'),status=document.getElementById('driverOnlineStatus');let start=null,suppressUntil=0;
+        status.onclick=()=>{if(performance.now()>suppressUntil)openDriverServicePanel()};
+        dock.addEventListener('pointerdown',e=>{if(driverMapActive()&&e.isPrimary&&e.button===0)start={id:e.pointerId,x:e.clientX,y:e.clientY};});
+        dock.addEventListener('pointerup',e=>{if(!start||start.id!==e.pointerId)return;const dy=start.y-e.clientY,dx=Math.abs(start.x-e.clientX);start=null;if(dy>35&&dy>dx){suppressUntil=performance.now()+450;openDriverServicePanel();}});
+        dock.addEventListener('pointercancel',()=>{start=null});
+        dock.addEventListener('click',e=>{if(performance.now()<suppressUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
+      }
       function driverMapActive(){return demoRole==='driver'&&driverService;}
       function openDriverTab(tab){
         if(!driverMapActive())return;
@@ -6181,15 +6209,15 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         if(tab==='home'){closeModal();centerMapOnEntry();return;}
         if(tab==='orders'){openModal({iconKind:'list',title:'Pedidos do motorista',fullscreen:true,body:'<div class="driver-panel"><h2>Serviços disponíveis</h2><p>Nenhum serviço atribuído. As solicitações reais dependem da integração com o servidor.</p></div>'});return;}
         if(tab==='earnings'){openModal({iconKind:'coin',title:'Ganhos',fullscreen:true,body:'<div class="driver-panel"><h2>Ganhos do motorista</h2><p>Sem dados financeiros disponíveis nesta demonstração.</p></div>'});return;}
-        if(tab==='menu'){openModal({iconKind:'list',title:'Menu do motorista',body:'<div class="driver-panel"><button onclick="RotaApp.openProfile()">Meu perfil</button><button onclick="RotaApp.openDriverTab(\'orders\')">Meus pedidos</button><button onclick="RotaApp.openDriverTab(\'earnings\')">Meus ganhos</button><button onclick="RotaApp.driverSoundAction()">Tocar som</button><button onclick="RotaApp.openQuickSettings()">Configurações rápidas</button><button class="driver-offline-action" onclick="RotaApp.endDriverService()">Ficar offline</button></div>'});}
+        if(tab==='menu'){openModal({iconKind:'list',title:'Menu do motorista',body:'<div class="driver-panel"><button onclick="RotaApp.openProfile()">Meu perfil</button><button onclick="RotaApp.openDriverTab(\'orders\')">Meus pedidos</button><button onclick="RotaApp.openDriverTab(\'earnings\')">Meus ganhos</button><button onclick="RotaApp.driverSoundAction()">Tocar som</button><button onclick="RotaApp.openQuickSettings()">Configurações rápidas</button><button class="driver-offline-action" onclick="RotaApp.openDriverServicePanel()">Controle do serviço</button></div>'});}
       }
-      function endDriverService(){if(!driverMapActive())return;closeModal();driverService=false;state.gpsFollowEnabled=false;updateFollowButton();roleScreen();}
+      function endDriverService(){if(!driverMapActive())return;closeModal();driverService=false;driverStartedAt=0;saveDriverSession();updateDriverClock();state.gpsFollowEnabled=false;updateFollowButton();roleScreen();}
       function roleScreen(){
         closeDriverOffer();closeQuickSettings();
         const shell=document.getElementById('roleShell'),sw=document.getElementById('roleSwitch');
         const driving=driverMapActive();document.body.classList.toggle('driver-role-active',demoRole==='driver');document.body.classList.toggle('driver-map-active',driving);document.getElementById('clientBottomNav').hidden=driving;document.getElementById('driverBottomNav').hidden=!driving;document.getElementById('driverOnlineStatus').hidden=!driving;
         roleSubpage=false;settingsPage=null;shell.hidden=false;sw.hidden=!demoRole;shell.classList.toggle('admin-shell',demoRole==='admin');requestAnimationFrame(animateRolePage);
-        if(!demoRole){shell.innerHTML='<div class="role-wrap"><h1>LevaZ</h1><p>Escolha seu perfil de acesso</p><div class="role-grid">'+Object.entries(ROLE_PROFILES).map(([key,[name,desc,icon]])=>'<button type="button" data-role="'+key+'"><span class="role-tile-icon" aria-hidden="true">'+ROLE_SYMBOLS[key]+'</span><strong>'+name+'</strong><small>'+desc+'</small></button>').join('')+'</div><p>Ambiente de demonstração · sem autenticação real</p></div>';shell.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{demoRole=b.dataset.role;driverService=false;storeRole(demoRole);roleScreen()});return;}
+        if(!demoRole){shell.innerHTML='<div class="role-wrap"><h1>LevaZ</h1><p>Escolha seu perfil de acesso</p><div class="role-grid">'+Object.entries(ROLE_PROFILES).map(([key,[name,desc,icon]])=>'<button type="button" data-role="'+key+'"><span class="role-tile-icon" aria-hidden="true">'+ROLE_SYMBOLS[key]+'</span><strong>'+name+'</strong><small>'+desc+'</small></button>').join('')+'</div><p>Ambiente de demonstração · sem autenticação real</p></div>';shell.querySelectorAll('[data-role]').forEach(b=>b.onclick=()=>{demoRole=b.dataset.role;driverService=driverStartedAt>0;storeRole(demoRole);roleScreen()});return;}
         if(demoRole==='client'){shell.hidden=true;sw.hidden=false;centerMapOnEntry();return;}
         if(driving){shell.hidden=true;state.activeMapChipId=null;centerMapOnEntry();return;}
         const [name,desc,icon,items]=ROLE_PROFILES[demoRole];
@@ -6197,7 +6225,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         if(demoRole==='driver'&&!driverService){
           shell.innerHTML='<div class="role-wrap driver-activation"><header class="driver-top"><span>LevaZ <small>Motorista</small></span><span class="driver-offline"><i></i> Offline</span></header><main class="driver-hero"><div class="driver-orbit"><div class="driver-symbol">'+svgIcon('route')+'</div></div><h1>Pronto para trabalhar?</h1><p>Entre online para ficar disponível para coletas e entregas.</p><div class="driver-info">'+svgIcon('locate')+'<div><strong>Localização</strong><small>'+(state.hasRealLocation?'GPS disponível':'Aguardando sinal GPS')+'</small></div></div><div class="driver-info">'+svgIcon('box')+'<div><strong>Solicitações de serviço</strong><small>Disponíveis após a ativação</small></div></div></main><footer class="driver-bottom"><p>Deslize para começar seu serviço</p><div class="role-slider"><div class="driver-slide-fill"></div><span class="driver-slide-label">FICAR ONLINE <span aria-hidden="true">››</span></span><span class="role-thumb" tabindex="0" role="button" aria-label="Ficar online: deslize ou pressione Enter">'+svgIcon('chevron')+'</span></div><small>Modo demonstração · sem envio de disponibilidade real</small></footer></div>';
           const track=shell.querySelector('.role-slider'),thumb=shell.querySelector('.role-thumb'),fill=shell.querySelector('.driver-slide-fill');let start=null,pointer=null;
-          const activate=()=>{driverService=true;roleScreen()};
+          const activate=()=>{driverService=true;if(!driverStartedAt)driverStartedAt=Date.now();saveDriverSession();roleScreen();updateDriverClock()};
           const reset=()=>{start=null;pointer=null;thumb.style.transform='';fill.style.width='';track.classList.remove('dragging')};
           const maxTravel=()=>Math.max(0,track.clientWidth-thumb.offsetWidth-12);
           thumb.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;start=e.clientX;pointer=e.pointerId;track.classList.add('dragging');thumb.setPointerCapture(pointer)};
@@ -6212,7 +6240,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         }
         
       }
-      function chooseRole(){closeModal();closeStoreProfile();demoRole=null;driverService=false;roleReturn=false;storeRole('');roleScreen()}
+      function chooseRole(){closeModal();closeStoreProfile();demoRole=null;driverService=driverStartedAt>0;roleReturn=false;storeRole('');roleScreen()}
       function navigateBack(){
         if(driverOffer){closeDriverOffer();return;}
         if(!document.getElementById('quickSettings').hidden){closeQuickSettings();return;}
@@ -6280,7 +6308,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         const rect=b.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;
         p.style.left=Math.max(8,Math.min(innerWidth-w-8,rect.right-w))+'px';
         p.style.top=Math.max(8,Math.min(innerHeight-h-8,rect.top>=h+12?rect.top-h-8:rect.bottom+8))+'px';
-        p.querySelectorAll('[data-quick]').forEach(el=>el.onclick=()=>{closeQuickSettings();if(el.dataset.quick==='role')chooseRole();else if(el.dataset.quick==='offline')endDriverService();else driverSoundAction();});
+        p.querySelectorAll('[data-quick]').forEach(el=>el.onclick=()=>{closeQuickSettings();if(el.dataset.quick==='role')chooseRole();else if(el.dataset.quick==='offline')openDriverServicePanel();else driverSoundAction();});
       }
       function bindQuickSettings(){
         const b=document.getElementById('roleSwitch');let drag=null,suppress=false,saved=null;
@@ -6295,7 +6323,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         b.onclick=e=>{if(suppress&&e.detail!==0){suppress=false;return;}suppress=false;openQuickSettings()};
         document.addEventListener('pointerdown',e=>{if(!e.target.closest('#roleSwitch,#quickSettings'))closeQuickSettings()});
       }
-      function initRoles(){try{const saved=localStorage.getItem('levaz.demo.role');if(Object.hasOwn(ROLE_PROFILES,saved))demoRole=saved}catch(_){}bindQuickSettings();roleScreen();initBackNavigation()}
+      function initRoles(){try{const saved=localStorage.getItem('levaz.demo.role');if(Object.hasOwn(ROLE_PROFILES,saved))demoRole=saved}catch(_){}restoreDriverSession();bindQuickSettings();bindDriverPanelGesture();roleScreen();updateDriverClock();setInterval(updateDriverClock,1000);initBackNavigation()}
       window.addEventListener('DOMContentLoaded',()=>{init();initRoles()});
       // LEVAZ MODULE: JS.ROLE_DEMO | END
       window.addEventListener('resize', () => {
@@ -6309,6 +6337,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         // JS.HUD
         openVersion,
         openDriverTab,
+        openDriverServicePanel,
         openQuickSettings,
         driverSoundAction,
         endDriverService,
