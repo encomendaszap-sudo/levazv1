@@ -1,0 +1,29 @@
+name: Levaz - Retorno do terminal
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/terminal-return.yml'
+permissions:
+  contents: write
+jobs:
+  diagnostic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Executar diagnostico
+        shell: bash
+        run: |
+          mkdir -p .levaz
+          set +e
+          (pwd && node --version && git --version && git ls-files) > .levaz/terminal-output.txt 2>&1
+          result=$?
+          python3 -c 'import json,os,sys; print(json.dumps({"status":"success" if sys.argv[1]=="0" else "failure","exit_code":int(sys.argv[1]),"run_id":os.environ["GITHUB_RUN_ID"],"commit":os.environ["GITHUB_SHA"],"output":open(".levaz/terminal-output.txt").read()},indent=2))' "$result" > .levaz/terminal-result.json
+          cat .levaz/terminal-result.json
+      - name: Publicar retorno
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .levaz/terminal-result.json
+          git commit -m "chore: registrar retorno do terminal [skip ci]"
+          git push origin HEAD:main
