@@ -1184,8 +1184,9 @@
         }
       ],
       "release": {
-        "version": "1.0.113",
+        "version": "1.0.114",
         "changes": [
+          "Chave provisória padrão do Google Places no HTML",
           "Catálogo estruturado de locais e serviço Google Places unificado",
           "Busca Google Places com chave configurável localmente",
           "Histórico sem banners superiores e sem gerador de pedidos fictícios",
@@ -4390,7 +4391,8 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       function loadGooglePlaces(){
         if(window.google?.maps?.importLibrary)return google.maps.importLibrary('places');
         if(googlePlacesLoader)return googlePlacesLoader;
-        let key='';try{key=localStorage.getItem('levaz.google.places.key')||''}catch(_){}
+        const defaultGooglePlacesKey='AIzaSyATwFNGYw-Y0TGH3SrjwQelQD4EorVjlg4';
+        let key=defaultGooglePlacesKey;try{key=localStorage.getItem('levaz.google.places.key')||defaultGooglePlacesKey}catch(_){}
         if(!key)return Promise.reject(Error('configure-key'));
         googlePlacesLoader=new Promise((resolve,reject)=>{
           const script=document.createElement('script'),callback='levazGooglePlacesReady';
