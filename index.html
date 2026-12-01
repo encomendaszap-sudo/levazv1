@@ -199,19 +199,27 @@
         {
           "id": "JS.CONFIG",
           "functions": [],
-          "functionCallCandidates": []
+          "functionCallCandidates": [],
+          "publicFunctions": [],
+          "internalFunctions": []
         },
         {
           "id": "JS.ICONS",
           "functions": [
             "svgIcon"
           ],
-          "functionCallCandidates": []
+          "functionCallCandidates": [],
+          "publicFunctions": [],
+          "internalFunctions": [
+            "svgIcon"
+          ]
         },
         {
           "id": "JS.STATE",
           "functions": [],
-          "functionCallCandidates": []
+          "functionCallCandidates": [],
+          "publicFunctions": [],
+          "internalFunctions": []
         },
         {
           "id": "JS.GEO_TILES",
@@ -221,7 +229,14 @@
             "getTile",
             "detectNearestCity"
           ],
-          "functionCallCandidates": []
+          "functionCallCandidates": [],
+          "publicFunctions": [],
+          "internalFunctions": [
+            "latLngToWorld",
+            "worldToLatLng",
+            "getTile",
+            "detectNearestCity"
+          ]
         },
         {
           "id": "JS.HUD",
@@ -234,6 +249,15 @@
           ],
           "functionCallCandidates": [
             "JS.MODAL"
+          ],
+          "publicFunctions": [
+            "openVersion"
+          ],
+          "internalFunctions": [
+            "updateHud",
+            "toast",
+            "addParticles",
+            "rewardPlayer"
           ]
         },
         {
@@ -245,6 +269,12 @@
           ],
           "functionCallCandidates": [
             "JS.GEO_TILES"
+          ],
+          "publicFunctions": [],
+          "internalFunctions": [
+            "createNearbyStores",
+            "loadMarkerPhoto",
+            "refreshStoresPositions"
           ]
         },
         {
@@ -263,6 +293,17 @@
             "JS.HUD",
             "JS.MODAL",
             "JS.STORE_DATA"
+          ],
+          "publicFunctions": [
+            "zoom",
+            "focusUser",
+            "goHome"
+          ],
+          "internalFunctions": [
+            "pickTileZoom",
+            "warmupTilesAroundAnchor",
+            "scheduleTileZoomUpdate",
+            "setAnchor"
           ]
         },
         {
@@ -273,7 +314,12 @@
           ],
           "functionCallCandidates": [
             "JS.MODAL"
-          ]
+          ],
+          "publicFunctions": [
+            "openOrdersList",
+            "openProfile"
+          ],
+          "internalFunctions": []
         },
         {
           "id": "JS.STORE_UI",
@@ -290,7 +336,17 @@
             "JS.CART",
             "JS.HUD",
             "JS.MODAL"
-          ]
+          ],
+          "publicFunctions": [
+            "openItemDetail",
+            "openSingleStore",
+            "closeStoreProfile",
+            "openStoreQuickCard",
+            "toggleLikeStore",
+            "toggleFavoriteStore",
+            "openStoresList"
+          ],
+          "internalFunctions": []
         },
         {
           "id": "JS.GPS",
@@ -303,7 +359,13 @@
             "JS.CAMERA",
             "JS.HUD",
             "JS.MODAL"
-          ]
+          ],
+          "publicFunctions": [
+            "recenterGoiania",
+            "focusCity",
+            "locateUser"
+          ],
+          "internalFunctions": []
         },
         {
           "id": "JS.TRANSPORT",
@@ -321,7 +383,16 @@
             "JS.HUD",
             "JS.ICONS",
             "JS.MODAL"
-          ]
+          ],
+          "publicFunctions": [
+            "openDeliveryFlow",
+            "_setFlowField",
+            "setFlowType",
+            "goFlowStep",
+            "searchFlowField",
+            "setVehicle"
+          ],
+          "internalFunctions": []
         },
         {
           "id": "JS.PIX",
@@ -335,7 +406,13 @@
             "JS.ICONS",
             "JS.MODAL",
             "JS.TRANSPORT"
-          ]
+          ],
+          "publicFunctions": [
+            "openPixScreen",
+            "copyPix",
+            "closePixScreen"
+          ],
+          "internalFunctions": []
         },
         {
           "id": "JS.TRANSPORT_SUBMIT",
@@ -346,7 +423,11 @@
             "JS.GEO_SERVICES",
             "JS.MISSION",
             "JS.MODAL"
-          ]
+          ],
+          "publicFunctions": [
+            "finishFlow"
+          ],
+          "internalFunctions": []
         },
         {
           "id": "JS.GEO_SERVICES",
@@ -354,7 +435,12 @@
             "geocodeAddress",
             "computeRoute"
           ],
-          "functionCallCandidates": []
+          "functionCallCandidates": [],
+          "publicFunctions": [],
+          "internalFunctions": [
+            "geocodeAddress",
+            "computeRoute"
+          ]
         },
         {
           "id": "JS.MODAL",
@@ -366,6 +452,14 @@
           ],
           "functionCallCandidates": [
             "JS.ICONS"
+          ],
+          "publicFunctions": [
+            "closeModal"
+          ],
+          "internalFunctions": [
+            "renderTemplate",
+            "openModal",
+            "bindModalGestures"
           ]
         },
         {
@@ -385,6 +479,19 @@
           "functionCallCandidates": [
             "JS.CAMERA",
             "JS.GEO_TILES"
+          ],
+          "publicFunctions": [],
+          "internalFunctions": [
+            "ensureMapBuffer",
+            "drawTileLayer",
+            "drawMap",
+            "drawRoute",
+            "drawCircularPhoto",
+            "drawStores",
+            "drawUserMarker",
+            "drawParticles",
+            "renderScene",
+            "loop"
           ]
         },
         {
@@ -396,6 +503,10 @@
             "JS.CAMERA",
             "JS.HUD",
             "JS.STORE_UI"
+          ],
+          "publicFunctions": [],
+          "internalFunctions": [
+            "bindCanvasEvents"
           ]
         },
         {
@@ -407,6 +518,10 @@
             "JS.GEO_SERVICES",
             "JS.GEO_TILES",
             "JS.HUD"
+          ],
+          "publicFunctions": [],
+          "internalFunctions": [
+            "startMission"
           ]
         },
         {
@@ -420,7 +535,13 @@
             "JS.MISSION",
             "JS.MODAL",
             "JS.STORE_UI"
-          ]
+          ],
+          "publicFunctions": [
+            "changeCartDetail",
+            "changeCart",
+            "sendStoreOrder"
+          ],
+          "internalFunctions": []
         },
         {
           "id": "JS.INIT",
@@ -435,12 +556,83 @@
             "JS.MAP_RENDER",
             "JS.MODAL",
             "JS.STORE_DATA"
+          ],
+          "publicFunctions": [],
+          "internalFunctions": [
+            "resize",
+            "init"
           ]
         },
         {
           "id": "JS.PUBLIC_API",
           "functions": [],
-          "functionCallCandidates": []
+          "functionCallCandidates": [],
+          "publicFunctions": [],
+          "internalFunctions": [],
+          "exports": [
+            "openVersion",
+            "zoom",
+            "focusUser",
+            "goHome",
+            "openOrdersList",
+            "openProfile",
+            "recenterGoiania",
+            "focusCity",
+            "locateUser",
+            "openDeliveryFlow",
+            "setFlowType",
+            "goFlowStep",
+            "searchFlowField",
+            "setVehicle",
+            "openPixScreen",
+            "closePixScreen",
+            "copyPix",
+            "finishFlow",
+            "openStoresList",
+            "openSingleStore",
+            "openStoreQuickCard",
+            "toggleLikeStore",
+            "toggleFavoriteStore",
+            "closeStoreProfile",
+            "openItemDetail",
+            "changeCartDetail",
+            "changeCart",
+            "sendStoreOrder",
+            "closeModal",
+            "_setFlowField"
+          ],
+          "exportOwners": {
+            "openVersion": "JS.HUD",
+            "zoom": "JS.CAMERA",
+            "focusUser": "JS.CAMERA",
+            "goHome": "JS.CAMERA",
+            "openOrdersList": "JS.ORDERS_PROFILE",
+            "openProfile": "JS.ORDERS_PROFILE",
+            "recenterGoiania": "JS.GPS",
+            "focusCity": "JS.GPS",
+            "locateUser": "JS.GPS",
+            "openDeliveryFlow": "JS.TRANSPORT",
+            "setFlowType": "JS.TRANSPORT",
+            "goFlowStep": "JS.TRANSPORT",
+            "searchFlowField": "JS.TRANSPORT",
+            "setVehicle": "JS.TRANSPORT",
+            "openPixScreen": "JS.PIX",
+            "closePixScreen": "JS.PIX",
+            "copyPix": "JS.PIX",
+            "finishFlow": "JS.TRANSPORT_SUBMIT",
+            "openStoresList": "JS.STORE_UI",
+            "openSingleStore": "JS.STORE_UI",
+            "openStoreQuickCard": "JS.STORE_UI",
+            "toggleLikeStore": "JS.STORE_UI",
+            "toggleFavoriteStore": "JS.STORE_UI",
+            "closeStoreProfile": "JS.STORE_UI",
+            "openItemDetail": "JS.STORE_UI",
+            "changeCartDetail": "JS.CART",
+            "changeCart": "JS.CART",
+            "sendStoreOrder": "JS.CART",
+            "closeModal": "JS.MODAL",
+            "_setFlowField": "JS.TRANSPORT"
+          }
         },
         {
           "id": "HTML.TEMPLATE.PROFILE_BODY",
@@ -669,11 +861,11 @@
         }
       ],
       "release": {
-        "version": "1.0.10",
+        "version": "1.0.11",
         "changes": [
-          "Inventário JavaScript sincronizado com os módulos reais",
-          "Mapeamento preliminar de chamadas entre módulos",
-          "Nenhuma alteração nas funções executáveis"
+          "Contrato público RotaApp documentado por módulo",
+          "Funções públicas e internas identificadas",
+          "Comentários de responsabilidade na interface pública"
         ]
       },
       "componentStyles": [
@@ -3338,24 +3530,32 @@
       // LEVAZ MODULE: JS.INIT | END
       // LEVAZ MODULE: JS.PUBLIC_API | BEGIN
       return {
+        // JS.HUD
         openVersion,
+        // JS.CAMERA
         zoom,
         focusUser,
         goHome,
+        // JS.ORDERS_PROFILE
         openOrdersList,
         openProfile,
+        // JS.GPS
         recenterGoiania,
         focusCity,
         locateUser,
+        // JS.TRANSPORT
         openDeliveryFlow,
         setFlowType,
         goFlowStep,
         searchFlowField,
         setVehicle,
+        // JS.PIX
         openPixScreen,
         closePixScreen,
         copyPix,
+        // JS.TRANSPORT_SUBMIT
         finishFlow,
+        // JS.STORE_UI
         openStoresList,
         openSingleStore,
         openStoreQuickCard,
@@ -3363,10 +3563,13 @@
         toggleFavoriteStore,
         closeStoreProfile,
         openItemDetail,
+        // JS.CART
         changeCartDetail,
         changeCart,
         sendStoreOrder,
+        // JS.MODAL
         closeModal,
+        // JS.TRANSPORT
         _setFlowField
       };
       // LEVAZ MODULE: JS.PUBLIC_API | END
