@@ -460,7 +460,8 @@
             "setFlowType",
             "goFlowStep",
             "searchFlowField",
-            "setVehicle"
+            "setVehicle",
+            "validateFlowAddresses"
           ],
           "functionCallCandidates": [
             "JS.ICONS",
@@ -477,9 +478,12 @@
             "searchFlowField",
             "setVehicle"
           ],
-          "internalFunctions": [],
+          "internalFunctions": [
+            "validateFlowAddresses"
+          ],
           "stateFieldReferences": [
-            "flow"
+            "flow",
+            "hasRealLocation"
           ]
         },
         {
@@ -511,7 +515,8 @@
             "finishFlow"
           ],
           "functionCallCandidates": [
-            "JS.GEO_SERVICES",
+            "JS.HUD",
+            "JS.TRANSPORT",
             "JS.MODAL",
             "JS.MISSION"
           ],
@@ -520,9 +525,7 @@
           ],
           "internalFunctions": [],
           "stateFieldReferences": [
-            "anchorLatLng",
-            "flow",
-            "stores"
+            "flow"
           ]
         },
         {
@@ -1063,12 +1066,13 @@
         }
       ],
       "release": {
-        "version": "1.0.25",
+        "version": "1.0.26",
         "changes": [
-          "Círculo de precisão GPS proporcional à escala do mapa",
-          "Indicador de precisão em metros e sinal fraco",
-          "Identificação de posição desatualizada após 30 segundos",
-          "Acompanhamento suspenso quando a posição está desatualizada"
+          "Validação obrigatória dos endereços antes da contratação",
+          "Remoção de destinos fictícios automáticos",
+          "Invalidação das coordenadas ao editar endereços",
+          "Bloqueio de resultados de busca desatualizados",
+          "Validação antes da tela Pix demonstrativa"
         ]
       },
       "componentStyles": [
@@ -1094,7 +1098,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 84,
+        "functionCount": 85,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -2946,7 +2950,9 @@
 
       function _setFlowField(key, val) {
         if (!['item', 'originText', 'destText', 'thirdText'].includes(key) || typeof val !== 'string') return;
+        if (state.flow[key] === val) return;
         state.flow[key] = val;
+        if (key !== 'item') state.flow[key.replace('Text', 'LatLng')] = null;
       }
 
       function setFlowType(type) {
@@ -2955,8 +2961,18 @@
         openDeliveryFlow();
       }
 
+      function validateFlowAddresses() {
+        const f = state.flow;
+        if (!f.originText.trim() || !validCoordinates(f.originLatLng) ||
+            (f.originText === 'Minha localização atual' && !state.hasRealLocation)) return 'Confirme o endereço de coleta';
+        if (!f.destText.trim() || !validCoordinates(f.destLatLng)) return 'Confirme o endereço de entrega';
+        if (f.type === 'Troca' && (!f.thirdText.trim() || !validCoordinates(f.thirdLatLng))) return 'Confirme o endereço de retorno';
+        return '';
+      }
+
       function goFlowStep(step) {
         if (![1, 2, 3].includes(step)) return;
+        if (step === 3) { const error = validateFlowAddresses(); if (error) { toast(error); return; } }
         state.flow.step = step;
         openDeliveryFlow();
       }
@@ -2976,6 +2992,7 @@
         }
         toast('Localizando no mapa...');
         const found = await geocodeAddress(query);
+        if (state.flow[`${field}Text`] !== query || state.flow.step !== 2) return;
         if (!found) {
           toast('Endereço não encontrado');
           return;
@@ -2997,6 +3014,8 @@
       // LEVAZ MODULE: JS.PIX | BEGIN
       // ---------------- PAGAMENTO DEMONSTRATIVO ----------------
       function openPixScreen() {
+        const error = validateFlowAddresses();
+        if (error) { toast(error); state.flow.step = 2; openDeliveryFlow(); return; }
         const chosen = VEHICLES[state.flow.vehicle] || VEHICLES.moto;
         openModal({
           iconKind: 'pix',
@@ -3030,15 +3049,9 @@
       // LEVAZ MODULE: JS.TRANSPORT_SUBMIT | BEGIN
       async function finishFlow() {
         const f = state.flow;
-        let dest = f.destLatLng;
-        if (!dest && f.destText.trim()) {
-          const geocoded = await geocodeAddress(f.destText);
-          if (geocoded) dest = geocoded.coords;
-        }
-        if (!dest) {
-          const fallbackStore = state.stores[0];
-          dest = fallbackStore ? fallbackStore.latLng : [state.anchorLatLng[0] + 0.002, state.anchorLatLng[1] + 0.002];
-        }
+        const error = validateFlowAddresses();
+        if (error) { toast(error); f.step = 2; openDeliveryFlow(); return; }
+        const dest = [...f.destLatLng];
 
         const itemLabel = f.item.trim() ? ` • ${f.item.trim()}` : '';
         closeModal();
