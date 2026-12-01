@@ -1184,9 +1184,9 @@
         }
       ],
       "release": {
-        "version": "1.0.67",
+        "version": "1.0.68",
         "changes": [
-          "Avanço automático após confirmação dos endereços",
+          "Avanço unificado após seleção de todos os endereços, inclusive favoritos e GPS",
           "Etapa de mercadoria, tamanho, preço, responsável e instruções",
           "Confirmação do pedido com validação obrigatória e dados locais"
         ]
@@ -3902,11 +3902,7 @@
         state.flow[flowAddressTarget+'Text']=x.label;
         state.flow[flowAddressTarget+'LatLng']=[...x.coords];
         rememberFlowAddress(x);
-        const next=['origin','dest',...(state.flow.type==='Troca'?['third']:[])].find(k=>!state.flow[k+'Text'].trim() || (!validCoordinates(state.flow[k+'LatLng']) && state.flow[k+'Text']!=='Minha localização atual'));
-        if(!validateFlowAddresses()){goFlowStep(3);return;}
-        if(next)flowAddressTarget=next;
-        openDeliveryFlow();
-        if(next)focusActiveFlowInput();
+        advanceAfterAddressSelection();
       }
       function toggleFlowAddressFavorite(index) {
         const list=readFlowAddresses();
@@ -3915,14 +3911,11 @@
         renderFlowAddressHistory();
       }
       function chooseCurrentFlowAddress() {
+        if(state.flow.step!==2)return;
         if(!state.hasRealLocation){toast('Aguarde a localização GPS');return;}
         state.flow[flowAddressTarget+'Text']='Minha localização atual';
         state.flow[flowAddressTarget+'LatLng']=[...state.userLatLng];
-        if(!validateFlowAddresses()){goFlowStep(3);return;}
-        const next=['origin','dest',...(state.flow.type==='Troca'?['third']:[])].find(k=>!validCoordinates(state.flow[k+'LatLng']));
-        if(next)flowAddressTarget=next;
-        openDeliveryFlow();
-        if(next)focusActiveFlowInput();
+        advanceAfterAddressSelection();
       }
       function _setFlowField(key, val) {
         if (!['item', 'responsible', 'driverNotes', 'originText', 'destText', 'thirdText'].includes(key) || typeof val !== 'string') return;
@@ -3966,6 +3959,21 @@
         focusActiveFlowInput();
       }
 
+      function advanceAfterAddressSelection(){
+        if(state.flow.step!==2)return;
+        flowSearchSequence++;
+        flowSearchResults=[];
+        const error=validateFlowAddresses();
+        if(!error){document.activeElement?.blur();goFlowStep(3);return;}
+        const f=state.flow;
+        const next=['origin','dest',...(f.type==='Troca'?['third']:[])].find(k=>!f[k+'Text'].trim()||!validCoordinates(f[k+'LatLng']));
+        if(next)flowAddressTarget=next;
+        openDeliveryFlow();
+        if(next){
+          if(f[next+'Text']==='Minha localização atual'&&!state.hasRealLocation)toast('GPS indisponível. Selecione o endereço manualmente.');
+          focusActiveFlowInput();
+        }
+      }
       function validateFlowAddresses() {
         const f = state.flow;
         for(const field of ['origin','dest','third']) if(f[field+'Text']==='Minha localização atual') f[field+'LatLng']=state.hasRealLocation?[...state.userLatLng]:null;
@@ -4013,11 +4021,7 @@
         state.flow[field+'LatLng']=[...x.coords];
         flowSearchSequence++;
         flowSearchResults=[];
-        const next=['origin','dest',...(state.flow.type==='Troca'?['third']:[])].find(k=>!state.flow[k+'Text'].trim() || (!validCoordinates(state.flow[k+'LatLng']) && state.flow[k+'Text']!=='Minha localização atual'));
-        if(!validateFlowAddresses()){goFlowStep(3);return;}
-        if(next)flowAddressTarget=next;
-        openDeliveryFlow();
-        if(next)focusActiveFlowInput();
+        advanceAfterAddressSelection();
       }
       async function searchFlowField(field) {
         if (!['origin','dest','third'].includes(field)) return;
