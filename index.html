@@ -1179,7 +1179,7 @@
         }
       ],
       "release": {
-        "version": "1.0.196",
+        "version": "1.0.197",
         "changes": [
           "Avatar e setas dos marcadores agrupados padronizados com os individuais",
           "Ponta do balão agrupado alinhada à esquerda no padrão dos marcadores individuais",
@@ -2374,6 +2374,8 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
 .driverPickupMarker .marker-chips>span{font-size:11px;font-weight:700;line-height:1.2;color:#f1f5f9}
 .driverPickupMarker .group-location-note{font-size:11px;font-weight:600;color:#e2e8f0;line-height:1.25}
 .driverPickupMarker:not(.marker-compact){background:rgba(15,23,42,.94)}
+
+.map-focus-dock{top:auto;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:none}.map-focus-dock #gpsFollowButton{width:48px;height:48px;border-radius:50%;padding:0;box-shadow:0 3px 12px #0005}.map-focus-dock #gpsFollowButton svg{width:23px;height:23px}
 </style>
 </head>
 <body class="w-screen h-screen overflow-hidden bg-slate-950"><section id="roleShell" aria-label="Acesso LevaZ"><div class="role-wrap"><h1>LevaZ</h1><p>Carregando acesso…</p></div></section><button id="roleSwitch" hidden type="button" aria-label="Configurações rápidas" aria-expanded="false" title="Configurações rápidas"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m10 2-1 3-3 1-3-1-1 3 2 2v4l-2 2 1 3 3-1 3 1 1 3h4l1-3 3-1 3 1 1-3-2-2v-4l2-2-1-3-3 1-3-1-1-3z"/><circle cx="12" cy="12" r="3"/></svg></button><div id="quickSettings" hidden role="group" aria-label="Configurações rápidas"></div>
@@ -2393,16 +2395,12 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
   <!-- LEVAZ MODULE: HTML.HUD | END -->
   <!-- LEVAZ MODULE: HTML.MAP_CONTROLS | BEGIN -->
     <!-- CONTROLES LATERAIS -->
-    <aside class="fixed right-3 top-1/2 -translate-y-1/2 z-30 flex flex-col items-center gap-2 pointer-events-none">
-      <button type="button" onclick="RotaApp.zoom(0.18)" title="Aproximar zoom" aria-label="Aproximar zoom" class="rpg-btn rpg-btn-dark pointer-events-auto w-10 h-10 flex items-center justify-center">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-plus"></use></svg>
-      </button>
+    <aside class="map-focus-dock fixed right-3 z-30 flex flex-col items-center gap-2 pointer-events-none">
+      
       <button type="button" id="gpsFollowButton" data-focus-mode="off" onclick="RotaApp.focusUser()" title="Ativar acompanhamento GPS" aria-label="Ativar acompanhamento GPS" aria-pressed="false" class="rpg-btn rpg-btn-cyan pointer-events-auto w-10 h-10 flex items-center justify-center">
         <svg class="w-4 h-4 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-locate"></use></svg>
       <span class="gps-focus-label">Foco</span></button>
-      <button type="button" onclick="RotaApp.zoom(-0.18)" title="Afastar zoom" aria-label="Afastar zoom" class="rpg-btn rpg-btn-dark pointer-events-auto w-10 h-10 flex items-center justify-center">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-minus"></use></svg>
-      </button>
+      
     </aside>
 
   <!-- LEVAZ MODULE: HTML.MAP_CONTROLS | END -->
