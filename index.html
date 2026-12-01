@@ -33,6 +33,27 @@
       },
       "modules": [
         {
+          "id": "CSS.TOKENS",
+          "selectors": [
+            ":root"
+          ],
+          "variables": [
+            "--levaz-color-bg",
+            "--levaz-color-text",
+            "--levaz-color-muted",
+            "--levaz-color-sky",
+            "--levaz-color-sky-deep",
+            "--levaz-color-scroll",
+            "--levaz-surface-glass",
+            "--levaz-surface-hover",
+            "--levaz-radius-pill",
+            "--levaz-radius-button",
+            "--levaz-blur-button",
+            "--levaz-shadow-button",
+            "--levaz-ease-enter"
+          ]
+        },
+        {
           "id": "CSS.BASE",
           "selectors": [
             "*",
@@ -569,11 +590,11 @@
         }
       ],
       "release": {
-        "version": "1.0.6",
+        "version": "1.0.7",
         "changes": [
-          "Template de produto da vitrine principal",
-          "Templates de ícones de curtida e favorito",
-          "Separação dos componentes comerciais"
+          "Centralização de 13 tokens CSS",
+          "Cores, superfícies, bordas, sombras e animações reutilizáveis",
+          "Preservação dos valores visuais originais"
         ]
       }
     }
@@ -584,6 +605,24 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <!-- Estilos internos: manter a aplicação em um único HTML. -->
   <style>
+    /* LEVAZ MODULE: CSS.TOKENS | BEGIN */
+    :root {
+      --levaz-color-bg: #050814;
+      --levaz-color-text: #f8fafc;
+      --levaz-color-muted: #94a3b8;
+      --levaz-color-sky: #38bdf8;
+      --levaz-color-sky-deep: #0284c7;
+      --levaz-color-scroll: #475569;
+      --levaz-surface-glass: rgba(15, 23, 42, 0.72);
+      --levaz-surface-hover: rgba(30, 41, 59, 0.84);
+      --levaz-radius-pill: 9999px;
+      --levaz-radius-button: 12px;
+      --levaz-blur-button: blur(12px);
+      --levaz-shadow-button: 0 4px 12px rgba(2, 6, 23, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      --levaz-ease-enter: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    /* LEVAZ MODULE: CSS.TOKENS | END */
+
     /* LEVAZ MODULE: CSS.BASE | BEGIN */
     * {
       font-family: 'Plus Jakarta Sans', 'Inter', sans-serif;
@@ -598,8 +637,8 @@
       width: 100%;
       height: 100dvh;
       overflow: hidden;
-      background: #050814;
-      color: #f8fafc;
+      background: var(--levaz-color-bg);
+      color: var(--levaz-color-text);
       font-size: 15px;
       line-height: 1.45;
       -webkit-font-smoothing: antialiased;
@@ -650,7 +689,7 @@
     .bottom-nav-bar {
       width: 100%;
       max-width: 460px;
-      background: rgba(15, 23, 42, 0.72);
+      background: var(--levaz-surface-glass);
       border: 1px solid rgba(148, 163, 184, 0.22);
       border-radius: 22px;
       padding: 6px 8px;
@@ -670,13 +709,13 @@
       justify-content: center;
       padding: 8px 4px;
       border-radius: 14px;
-      color: #94a3b8;
+      color: var(--levaz-color-muted);
       transition: color 0.15s ease, background-color 0.15s ease, transform 0.1s ease;
       cursor: pointer;
     }
 
     .nav-item-btn:hover {
-      color: #f8fafc;
+      color: var(--levaz-color-text);
       background: rgba(30, 41, 59, 0.65);
     }
 
@@ -688,9 +727,9 @@
       width: 56px;
       height: 56px;
       margin-top: -18px;
-      border-radius: 9999px;
-      background: linear-gradient(135deg, #38bdf8, #0284c7);
-      color: #050814;
+      border-radius: var(--levaz-radius-pill);
+      background: linear-gradient(135deg, var(--levaz-color-sky), var(--levaz-color-sky-deep));
+      color: var(--levaz-color-bg);
       border: 3px solid rgba(15, 23, 42, 0.9);
       box-shadow: 0 10px 24px rgba(2, 132, 199, 0.45), 0 0 0 1px rgba(186, 230, 253, 0.35);
       display: flex;
@@ -714,7 +753,7 @@
     /* LEVAZ MODULE: CSS.NAVIGATION | END */
     /* LEVAZ MODULE: CSS.BUTTONS | BEGIN */
     .rpg-btn {
-      border-radius: 12px;
+      border-radius: var(--levaz-radius-button);
       font-weight: 700;
       letter-spacing: 0.01em;
       text-transform: none;
@@ -727,12 +766,12 @@
     }
 
     .rpg-btn-cyan {
-      background: rgba(15, 23, 42, 0.72);
-      color: #f8fafc;
+      background: var(--levaz-surface-glass);
+      color: var(--levaz-color-text);
       border: 1px solid rgba(56, 189, 248, 0.65);
-      box-shadow: 0 4px 12px rgba(2, 6, 23, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      box-shadow: var(--levaz-shadow-button);
+      backdrop-filter: var(--levaz-blur-button);
+      -webkit-backdrop-filter: var(--levaz-blur-button);
     }
 
     .rpg-btn-cyan:hover {
@@ -740,12 +779,12 @@
     }
 
     .rpg-btn-emerald {
-      background: rgba(15, 23, 42, 0.72);
-      color: #f8fafc;
+      background: var(--levaz-surface-glass);
+      color: var(--levaz-color-text);
       border: 1px solid rgba(16, 185, 129, 0.65);
-      box-shadow: 0 4px 12px rgba(2, 6, 23, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      box-shadow: var(--levaz-shadow-button);
+      backdrop-filter: var(--levaz-blur-button);
+      -webkit-backdrop-filter: var(--levaz-blur-button);
     }
 
     .rpg-btn-emerald:hover {
@@ -753,30 +792,30 @@
     }
 
     .rpg-btn-amber {
-      background: rgba(15, 23, 42, 0.72);
+      background: var(--levaz-surface-glass);
       color: #e2e8f0;
       border: 1px solid rgba(148, 163, 184, 0.35);
-      box-shadow: 0 4px 12px rgba(2, 6, 23, 0.3), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      box-shadow: var(--levaz-shadow-button);
+      backdrop-filter: var(--levaz-blur-button);
+      -webkit-backdrop-filter: var(--levaz-blur-button);
     }
 
     .rpg-btn-amber:hover {
-      background: rgba(30, 41, 59, 0.84);
+      background: var(--levaz-surface-hover);
     }
 
     .rpg-btn-dark {
-      background: rgba(15, 23, 42, 0.72);
+      background: var(--levaz-surface-glass);
       color: #cbd5e1;
       border: 1px solid rgba(148, 163, 184, 0.24);
       box-shadow: 0 4px 10px rgba(2, 6, 23, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.07);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
+      backdrop-filter: var(--levaz-blur-button);
+      -webkit-backdrop-filter: var(--levaz-blur-button);
     }
 
     .rpg-btn-dark:hover {
-      background: rgba(30, 41, 59, 0.84);
-      color: #f8fafc;
+      background: var(--levaz-surface-hover);
+      color: var(--levaz-color-text);
     }
 
     /* LEVAZ MODULE: CSS.BUTTONS | END */
@@ -784,7 +823,7 @@
     .xp-bar-bg {
       height: 6px;
       width: 100%;
-      border-radius: 9999px;
+      border-radius: var(--levaz-radius-pill);
       background: rgba(15, 23, 42, 0.9);
       border: 1px solid rgba(148, 163, 184, 0.2);
       overflow: hidden;
@@ -792,8 +831,8 @@
 
     .xp-bar-fill {
       height: 100%;
-      border-radius: 9999px;
-      background: #38bdf8;
+      border-radius: var(--levaz-radius-pill);
+      background: var(--levaz-color-sky);
       transition: width 0.25s ease;
     }
 
@@ -804,8 +843,8 @@
     }
 
     .custom-scroll::-webkit-scrollbar-thumb {
-      background: #475569;
-      border-radius: 9999px;
+      background: var(--levaz-color-scroll);
+      border-radius: var(--levaz-radius-pill);
     }
 
     /* LEVAZ MODULE: CSS.SCROLL | END */
@@ -822,7 +861,7 @@
     }
 
     .modal-float-enter {
-      animation: modalFloatUp 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: modalFloatUp 0.24s var(--levaz-ease-enter) forwards;
     }
 
     /* LEVAZ MODULE: CSS.MODAL | END */
@@ -839,7 +878,7 @@
     }
 
     .store-profile-enter {
-      animation: storeProfileIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      animation: storeProfileIn 0.22s var(--levaz-ease-enter) forwards;
     }
     /* LEVAZ MODULE: CSS.STORE_PROFILE | END */
   </style>
