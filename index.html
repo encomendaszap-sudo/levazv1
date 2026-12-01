@@ -383,7 +383,10 @@
             "financialStatus",
             "configureOrderFinance",
             "recordFinancialMovement",
-            "financeAllowsDispatch"
+            "financeAllowsDispatch",
+            "configureFinalization",
+            "evaluateFinalization",
+            "reviewPendingFinalizations"
           ],
           "functionCallCandidates": [
             "JS.HUD",
@@ -420,7 +423,10 @@
             "financialStatus",
             "configureOrderFinance",
             "recordFinancialMovement",
-            "financeAllowsDispatch"
+            "financeAllowsDispatch",
+            "configureFinalization",
+            "evaluateFinalization",
+            "reviewPendingFinalizations"
           ],
           "stateFieldReferences": [
             "coins",
@@ -1145,13 +1151,12 @@
         }
       ],
       "release": {
-        "version": "1.0.39",
+        "version": "1.0.40",
         "changes": [
-          "Controle financeiro independente em centavos",
-          "Modalidades antecipado, na entrega, faturado e isento",
-          "Registro simulado de pagamentos e estornos",
-          "Status financeiro na lista de pedidos",
-          "Validação de referências duplicadas e limites"
+          "Políticas manual, automática, por prazo e inteligente",
+          "Validação da entrega e situação financeira",
+          "Exceções encaminhadas para conferência",
+          "Reavaliação local ao abrir aplicativo"
         ]
       },
       "componentStyles": [
@@ -1177,7 +1182,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 114,
+        "functionCount": 117,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1268,7 +1273,7 @@
         ],
         "plannedSegments": "Flexible; actual movements must be preserved",
         "handoff": "Receiving authorized driver closes previous custody; production requires atomic server authorization",
-        "finalization": "Manual default; automatic and timed policies planned; confirmed final delivery required",
+        "finalization": "Manual default; automatic/timed/hybrid simulated evaluator on startup; all segments delivered or dispensed, delivery timestamps and eligible finance required; interruptions and refunds require manual review; policy UI and server scheduler pending.",
         "gps": "Suggestion only: good GPS, radius 100m, manual fallback; unplanned centers require replanning; no custody mutation.",
         "pickupOffers": "Local candidate filter: active driver, matching vehicle, available unassigned segment, released dependency, due schedule, good GPS, configurable radius default 1000m. Server authorization, notifications, deduplication and acceptance pending.",
         "batch": "Local all-or-nothing batch pickup/delivery at same planned point, or transfer to same receiving driver at supplied point; duplicate orders rejected; production transactions and UI pending.",
@@ -2760,7 +2765,7 @@
         order.events = Array.isArray(order.events) ? order.events : [];
         order.finalizationPolicy = order.finalizationPolicy || {mode:'manual'};
         order.finance = order.finance || {mode:'não informado',totalCents:null,paidCents:0,refundedCents:0,transactions:[]};
-        order.schemaVersion = 4;
+        order.schemaVersion = 5;
         return order;
       }
 
@@ -3069,6 +3074,43 @@
         const f = order.finance;
         return !!f && (['na entrega','faturado','isento'].includes(f.mode) ||
           (f.mode === 'antecipado' && Number.isSafeInteger(f.totalCents) && f.paidCents-f.refundedCents >= f.totalCents));
+      }
+
+      function configureFinalization(order, mode, delayHours = 24) {
+        if (order.simulated !== true || ['Concluído','Cancelado','Devolvido','Recusado'].includes(order.status) ||
+            !['manual','automatic','timed','hybrid'].includes(mode) ||
+            !Number.isInteger(delayHours) || delayHours < 1 || delayHours > 720) return false;
+        order.finalizationPolicy = {mode,delayHours};
+        order.events.push({kind:'Finalização',action:'Configuração',mode,delayHours,at:new Date().toISOString(),simulated:true});
+        return true;
+      }
+
+      function evaluateFinalization(order, now = Date.now()) {
+        if (order.simulated !== true || order.status !== 'Aguardando finalização' || !allSegmentsDelivered(order)) return false;
+        const p = order.finalizationPolicy;
+        if (!p || !['automatic','timed','hybrid'].includes(p.mode)) return false;
+        const f = order.finance;
+        if (!f || !Number.isSafeInteger(f.totalCents) || f.totalCents < 0 ||
+            !Number.isSafeInteger(f.paidCents) || !Number.isSafeInteger(f.refundedCents) ||
+            f.refundedCents > 0 || !(f.mode === 'isento' && f.totalCents === 0 ||
+            ['antecipado','na entrega','faturado'].includes(f.mode) && f.totalCents > 0 &&
+            (f.mode === 'faturado' || f.paidCents >= f.totalCents))) return false;
+        const delivered = order.segments.filter(t=>t.status==='Entregue').map(t=>Date.parse(t.deliveredAt));
+        if (!delivered.length || delivered.some(t=>!Number.isFinite(t)||t>now)) return false;
+        if (order.events.some(e=>['Interrompido','Em devolução','Cancelado'].includes(e.to))) return false;
+        if (p.mode !== 'automatic' && (!Number.isInteger(p.delayHours) || p.delayHours < 1 ||
+            now-Math.max(...delivered) < p.delayHours*3600000)) return false;
+        return finalizeSimulatedOrder(order,'Sistema local');
+      }
+
+      function reviewPendingFinalizations() {
+        const copies = JSON.parse(JSON.stringify(state.orders));
+        let changed = false;
+        for (const order of copies) if (evaluateFinalization(order)) changed = true;
+        if (!changed) return;
+        try { localStorage.setItem('levaz.orders.v1',JSON.stringify(copies.slice(0,200))); }
+        catch (_) { return; }
+        state.orders = copies;
       }
 
       function saveOrders() {
@@ -4612,6 +4654,7 @@
       function init() {
         restoreMapPosition();
         restoreOrders();
+        reviewPendingFinalizations();
         restoreCenters();
         restoreRoutePolicies();
         document.getElementById('levazVersion').textContent = 'v' + JSON.parse(document.getElementById('levaz-manifest').textContent).release.version;
