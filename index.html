@@ -1184,8 +1184,9 @@
         }
       ],
       "release": {
-        "version": "1.0.108",
+        "version": "1.0.109",
         "changes": [
+          "Foco GPS com retorno após 30 segundos e estados visuais explícitos",
           "Controle único de localização e acompanhamento GPS",
           "Seletor de usuário flutuante independente dos menus",
           "Administração compacta e configurações em lista hierárquica com navegação de retorno",
@@ -2029,6 +2030,11 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
 #roleSwitch{position:fixed;top:auto;right:14px;bottom:calc(76px + env(safe-area-inset-bottom,0px));z-index:100001;width:48px;height:48px;display:grid;place-items:center;padding:0;border-radius:50%;background:#075985;color:#fff;border:1px solid #7dd3fc;box-shadow:0 4px 14px #0005;transition:transform 100ms ease}
 #roleSwitch:active{transform:scale(.94)}
 #roleSwitch[hidden]{display:none!important}
+#gpsFollowButton{width:56px;height:52px;flex-direction:column;gap:3px;border-radius:12px}
+#gpsFollowButton .gps-focus-label{font-size:10px;font-weight:700;line-height:1}
+#gpsFollowButton[data-focus-mode="active"]{background:#047857;color:white;border:2px solid #6ee7b7;box-shadow:0 0 0 3px #34d39944}
+#gpsFollowButton[data-focus-mode="paused"],#gpsFollowButton[data-focus-mode="waiting"]{background:#78350f;color:#fef3c7;border:2px solid #fbbf24}
+#gpsFollowButton[data-focus-mode="active"] svg,#gpsFollowButton[data-focus-mode="paused"] svg,#gpsFollowButton[data-focus-mode="waiting"] svg{color:currentColor;width:20px;height:20px}
 </style>
 </head>
 <body class="w-screen h-screen overflow-hidden bg-slate-950"><section id="roleShell" aria-label="Acesso LevaZ"><div class="role-wrap"><h1>LevaZ</h1><p>Carregando acesso…</p></div></section><button id="roleSwitch" hidden type="button" aria-label="Trocar usuário" title="Trocar usuário"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 19v-2a6 6 0 0 1 12 0v2M16 8h5m-2-2 2 2-2 2m2 5h-5m2-2-2 2 2 2"/></svg></button>
@@ -2070,9 +2076,9 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
       <button type="button" onclick="RotaApp.zoom(0.18)" title="Aproximar zoom" aria-label="Aproximar zoom" class="rpg-btn rpg-btn-dark pointer-events-auto w-10 h-10 flex items-center justify-center">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-plus"></use></svg>
       </button>
-      <button type="button" id="gpsFollowButton" onclick="RotaApp.focusUser()" title="Ativar acompanhamento GPS" aria-label="Ativar acompanhamento GPS" aria-pressed="false" class="rpg-btn rpg-btn-cyan pointer-events-auto w-10 h-10 flex items-center justify-center">
+      <button type="button" id="gpsFollowButton" data-focus-mode="off" onclick="RotaApp.focusUser()" title="Ativar acompanhamento GPS" aria-label="Ativar acompanhamento GPS" aria-pressed="false" class="rpg-btn rpg-btn-cyan pointer-events-auto w-10 h-10 flex items-center justify-center">
         <svg class="w-4 h-4 text-sky-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-locate"></use></svg>
-      </button>
+      <span class="gps-focus-label">Foco</span></button>
       <button type="button" onclick="RotaApp.zoom(-0.18)" title="Afastar zoom" aria-label="Afastar zoom" class="rpg-btn rpg-btn-dark pointer-events-auto w-10 h-10 flex items-center justify-center">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-minus"></use></svg>
       </button>
@@ -3072,16 +3078,17 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         if (!button) return;
         const enabled = state.gpsFollowEnabled;
         const paused = enabled && (state.isPanning || state.pinchStartDist !== null || Date.now() < state.gpsFollowPausedUntil);
-        const label = !enabled ? 'Localizar e acompanhar' : !state.hasRealLocation ? 'Aguardando localização GPS' : paused ? 'Acompanhamento pausado durante gesto' : 'Desativar acompanhamento GPS';
+        const label = !enabled ? 'Localizar e acompanhar' : !state.hasRealLocation ? 'Aguardando localização GPS' : paused ? 'Foco ativo · retorno automático após 30 segundos' : 'Desativar acompanhamento GPS';
         button.setAttribute('aria-pressed', String(enabled));
         button.setAttribute('aria-label', label);
         button.title = label;
-        button.style.outline = enabled ? '2px solid ' + (paused || !state.hasRealLocation ? '#fbbf24' : '#34d399') : '';button.style.background=enabled?'#065f46':'';
+        const mode=!enabled?'off':!state.hasRealLocation?'waiting':paused?'paused':'active';
+        if(button.dataset.focusMode!==mode){button.dataset.focusMode=mode;button.querySelector('.gps-focus-label').textContent=mode==='off'?'Foco':mode==='waiting'?'GPS…':mode==='paused'?'Pausado':'Focado';}
       }
 
       function pauseGpsFollow() {
         if (!state.gpsFollowEnabled) return;
-        state.gpsFollowPausedUntil = 0;
+        state.gpsFollowPausedUntil = Date.now() + 30000;
         updateFollowButton();
       }
 
@@ -4000,8 +4007,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
           navigator.geolocation.getCurrentPosition(
             pos => {
               if (!applyGpsPosition(pos) && !state.hasRealLocation) { toast('Localização inválida'); return; }
-              if(state.gpsFollowEnabled){setAnchor(state.userLatLng, 'Localização atualizada');state.targetZoom = 1.15;}
-              state.gpsFollowPausedUntil = 0;
+              if(state.gpsFollowEnabled&&!state.isPanning&&state.pinchStartDist===null&&Date.now()>=state.gpsFollowPausedUntil){setAnchor(state.userLatLng, 'Localização atualizada');state.targetZoom = 1.15;}
               updateFollowButton();
               startGpsWatch();
             },
