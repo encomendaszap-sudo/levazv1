@@ -1179,8 +1179,9 @@
         }
       ],
       "release": {
-        "version": "1.0.120",
+        "version": "1.0.121",
         "changes": [
+          "Versão visível no canto superior esquerdo do mapa",
           "Centralização inicial por GPS e interpolação suave do marcador",
           "Barra superior simplificada com avatar de acesso ao perfil",
           "Filtro instantâneo de favoritos e locais recentes durante digitação",
@@ -2068,7 +2069,8 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
   <div class="game-viewport">
   <!-- LEVAZ MODULE: HTML.HUD | BEGIN -->
     <!-- HUD SUPERIOR (BARRA DE APLICATIVO) -->
-    <header class="fixed top-0 left-0 right-0 z-30 px-3.5 py-2 flex justify-end pointer-events-none">
+    <header class="fixed top-0 left-0 right-0 z-30 px-3.5 py-2 flex items-start justify-between pointer-events-none">
+      <button id="levazVersion" type="button" onclick="RotaApp.openVersion()" aria-label="Consultar versão do LevaZ" class="pointer-events-auto rounded-md bg-slate-950/80 border border-slate-600/60 px-2 py-1 text-xs font-semibold text-slate-200 shadow-sm">v…</button>
       <button id="hudProfileAvatar" type="button" onclick="RotaApp.openProfile()" aria-label="Abrir meu perfil" title="Meu perfil" class="pointer-events-auto w-11 h-11 rounded-full border-2 border-sky-400/70 bg-slate-900 shadow-lg overflow-hidden flex items-center justify-center text-sky-300">
         <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><use href="#levaz-icon-user"></use></svg>
       </button>
@@ -5965,6 +5967,7 @@ button:active:not(:disabled),[role=button]:active{transform:scale(.975);transiti
         reviewPendingFinalizations();
         restoreCenters();
         restoreRoutePolicies();
+        document.getElementById('levazVersion').textContent='v'+JSON.parse(document.getElementById('levaz-manifest').textContent).release.version;
         const avatar=document.getElementById('hudProfileAvatar');if(avatar){const url=validatedImageUrl(state.userAvatarUrl);if(url){const img=document.createElement('img');img.alt='';img.className='w-full h-full object-cover';img.onload=()=>avatar.replaceChildren(img);img.src=url;}}
         resize();
         updateHud();
