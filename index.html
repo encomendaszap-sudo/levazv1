@@ -616,7 +616,8 @@
             "createCoreCommand",
             "getInstallationIdentity",
             "createMemoryStorageAdapter",
-            "openCoreStorage"
+            "openCoreStorage",
+            "createCoreEventEngine"
           ],
           "functionCallCandidates": [
             "JS.HUD"
@@ -629,7 +630,8 @@
             "createCoreCommand",
             "getInstallationIdentity",
             "createMemoryStorageAdapter",
-            "openCoreStorage"
+            "openCoreStorage",
+            "createCoreEventEngine"
           ],
           "stateFieldReferences": [
             "hasRealLocation",
@@ -1166,12 +1168,12 @@
         }
       ],
       "release": {
-        "version": "1.0.46",
+        "version": "1.0.47",
         "changes": [
-          "Adaptador persistente IndexedDB",
-          "Transações nativas e chaves compostas",
-          "Tratamento de falhas e atualização de versão",
-          "Contrato assíncrono para operações de armazenamento"
+          "Motor de projeções por eventos confirmados",
+          "Validação de versão e duplicidade",
+          "Registro e projeção atômicos",
+          "Separação lógica por empresa"
         ]
       },
       "componentStyles": [
@@ -1197,7 +1199,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 124,
+        "functionCount": 125,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1385,6 +1387,22 @@
             "status": "implemented, browser integration and native transaction tests pending",
             "identityMigration": "pending; existing localStorage identity unchanged"
           }
+        },
+        "eventEngine": {
+          "factory": "createCoreEventEngine",
+          "input": "confirmed events only from future trusted transport",
+          "atomic": "event log and projection in same adapter transaction",
+          "ordering": "contiguous entityVersion",
+          "reducers": "deterministic synchronous registry keyed by JSON array [module,action]",
+          "isolation": "tenant partition; not authorization",
+          "pending": [
+            "domain reducers",
+            "authenticated transport",
+            "cursor atomicity",
+            "canonical duplicate comparison",
+            "history replay API",
+            "native IndexedDB tests"
+          ]
         }
       }
     }
@@ -3893,6 +3911,51 @@
             const result=tail.then(run);
             tail=result.catch(()=>{});
             return result;
+          }
+        });
+      }
+
+      // Confirmed-event projection engine. Reducers must be deterministic and synchronous.
+      function createCoreEventEngine(adapter, reducers) {
+        const copy=v=>JSON.parse(JSON.stringify(v));
+        const valid=v=>typeof v==='string'&&v.trim().length>0&&v.length<=128;
+        function validate(e) {
+          if (!e || e.protocolVersion!==1 || ![e.eventId,e.commandId,e.tenantId,e.module,e.entityId,e.action].every(valid) ||
+              !Number.isSafeInteger(e.entityVersion)||e.entityVersion<1 || !e.payload || typeof e.payload!=='object'||Array.isArray(e.payload)) throw Error('Evento inválido');
+        }
+        function reduce(previous,e) {
+          const name=JSON.stringify([e.module,e.action]);
+          if (!Object.prototype.hasOwnProperty.call(reducers,name)||typeof reducers[name]!=='function') throw Error('Evento sem redutor');
+          const value=reducers[name](copy(previous),copy(e));
+          if (!value||typeof value!=='object'||Array.isArray(value)||typeof value.then==='function') throw Error('Projeção inválida');
+          return copy(value);
+        }
+        return Object.freeze({
+          async apply(events,tenantId) {
+            if (!valid(tenantId)||!Array.isArray(events)||events.length>200) throw Error('Lote inválido');
+            const batch=copy(events);
+            return adapter.transaction(async tx=>{
+              let applied=0,duplicates=0;
+              for(const e of batch) {
+                validate(e);
+                if(e.tenantId!==tenantId) throw Error('Empresa incompatível');
+                const log=JSON.stringify(['events',tenantId]), projections=JSON.stringify(['projections',tenantId]);
+                const key=JSON.stringify([e.module,e.entityId]);
+                const old=await tx.get(log,e.eventId);
+                if(old){if(JSON.stringify(old)!==JSON.stringify(e))throw Error('ID de evento reutilizado');duplicates++;continue;}
+                const previous=await tx.get(projections,key);
+                if(e.entityVersion!==(previous?.version||0)+1)throw Error('Versão de evento incompatível');
+                const value=reduce(previous?.value??null,e);
+                await tx.insert(log,e.eventId,e);
+                await tx.put(projections,key,{version:e.entityVersion,value});
+                applied++;
+              }
+              return {applied,duplicates};
+            });
+          },
+          async read(tenantId,module,entityId) {
+            if(![tenantId,module,entityId].every(valid))throw Error('Identidade inválida');
+            return adapter.transaction(tx=>tx.get(JSON.stringify(['projections',tenantId]),JSON.stringify([module,entityId])));
           }
         });
       }
