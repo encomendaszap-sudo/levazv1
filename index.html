@@ -694,10 +694,14 @@
           "id": "JS.INIT",
           "functions": [
             "resize",
-            "init"
+            "init",
+            "saveMapPosition",
+            "restoreMapPosition"
           ],
           "functionCallCandidates": [
             "JS.CAMERA",
+            "JS.GEO_SERVICES",
+            "JS.GEO_TILES",
             "JS.HUD",
             "JS.MAP_EVENTS",
             "JS.MAP_RENDER",
@@ -707,15 +711,24 @@
           "publicFunctions": [],
           "internalFunctions": [
             "resize",
-            "init"
+            "init",
+            "saveMapPosition",
+            "restoreMapPosition"
           ],
           "stateFieldReferences": [
+            "activeTileZoom",
             "anchorLatLng",
+            "camX",
+            "camY",
             "flow",
             "hasRealLocation",
             "stores",
+            "targetCamX",
+            "targetCamY",
+            "targetZoom",
             "userAvatarUrl",
-            "userLatLng"
+            "userLatLng",
+            "zoom"
           ]
         },
         {
@@ -1017,12 +1030,12 @@
         }
       ],
       "release": {
-        "version": "1.0.21",
+        "version": "1.0.22",
         "changes": [
-          "Cancelamento seguro de gestos interrompidos",
-          "Detecção de arrasto por distância acumulada",
-          "Bloqueio de cliques após gesto de pinça",
-          "Área de clique do chip ajustada à expansão visual"
+          "Persistência local do centro e zoom do mapa",
+          "Restauração da câmera ao reabrir o aplicativo",
+          "GPS inicial não substitui a posição restaurada",
+          "Validação dos dados locais e salvamento periódico"
         ]
       },
       "componentStyles": [
@@ -1048,7 +1061,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 74,
+        "functionCount": 76,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1119,7 +1132,7 @@
           ]
         },
         "fieldCount": 45,
-        "persistence": "In-memory only; no session persistence added.",
+        "persistence": "Camera center and zoom persisted locally under levaz.map.position.v1; other state remains in memory.",
         "referenceMethod": "Direct lexical state.field references; dynamic access and aliases not covered."
       }
     }
@@ -3825,7 +3838,31 @@
         ensureMapBuffer(w, h);
       }
 
+      // Persistência local apenas da câmera, não do histórico de GPS.
+      function saveMapPosition() {
+        try {
+          const center = worldToLatLng(state.targetCamX, state.targetCamY);
+          if (!validCoordinates(center) || !Number.isFinite(state.targetZoom)) return;
+          const value = JSON.stringify({ center, zoom: state.targetZoom });
+          if (localStorage.getItem('levaz.map.position.v1') !== value) localStorage.setItem('levaz.map.position.v1', value);
+        } catch (_) {}
+      }
+
+      function restoreMapPosition() {
+        try {
+          const saved = JSON.parse(localStorage.getItem('levaz.map.position.v1') || 'null');
+          if (!saved || !validCoordinates(saved.center) || Math.abs(saved.center[0]) > 85.05112878 ||
+              !Number.isFinite(saved.zoom) || saved.zoom < 0.25 || saved.zoom > 2.2) return false;
+          state.anchorLatLng = [...saved.center];
+          state.camX = state.camY = state.targetCamX = state.targetCamY = 0;
+          state.zoom = state.targetZoom = saved.zoom;
+          state.activeTileZoom = pickTileZoom(saved.zoom);
+          return true;
+        } catch (_) { return false; }
+      }
+
       function init() {
+        const restoredPosition = restoreMapPosition();
         document.getElementById('levazVersion').textContent = 'v' + JSON.parse(document.getElementById('levaz-manifest').textContent).release.version;
         resize();
         updateHud();
@@ -3833,7 +3870,7 @@
         bindModalGestures();
 
         loadMarkerPhoto('user_avatar', state.userAvatarUrl, 'Voce');
-        state.stores = createNearbyStores(state.anchorLatLng);
+        state.stores = createNearbyStores(state.userLatLng);
         refreshStoresPositions();
 
         if (navigator.geolocation) {
@@ -3844,7 +3881,9 @@
                 state.userLatLng = coords;
                 state.hasRealLocation = true;
                 state.flow.originLatLng = [...coords];
-                setAnchor(coords, 'Localização atual carregada');
+                if (!restoredPosition && state.targetCamX === 0 && state.targetCamY === 0 && state.targetZoom === 1 && state.anchorLatLng.every((v, i) => v === GOIANIA_CENTER[i])) {
+                  setAnchor(coords, 'Localização atual carregada');
+                }
               },
               () => {},
               { enableHighAccuracy: false, timeout: 2500, maximumAge: 60000 }
@@ -3852,6 +3891,9 @@
           } catch (_) {}
         }
 
+        window.addEventListener('pagehide', saveMapPosition);
+        document.addEventListener('visibilitychange', () => { if (document.hidden) saveMapPosition(); });
+        setInterval(() => { if (!document.hidden) saveMapPosition(); }, 2000);
         document.addEventListener('visibilitychange', syncRenderVisibility);
         syncRenderVisibility();
       }
