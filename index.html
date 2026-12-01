@@ -462,11 +462,14 @@
             "stopGpsWatch",
             "startGpsWatch",
             "gpsQuality",
-            "gpsAccuracyRadius"
+            "gpsAccuracyRadius",
+            "distanceMeters",
+            "suggestMovementLocations"
           ],
           "functionCallCandidates": [
             "JS.HUD",
             "JS.CAMERA",
+            "JS.ORDERS_PROFILE",
             "JS.GEO_SERVICES",
             "JS.MODAL"
           ],
@@ -480,7 +483,9 @@
             "stopGpsWatch",
             "startGpsWatch",
             "gpsQuality",
-            "gpsAccuracyRadius"
+            "gpsAccuracyRadius",
+            "distanceMeters",
+            "suggestMovementLocations"
           ],
           "stateFieldReferences": [
             "currentCityId",
@@ -490,6 +495,7 @@
             "gpsTimestamp",
             "gpsWatchId",
             "hasRealLocation",
+            "logisticsCenters",
             "targetZoom",
             "userLatLng",
             "zoom"
@@ -1122,13 +1128,13 @@
         }
       ],
       "release": {
-        "version": "1.0.34",
+        "version": "1.0.35",
         "changes": [
-          "Dispensa de central opcional mantendo custódia",
-          "Trechos dispensados preservados no histórico",
-          "Reencadeamento de dependências",
-          "Bloqueio de dispensa de central obrigatória",
-          "Finalização considera trechos dispensados sem simular entregas"
+          "Distância geográfica entre coordenadas",
+          "Sugestões de coleta e entrega por proximidade",
+          "Identificação de centrais e destino final",
+          "GPS impreciso permite identificação manual",
+          "Centrais não planejadas exigem avaliação de replanejamento"
         ]
       },
       "componentStyles": [
@@ -1154,7 +1160,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 104,
+        "functionCount": 106,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1246,7 +1252,7 @@
         "plannedSegments": "Flexible; actual movements must be preserved",
         "handoff": "Receiving authorized driver closes previous custody; production requires atomic server authorization",
         "finalization": "Manual default; automatic and timed policies planned; confirmed final delivery required",
-        "gps": "Suggestion only, never automatic proof"
+        "gps": "Suggestion only: good GPS, radius 100m, manual fallback; unplanned centers require replanning; no custody mutation."
       },
       "centerRegistry": {
         "storage": "levaz.centers.v1",
@@ -3229,6 +3235,41 @@
         if (labelEl) labelEl.textContent = city.name;
         setAnchor(city.coords, `Mapa centralizado em ${city.name}`);
         state.targetZoom = 1;
+      }
+
+      function distanceMeters(a, b) {
+        if (!validCoordinates(a) || !validCoordinates(b)) return Infinity;
+        const rad = Math.PI / 180;
+        const dLat = (b[0]-a[0])*rad, dLng = (b[1]-a[1])*rad;
+        const v = Math.sin(dLat/2)**2 + Math.cos(a[0]*rad)*Math.cos(b[0]*rad)*Math.sin(dLng/2)**2;
+        return 6371000 * 2 * Math.asin(Math.sqrt(Math.max(0,Math.min(1,v))));
+      }
+
+      function suggestMovementLocations(order, driverId, now = Date.now()) {
+        const quality = gpsQuality(now);
+        const result = {quality, suggestions:[], manualAllowed:true, confirmationRequired:true};
+        if (!order || !Array.isArray(order.segments) || !driverId ||
+            !['Aprovado','Aguardando motorista','Em andamento'].includes(order.status) ||
+            quality !== 'good' || !validCoordinates(state.userLatLng)) return result;
+        const candidates = [];
+        for (const t of order.segments) {
+          if (t.assignedDriverId !== driverId) continue;
+          if (['Aceito','A caminho da coleta'].includes(t.status)) {
+            candidates.push({action:'Coletar',segmentId:t.id,location:t.pickup,kind:t.pickup?.kind || 'origem'});
+          } else if (['Coletado','Em trânsito','Aguardando recebimento'].includes(t.status) &&
+                     order.custody?.type === 'Motorista' && order.custody.holderId === driverId) {
+            const remaining = order.segments.filter(x => x.dependsOn === t.id && x.status !== 'Dispensado');
+            candidates.push({action:'Entregar',segmentId:t.id,location:t.delivery,
+              kind:t.delivery?.kind === 'central' ? 'central' : remaining.length ? 'intermediário' : 'destino final'});
+            for (const c of state.logisticsCenters.filter(c => c.active && c.id !== t.delivery?.centerId)) {
+              candidates.push({action:'Avaliar transferência',segmentId:t.id,location:centerStop(c.id),kind:'central',requiresReplanning:true});
+            }
+          }
+        }
+        result.suggestions = candidates.map(c => ({...c,distance:distanceMeters(state.userLatLng,c.location?.coords)}))
+          .filter(c => c.distance <= 100)
+          .sort((a,b) => a.distance-b.distance);
+        return result;
       }
 
       function gpsQuality(now = Date.now()) {
