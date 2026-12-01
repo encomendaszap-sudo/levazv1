@@ -230,7 +230,8 @@
             "latLngToWorld",
             "worldToLatLng",
             "getTile",
-            "detectNearestCity"
+            "detectNearestCity",
+            "pruneTileCache"
           ],
           "functionCallCandidates": [],
           "publicFunctions": [],
@@ -238,7 +239,8 @@
             "latLngToWorld",
             "worldToLatLng",
             "getTile",
-            "detectNearestCity"
+            "detectNearestCity",
+            "pruneTileCache"
           ],
           "stateFieldReferences": [
             "anchorLatLng",
@@ -1006,11 +1008,11 @@
         }
       ],
       "release": {
-        "version": "1.0.16",
+        "version": "1.0.17",
         "changes": [
-          "Validação de operações do carrinho e identificadores reservados",
-          "Proteção de URLs de imagens atribuídas diretamente ao DOM e Canvas",
-          "Validação de cores no perfil de loja"
+          "Cache de tiles limitado a 384 registros após cada quadro",
+          "Descarte dos tiles menos recentemente utilizados",
+          "Remoção dos callbacks dos registros descartados"
         ]
       },
       "componentStyles": [
@@ -1036,7 +1038,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 72,
+        "functionCount": 73,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -2089,13 +2091,29 @@
         return [lat, lng];
       }
 
+      // Limita o cache após cada quadro, preservando os tiles usados mais recentemente.
+      function pruneTileCache(limit = 384) {
+        const keys = Object.keys(state.tiles);
+        if (keys.length <= limit) return;
+        keys.sort((a, b) => state.tiles[a].lastUsed - state.tiles[b].lastUsed);
+        for (const key of keys.slice(0, keys.length - limit)) {
+          const rec = state.tiles[key];
+          rec.img.onload = null;
+          rec.img.onerror = null;
+          delete state.tiles[key];
+        }
+      }
+
       function getTile(tx, ty, tz = MAP_ZOOM) {
         const maxTile = Math.pow(2, tz);
         const wrappedX = ((tx % maxTile) + maxTile) % maxTile;
         if (ty < 0 || ty >= maxTile) return null;
 
         const key = `${tz}_${wrappedX}_${ty}`;
-        if (state.tiles[key]) return state.tiles[key];
+        if (state.tiles[key]) {
+          state.tiles[key].lastUsed = performance.now();
+          return state.tiles[key];
+        }
 
         const sub = ['a', 'b', 'c'][Math.abs(wrappedX + ty) % 3];
         const sources = [
@@ -2105,7 +2123,7 @@
 
         const img = new Image();
         img.crossOrigin = 'anonymous';
-        const rec = { img, loaded: false, sourceIdx: 0 };
+        const rec = { img, loaded: false, sourceIdx: 0, lastUsed: performance.now() };
         img.onload = () => {
           rec.loaded = true;
         };
@@ -3484,6 +3502,7 @@
 
         detectNearestCity();
         renderScene();
+        pruneTileCache();
         requestAnimationFrame(loop);
       }
 
