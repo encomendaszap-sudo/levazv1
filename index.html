@@ -1179,7 +1179,7 @@
         }
       ],
       "release": {
-        "version": "1.0.195",
+        "version": "1.0.196",
         "changes": [
           "Avatar e setas dos marcadores agrupados padronizados com os individuais",
           "Ponta do balão agrupado alinhada à esquerda no padrão dos marcadores individuais",
@@ -6462,7 +6462,7 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
         if(tab==='earnings'){openDriverEarnings();return;}
         if(tab==='menu'){openModal({iconKind:'list',title:'Menu do motorista',body:'<div class="driver-panel"><button onclick="RotaApp.openProfile()">Meu perfil</button><button onclick="RotaApp.openDriverTab(\'orders\')">Meus pedidos</button><button onclick="RotaApp.openDriverTab(\'earnings\')">Meus ganhos</button><button onclick="RotaApp.driverSoundAction()">Tocar som</button><button onclick="RotaApp.openQuickSettings()">Configurações rápidas</button><button class="driver-offline-action" onclick="RotaApp.openDriverServicePanel()">Controle do serviço</button></div>'});}
       }
-      function endDriverService(){if(!driverMapActive())return;for(const o of acceptedOrders)if(!stopPickupDwell(o,"offline"))return;closeModal();driverService=false;driverAccepted=null;saveAccepted();document.getElementById("driverPickupMarker")?.remove();driverStartedAt=0;saveDriverSession();updateDriverClock();state.gpsFollowEnabled=false;updateFollowButton();roleScreen();}
+      function endDriverService(){if(!driverMapActive())return;for(const o of acceptedOrders)if(!stopPickupDwell(o,"offline"))return;playDriverSessionTone(false);closeModal();driverService=false;driverAccepted=null;saveAccepted();document.getElementById("driverPickupMarker")?.remove();driverStartedAt=0;saveDriverSession();updateDriverClock();state.gpsFollowEnabled=false;updateFollowButton();roleScreen();}
       function roleScreen(){
         closeDriverOffer();closeQuickSettings();
         const shell=document.getElementById('roleShell'),sw=document.getElementById('roleSwitch');
@@ -6477,7 +6477,7 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
           shell.innerHTML='<div class="role-wrap driver-activation"><header class="driver-top"><span>LevaZ <small>Motorista</small></span><span class="driver-offline"><i></i> Offline</span></header><main class="driver-hero"><div class="driver-orbit"><div class="driver-symbol">'+svgIcon('route')+'</div></div><h1>Pronto para trabalhar?</h1><p>Entre online para ficar disponível para coletas e entregas.</p><div class="driver-info">'+svgIcon('locate')+'<div><strong>Localização</strong><small>'+(state.hasRealLocation?'GPS disponível':'Aguardando sinal GPS')+'</small></div></div><div class="driver-info">'+svgIcon('box')+'<div><strong>Solicitações de serviço</strong><small>Disponíveis após a ativação</small></div></div><section class="driver-vehicle-choice" aria-label="Veículo de trabalho"><h2>Escolha seu veículo</h2><div class="driver-vehicles">'+renderDriverVehicles()+'</div></section></main><footer class="driver-bottom"><p>Deslize para começar seu serviço</p><div class="role-slider"><div class="driver-slide-fill"></div><span class="driver-slide-label">FICAR ONLINE <span aria-hidden="true">››</span></span><span class="role-thumb" tabindex="0" role="button" aria-label="Ficar online: deslize ou pressione Enter">'+svgIcon('chevron')+'</span></div><small>Modo demonstração · sem envio de disponibilidade real</small></footer></div>';
           bindDriverVehicles(shell);
           const track=shell.querySelector('.role-slider'),thumb=shell.querySelector('.role-thumb'),fill=shell.querySelector('.driver-slide-fill');let start=null,pointer=null;
-          const activate=()=>{driverService=true;if(!driverStartedAt)driverStartedAt=Date.now();saveDriverSession();roleScreen();updateDriverClock()};
+          const activate=()=>{playDriverSessionTone(true);driverService=true;if(!driverStartedAt)driverStartedAt=Date.now();saveDriverSession();roleScreen();updateDriverClock()};
           const reset=()=>{start=null;pointer=null;thumb.style.transform='';fill.style.width='';track.classList.remove('dragging')};
           const maxTravel=()=>Math.max(0,track.clientWidth-thumb.offsetWidth-12);
           thumb.onpointerdown=e=>{if(!e.isPrimary||e.button!==0)return;start=e.clientX;pointer=e.pointerId;track.classList.add('dragging');thumb.setPointerCapture(pointer)};
@@ -6538,6 +6538,9 @@ body:has(#driverOrdersView) #driverOfferCard{display:none}
       function removeAccepted(o){acceptedOrders=acceptedOrders.filter(x=>x!==o);driverAccepted=null;saveAccepted();}
       function stopPickupDwell(o,reason){if(!o?.arrivedAt)return true;const end=Date.now(),event={id:o.id+":"+o.arrivedAt,orderId:o.id,stage:o.stage||"pickup",location:o.stage==="delivery"?o.dest:o.pickup,locationName:o.stage==="delivery"?"Entrega de demonstração":o.pickupName,startedAt:new Date(o.arrivedAt).toISOString(),endedAt:new Date(end).toISOString(),durationMs:Math.max(0,end-o.arrivedAt),reason};try{localStorage.setItem("levaz.dwell."+event.id,JSON.stringify(event));}catch(_){toast("Não foi possível salvar o tempo de permanência");return false;}o.dwellHistory=[...(o.dwellHistory||[]),event];o.lastDwellMs=event.durationMs;o.arrivedAt=0;saveAccepted();return true;}
       function updatePickupDwell(){if(!driverMapActive())return;const now=Date.now();for(const o of acceptedOrders){if(gpsQuality()==="good"&&state.gpsAccuracy<=30){const d=distanceMeters(state.userLatLng,o.stage==="delivery"?o.dest:o.pickup);if(d<=30&&!o.arrivedAt){o.arrivedAt=now;saveAccepted();}else if(d>50&&o.arrivedAt){stopPickupDwell(o,"left_location");}}}const o=driverAccepted;if(!o)return;const el=document.getElementById("pickupDwell");if(el){el.hidden=!o.arrivedAt;const sec=Math.max(0,Math.floor((now-(o.arrivedAt||now))/1000));el.querySelector("strong").textContent=[Math.floor(sec/3600),Math.floor(sec/60)%60,sec%60].map(n=>String(n).padStart(2,"0")).join(":");el.querySelector("small").textContent=gpsQuality()==="good"?(o.stage==="delivery"?"No local de entrega":"No local de coleta"):"Aguardando confirmação do GPS";}}
+      function playDriverSessionTone(online){
+        try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;const ac=new Audio();ac.resume().then(()=>{const notes=online?[440,554,659]:[659,554,440];notes.forEach((hz,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.12;o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.12,t+.025);g.gain.exponentialRampToValueAtTime(.001,t+.19);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.20);if(i===notes.length-1)o.onended=()=>ac.close();});}).catch(()=>ac.close());}catch(_){}
+      }
       function playDriverAlert(){
         try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;const ac=new Audio();ac.resume().then(()=>{[660,880,660,990].forEach((hz,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.19;o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.16,t+.025);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.17);if(i===3)o.onended=()=>ac.close();});}).catch(()=>ac.close());}catch(_){}
       }
