@@ -2,39 +2,6 @@
 <html lang="pt-BR">
 <head>
   <meta charset="UTF-8" />
-  <meta name="levaz-build" content="2026-11-30-r16">
-  <script>
-  (() => {
-    const build = document.querySelector('meta[name="levaz-build"]').content;
-    let checking = false, pending = null, last = 0;
-    async function checkVersion() {
-      if (checking || Date.now()-last < 15000 || document.hidden) return;
-      checking = true; last = Date.now();
-      try {
-        const url = new URL(location.href);
-        url.searchParams.set('_check', String(Date.now()));
-        const response = await fetch(url, {cache:'no-store'});
-        if (!response.ok) return;
-        const doc = new DOMParser().parseFromString(await response.text(),'text/html');
-        const next = doc.querySelector('meta[name="levaz-build"]')?.content;
-        if (!next || next === build || next === pending) return;
-        pending = next;
-        const show = () => {
-          if (document.getElementById('levaz-update')) return;
-          const b = document.createElement('button');
-          b.id='levaz-update'; b.textContent='Nova versão disponível · Atualizar';
-          b.style.cssText='position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:99999;background:#075e54;color:white;border:1px solid #fff;border-radius:10px;padding:10px 14px;font:600 12px sans-serif;box-shadow:0 3px 12px #0004;white-space:nowrap';
-          b.onclick=()=>{const target=new URL(location.href);target.searchParams.delete('_check');target.searchParams.set('v',next);target.searchParams.set('_fresh',String(Date.now()));location.replace(target.href);};
-          document.body.appendChild(b);
-        };
-        if(document.body) show();else document.addEventListener('DOMContentLoaded',show,{once:true});
-      } catch (_) {} finally { checking=false; }
-    }
-    window.addEventListener('pageshow',checkVersion);
-    document.addEventListener('visibilitychange',checkVersion);
-    setInterval(checkVersion,60000);
-  })();
-  </script>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Rota RPG Engine — Goiânia</title>
   <script src="https://cdn.tailwindcss.com"></script>
@@ -285,13 +252,7 @@
     .store-profile-enter {
       animation: storeProfileIn 0.22s cubic-bezier(0.22, 1, 0.36, 1) forwards;
     }
-    /* Stable mobile interactions: no opacity or scale flashes. */
-    .modal-float-enter, .store-profile-enter { animation: none !important; }
-    .nav-item-btn:active, .nav-center-plus:active, .rpg-btn:active { transform: none; }
-    @media (hover: none) { .nav-center-plus:hover { transform: none; filter: none; } }
-    button { touch-action: manipulation; }
   </style>
-
 </head>
 <body class="w-screen h-screen overflow-hidden bg-slate-950">
 
@@ -508,8 +469,6 @@
       const GOIANIA_CENTER = CITIES.goiania.coords;
       const TILE_SIZE = 256;
       const MAP_ZOOM = 16;
-      const MIN_ZOOM = 1 / 32768;
-      const MAX_ZOOM = 64;
 
       const VEHICLES = {
         moto: { id: 'moto', name: 'Moto Expressa', desc: 'Rápida nas avenidas de Goiânia', price: 12.9, kind: 'moto' },
@@ -961,7 +920,12 @@
 
       // ---------------- CÂMERA E CONTROLES ----------------
       function pickTileZoom(safeZoom) {
-        return Math.max(0, Math.min(19, Math.round(MAP_ZOOM + Math.log2(Math.max(MIN_ZOOM, safeZoom)))));
+        if (safeZoom >= 0.7) return MAP_ZOOM;
+        if (safeZoom >= 0.35) return 15;
+        if (safeZoom >= 0.18) return 14;
+        if (safeZoom >= 0.09) return 13;
+        if (safeZoom >= 0.045) return 12;
+        return 11;
       }
 
       function warmupTilesAroundAnchor(tz) {
@@ -977,11 +941,20 @@
       }
 
       function scheduleTileZoomUpdate() {
-        state.activeTileZoom = pickTileZoom(state.zoom);
+        clearTimeout(state.zoomSettleTimer);
+        const targetTz = pickTileZoom(Math.max(0.025, state.targetZoom));
+        warmupTilesAroundAnchor(targetTz);
+
+        state.zoomSettleTimer = setTimeout(() => {
+          const settledTz = pickTileZoom(Math.max(0.025, state.zoom));
+          warmupTilesAroundAnchor(settledTz);
+          state.activeTileZoom = settledTz;
+        }, 180);
       }
 
       function zoom(delta) {
-        state.targetZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, state.targetZoom * Math.pow(2, delta * 2.5)));
+        const step = delta * (state.targetZoom < 0.25 ? 0.35 : 1);
+        state.targetZoom = Math.max(0.25, Math.min(2.2, state.targetZoom + step));
         scheduleTileZoomUpdate();
       }
 
@@ -1141,10 +1114,7 @@
         if (!store) return;
         if (!state.cart[store.id]) state.cart[store.id] = {};
 
-        const profileOverlay = document.getElementById('storeProfileOverlay');
-        const sameStore = !profileOverlay.classList.contains('hidden') && state.visibleStoreId === storeId;
-        if (!sameStore) closeModal();
-        state.visibleStoreId = storeId;
+        closeModal();
 
         const totalItems = Object.values(state.cart[store.id]).reduce((a, b) => a + b, 0);
         const totalPrice = store.items.reduce(
@@ -1157,7 +1127,7 @@
 
         const topAvatarEl = document.getElementById('storeProfileTopAvatar');
         if (topAvatarEl) {
-          if (topAvatarEl.getAttribute('src') !== store.photo) topAvatarEl.src = store.photo;
+          topAvatarEl.src = store.photo;
           topAvatarEl.alt = store.name;
           topAvatarEl.style.borderColor = store.accent;
         }
@@ -1208,10 +1178,10 @@
         bannerEl.style.background = `linear-gradient(125deg, ${store.accent}36 0%, #0f172a 58%, #020617 100%)`;
 
         const avatarEl = document.getElementById('storeProfileAvatar');
-        if (avatarEl.getAttribute('src') !== store.photo) avatarEl.src = store.photo;
+        avatarEl.src = store.photo;
         avatarEl.style.borderColor = store.accent;
 
-        patchMarkup(document.getElementById('storeProfileProductsList'), store.items
+        document.getElementById('storeProfileProductsList').innerHTML = store.items
           .map((it) => {
             const qty = state.cart[store.id][it.id] || 0;
             const thumb = (it.photos && it.photos[0]) || store.photo;
@@ -1233,7 +1203,7 @@
               </div>
             `;
           })
-          .join(''));
+          .join('');
 
         document.getElementById('storeProfileCartSummary').textContent = `${totalItems} item(ns) selecionado(s)`;
         document.getElementById('storeProfileCartTotal').textContent = `R$ ${totalPrice.toFixed(2)}`;
@@ -1244,7 +1214,9 @@
         const overlay = document.getElementById('storeProfileOverlay');
         overlay.classList.remove('hidden');
         overlay.classList.remove('store-profile-enter');
-        if (!sameStore) document.getElementById('storeProfileScroll').scrollTop = 0;
+        void overlay.offsetWidth;
+        overlay.classList.add('store-profile-enter');
+        document.getElementById('storeProfileScroll').scrollTop = 0;
       }
 
       function closeStoreProfile() {
@@ -1397,7 +1369,6 @@
               const coords = [pos.coords.latitude, pos.coords.longitude];
               state.userLatLng = coords;
               state.hasRealLocation = true;
-                state.gpsAccuracy = pos.coords.accuracy;
               state.flow.originLatLng = [...coords];
               setAnchor(coords, 'Localização atualizada');
               state.targetZoom = 1.15;
@@ -1712,57 +1683,14 @@
       }
 
       // ---------------- MODAL & GESTO DE ARRASTAR ----------------
-      // Update existing DOM nodes instead of remounting the entire window.
-      function patchMarkup(container, markup) {
-        const template = document.createElement('template');
-        template.innerHTML = markup;
-        function sync(parent, source) {
-          const wanted = Array.from(source.childNodes);
-          for (let i = 0; i < wanted.length; i++) {
-            const next = wanted[i];
-            let current = parent.childNodes[i];
-            if (!current) { parent.appendChild(next.cloneNode(true)); continue; }
-            if (current.nodeType !== next.nodeType || current.nodeName !== next.nodeName ||
-                (current.nodeType === 1 && current.id !== next.id)) {
-              parent.replaceChild(next.cloneNode(true), current);
-              continue;
-            }
-            if (current.nodeType !== 1) {
-              if (current.nodeValue !== next.nodeValue) current.nodeValue = next.nodeValue;
-              continue;
-            }
-            for (const attr of Array.from(current.attributes)) {
-              if (!next.hasAttribute(attr.name)) current.removeAttribute(attr.name);
-            }
-            for (const attr of Array.from(next.attributes)) {
-              if (current.getAttribute(attr.name) !== attr.value) current.setAttribute(attr.name, attr.value);
-            }
-            if (current instanceof HTMLInputElement && document.activeElement !== current) {
-              if (current.value !== next.value) current.value = next.value;
-              current.checked = next.checked;
-            }
-            if (current instanceof HTMLTextAreaElement) {
-              if (document.activeElement !== current && current.value !== next.value) current.value = next.value;
-            } else sync(current, next);
-          }
-          while (parent.childNodes.length > wanted.length) parent.lastChild.remove();
-        }
-        sync(container, template.content);
-      }
-
       function openModal({ iconKind = 'box', title = 'Janela', body = '', footer = '' }) {
-        const overlay = document.getElementById('modalOverlay');
-        const opening = overlay.classList.contains('hidden');
-        const content = document.getElementById('modalContent');
-        const sameScreen = !opening && document.getElementById('modalHeading').textContent === title;
-        patchMarkup(document.getElementById('modalEmoji'), svgIcon(iconKind, 'w-4 h-4 text-sky-400'));
+        document.getElementById('modalEmoji').innerHTML = svgIcon(iconKind, 'w-4 h-4 text-sky-400');
         document.getElementById('modalHeading').textContent = title;
-        if (sameScreen) patchMarkup(content, body);
-        else { content.innerHTML = body; content.scrollTop = 0; }
+        document.getElementById('modalContent').innerHTML = body;
 
         const bottom = document.getElementById('modalBottom');
         if (footer) {
-          patchMarkup(bottom, footer);
+          bottom.innerHTML = footer;
           bottom.classList.remove('hidden');
         } else {
           bottom.innerHTML = '';
@@ -1772,7 +1700,9 @@
         const box = document.getElementById('modalBox');
         box.style.transform = '';
         box.classList.remove('modal-float-enter');
-        overlay.classList.remove('hidden');
+        void box.offsetWidth;
+        box.classList.add('modal-float-enter');
+        document.getElementById('modalOverlay').classList.remove('hidden');
       }
 
       function closeModal() {
@@ -1838,7 +1768,9 @@
       function drawTileLayer(targetCtx, w, h, tz) {
         const scaleFactor = Math.pow(2, MAP_ZOOM - tz);
         const worldTilePx = TILE_SIZE * scaleFactor;
+        const effectiveScale = state.zoom / scaleFactor;
 
+        if (effectiveScale <= 0.01) return;
 
         const cLat = (state.anchorLatLng[0] * Math.PI) / 180;
         const cTileX = ((state.anchorLatLng[1] + 180) / 360) * Math.pow(2, tz);
@@ -1865,32 +1797,17 @@
             const sy = h * 0.5 + (tileWorldY - state.camY) * state.zoom;
             const sw = worldTilePx * state.zoom + 0.6;
             const sh = worldTilePx * state.zoom + 0.6;
+
             const tile = getTile(tx, ty, tz);
             if (tile && tile.loaded) {
               targetCtx.drawImage(tile.img, sx, sy, sw, sh);
             } else {
-              // Reuse cached children when zooming out.
-              if (tz < 19) {
-                const n = Math.pow(2, tz + 1);
-                for (let dy = 0; dy < 2; dy++) for (let dx = 0; dx < 2; dx++) {
-                  const cx = ((tx * 2 + dx) % n + n) % n;
-                  const child = state.tiles[`${tz + 1}_${cx}_${ty * 2 + dy}`];
-                  if (child && child.loaded) targetCtx.drawImage(child.img, sx + dx * sw / 2, sy + dy * sh / 2, sw / 2, sh / 2);
-                }
-              }
-              // Reuse cached parent tiles while the requested detail loads.
-              for (let d = 1; d <= tz; d++) {
-                const f = Math.pow(2, d);
-                const pz = tz - d;
-                const px = Math.floor(tx / f);
-                const py = Math.floor(ty / f);
-                const n = Math.pow(2, pz);
-                const parent = state.tiles[`${pz}_${((px % n) + n) % n}_${py}`];
-                if (!parent || !parent.loaded) continue;
-                const crop = TILE_SIZE / f;
-                targetCtx.drawImage(parent.img, (tx - px * f) * crop, (ty - py * f) * crop, crop, crop, sx, sy, sw, sh);
-                break;
-              }
+              // Fundo de mapa em grade caso o tile ainda esteja carregando ou bloqueado
+              targetCtx.fillStyle = '#070d1d';
+              targetCtx.fillRect(sx, sy, sw, sh);
+              targetCtx.strokeStyle = 'rgba(56, 189, 248, 0.10)';
+              targetCtx.lineWidth = 1;
+              targetCtx.strokeRect(sx, sy, sw, sh);
             }
           }
         }
@@ -1904,39 +1821,17 @@
 
         ensureMapBuffer(w, h);
         const bCtx = state.mapBufferCtx;
-        const anchorKey = state.anchorLatLng.join(',');
-        const previous = state.previousMapView;
-        if (!state.previousMapCanvas) state.previousMapCanvas = document.createElement('canvas');
-        const old = state.previousMapCanvas;
-        const canReuse = previous && previous.anchorKey === anchorKey && old.width === w && old.height === h;
         bCtx.clearRect(0, 0, w, h);
+        bCtx.fillStyle = '#050814';
+        bCtx.fillRect(0, 0, w, h);
 
+        drawTileLayer(bCtx, w, h, state.activeTileZoom);
 
-        const desiredTz = pickTileZoom(state.zoom);
-        // A coarse layer stays underneath detailed tiles; missing tiles never paint over it.
-        // Keep an overview available even during fast changes of scale.
-        const overview = Math.max(0, desiredTz - 4);
-        drawTileLayer(bCtx, w, h, overview);
-        drawTileLayer(bCtx, w, h, Math.max(0, desiredTz - 2));
-        if (canReuse) {
-          const ratio = state.zoom / previous.zoom;
-          if (ratio >= 0.5 && ratio <= 2) {
-            const x = w / 2 + (previous.x - state.camX) * state.zoom - w * ratio / 2;
-            const y = h / 2 + (previous.y - state.camY) * state.zoom - h * ratio / 2;
-            bCtx.drawImage(old, x, y, w * ratio, h * ratio);
-          }
+        const desiredTz = pickTileZoom(Math.max(0.025, state.zoom));
+        if (desiredTz !== state.activeTileZoom) {
+          drawTileLayer(bCtx, w, h, desiredTz);
         }
-        drawTileLayer(bCtx, w, h, desiredTz);
-        // Save only the map, never markers or UI.
-        if (old.width !== w || old.height !== h) { old.width = w; old.height = h; }
-        const oldCtx = old.getContext('2d');
-        oldCtx.clearRect(0, 0, w, h);
-        oldCtx.drawImage(state.mapBufferCanvas, 0, 0);
-        state.previousMapView = { anchorKey, x: state.camX, y: state.camY, zoom: state.zoom };
-        state.activeTileZoom = desiredTz;
 
-        ctx.fillStyle = '#050814';
-        ctx.fillRect(0, 0, w, h);
         ctx.drawImage(state.mapBufferCanvas, 0, 0, w, h);
         state.hasMapBuffer = true;
       }
@@ -1965,21 +1860,6 @@
         ctx.restore();
       }
 
-      function drawRouteEndpoints(w, h) {
-        if (!state.routePoints || state.routePoints.length < 2) return;
-        const endpoints = [state.routePoints[0], state.routePoints[state.routePoints.length - 1]];
-        endpoints.forEach((ll, i) => {
-          const p = latLngToWorld(ll);
-          const x = w / 2 + (p.x - state.camX) * state.zoom;
-          const y = h / 2 + (p.y - state.camY) * state.zoom;
-          ctx.save(); ctx.fillStyle = i ? '#ea580c' : '#16a34a';
-          ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(x, y, 10, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-          ctx.fillStyle = '#fff'; ctx.font = 'bold 11px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-          ctx.fillText(i ? 'B' : 'A', x, y); ctx.restore();
-        });
-      }
-
       function drawCircularPhoto(photoKey, sx, sy, radius, fallbackColor) {
         const rec = state.markerImages[photoKey];
         ctx.save();
@@ -2000,103 +1880,251 @@
         ctx.restore();
       }
 
-      function storeChipGeometry(s,w,h) {
-        const sx=w/2+(s.worldX-state.camX)*state.zoom, sy=h/2+(s.worldY-state.camY)*state.zoom;
-        const selected=state.activeMapChipId===s.id;
-        const phone=String(s.whatsapp||'').replace(/\D/g,'');
-        const actions=[...(phone.length>=10?['whatsapp']:[]),'like','favorite','rating'];
-        const width=selected?Math.min( actions.length===4?228:196,w-16):38, height=selected?64:38;
-        const x=selected?Math.max(8,Math.min(w-width-8,sx-19)):sx-19;
-        const y=sy-height-8;
-        const ax=x+62, aw=(width-68-3*(actions.length-1))/actions.length;
-        return {sx,sy,x,y,width,height,selected,ax,aw,actions,phone};
-      }
-      function drawStores(w,h) {
-        const stores=[...state.stores.filter(s=>s.id!==state.activeMapChipId),...state.stores.filter(s=>s.id===state.activeMapChipId)];
-        for(const s of stores) {
-          const g=storeChipGeometry(s,w,h), {x,y,width,height,selected,ax,aw}=g;
-          if(g.sx < -60 || g.sx>w+60 || g.sy < -60 || g.sy>h+60) continue;
+      function drawStores(w, h) {
+        const margin = 190;
+        const targetExpand = state.activeMapChipId ? 1 : 0;
+        state.mapChipExpand += (targetExpand - state.mapChipExpand) * 0.24;
+
+        // Desenha primeiro os marcadores normais e depois o chip ativo por cima de tudo
+        const orderedStores = [
+          ...state.stores.filter((st) => st.id !== state.activeMapChipId),
+          ...state.stores.filter((st) => st.id === state.activeMapChipId)
+        ];
+
+        orderedStores.forEach((s) => {
+          const sx = w * 0.5 + (s.worldX - state.camX) * state.zoom;
+          const sy = h * 0.5 + (s.worldY - state.camY) * state.zoom;
+
+          if (sx < -margin || sx > w + margin || sy < -margin || sy > h + margin) return;
+
+          const scale = Math.max(0.8, Math.min(1.16, Math.sqrt(state.zoom)));
+          const avatarR = 20 * scale;
+          const isSelected = state.activeMapChipId === s.id;
+          const exp = isSelected ? state.mapChipExpand : 0;
+
           ctx.save();
-          // Ground shadow stays at the exact geographic anchor.
-          ctx.fillStyle='rgba(15,23,42,.20)';
-          ctx.beginPath();ctx.ellipse(g.sx,g.sy+2,11,3.5,0,0,Math.PI*2);ctx.fill();
-          ctx.fillStyle='rgba(15,23,42,.12)';
-          ctx.beginPath();ctx.ellipse(g.sx,g.sy+2,15,5,0,0,Math.PI*2);ctx.fill();
-          // Small pointer connects the avatar base to the map coordinate.
-          const foot=Math.max(x+9,Math.min(x+width-9,x+(selected?32:19)));
-          ctx.fillStyle='#fff';ctx.strokeStyle=s.accent;ctx.lineWidth=1.5;ctx.lineJoin='round';
-          ctx.beginPath();ctx.moveTo(foot-7,y+height-1);ctx.lineTo(g.sx,g.sy);ctx.lineTo(foot+7,y+height-1);ctx.closePath();ctx.fill();ctx.stroke();
-          ctx.shadowColor='rgba(0,0,0,.28)'; ctx.shadowBlur=8; ctx.shadowOffsetY=3;
-          ctx.fillStyle='#fff'; ctx.beginPath(); ctx.roundRect(x,y,width,height,8); ctx.fill();
-          ctx.shadowBlur=0; ctx.shadowOffsetY=0;
-          ctx.strokeStyle=s.accent; ctx.lineWidth=2; ctx.stroke();
-          const size=selected?56:30, px=x+4,py=y+(height-size)/2;
-          ctx.save();ctx.beginPath();ctx.roundRect(px,py,size,size,6);ctx.clip();
-          const rec=state.markerImages[s.id];
-          if(rec&&rec.loaded&&rec.img.width){const im=rec.img,z=Math.min(im.width,im.height);ctx.drawImage(im,(im.width-z)/2,(im.height-z)/2,z,z,px,py,size,size);}
-          else {ctx.fillStyle=s.accent;ctx.fillRect(px,py,size,size);}
-          ctx.restore();
-          if(selected){
-            ctx.textAlign='left';ctx.textBaseline='top';ctx.fillStyle='#0f172a';ctx.font='600 11px sans-serif';ctx.fillText(s.name,ax,y+8,Math.max(10,width-90));
-            ctx.fillStyle='#64748b';ctx.font='bold 17px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText('×',x+width-13,y+13);
-            const rating=(state.storeRatings||{})[s.id];
-            const icons={whatsapp:'☎',like:state.likedStores[s.id]?'♥':'♡',favorite:state.favoriteStores[s.id]?'▣':'▢',rating:rating?String(rating)+'★':'☆'};
-            const colors={whatsapp:'#16a34a',like:'#e11d48',favorite:'#475569',rating:'#d97706'};
-            g.actions.forEach((action,i)=>{const bx=ax+i*(aw+3);ctx.fillStyle=action==='whatsapp'?'#dcfce7':'#f1f5f9';ctx.beginPath();ctx.roundRect(bx,y+29,aw,29,5);ctx.fill();ctx.fillStyle=colors[action];ctx.font='bold 14px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(icons[action],bx+aw/2,y+43.5);});
+
+          if (exp > 0.01) {
+            // Chip expansível direto no mapa: cresce para a direita e um pouquinho para baixo
+            const chipHeight = (avatarR * 2 + 8 * scale) + 28 * scale;
+            const chipLeft = sx - avatarR - 4 * scale;
+            const chipTop = sy - avatarR - 4 * scale;
+            const baseWidth = avatarR * 2 + 8 * scale;
+            const targetWidth = Math.min(242 * scale, w - chipLeft - 14);
+            const chipWidth = baseWidth + (targetWidth - baseWidth) * exp;
+            const radius = (avatarR + 4 * scale) * (1 - 0.55 * exp) + 9 * exp;
+
+            // Sombra profunda + brilho sutil da cor da loja
+            ctx.shadowColor = 'rgba(2, 6, 23, 0.72)';
+            ctx.shadowBlur = 18 * scale;
+            ctx.shadowOffsetY = 8 * scale;
+
+            // Gradiente escuro elegante no corpo do chip
+            const grad = ctx.createLinearGradient(chipLeft, chipTop, chipLeft + chipWidth, chipTop + chipHeight);
+            grad.addColorStop(0, 'rgba(15, 23, 42, 0.96)');
+            grad.addColorStop(1, 'rgba(9, 13, 26, 0.96)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.roundRect(chipLeft, chipTop, chipWidth, chipHeight, radius);
+            ctx.fill();
+
+            // Reseta sombra antes de traçar borda e detalhes
+            ctx.shadowColor = 'transparent';
+            ctx.shadowBlur = 0;
+            ctx.shadowOffsetY = 0;
+
+            // Borda com destaque na cor da loja
+            ctx.strokeStyle = s.accent;
+            ctx.lineWidth = 1.8 * scale;
+            ctx.stroke();
+
+            // Faixa lateral esquerda na cor da loja
+            ctx.save();
+            ctx.beginPath();
+            ctx.roundRect(chipLeft, chipTop, chipWidth, chipHeight, radius);
+            ctx.clip();
+            ctx.fillStyle = s.accent;
+            ctx.fillRect(chipLeft, chipTop, 4 * scale, chipHeight);
+            ctx.restore();
+
+            // Avatar circular mantido à esquerda
+            drawCircularPhoto(s.id, sx, sy, avatarR - 1.5 * scale, '#1e293b');
+            ctx.strokeStyle = s.accent;
+            ctx.lineWidth = 2.4 * scale;
+            ctx.beginPath();
+            ctx.arc(sx, sy, avatarR, 0, Math.PI * 2);
+            ctx.stroke();
+
+            if (exp > 0.25) {
+              const textAlpha = Math.min(1, (exp - 0.25) / 0.75);
+              const textX = sx + avatarR + 9 * scale;
+              const maxTextW = Math.max(40, chipLeft + chipWidth - textX - 10 * scale);
+
+              ctx.save();
+              ctx.globalAlpha = textAlpha;
+
+              // Nome do estabelecimento
+              ctx.fillStyle = '#f8fafc';
+              ctx.font = `800 ${Math.round(12 * scale)}px "Plus Jakarta Sans", sans-serif`;
+              ctx.textAlign = 'left';
+              ctx.textBaseline = 'top';
+              ctx.fillText(s.name, textX, chipTop + 7 * scale, maxTextW);
+
+              // Subtítulo categoria + setor
+              ctx.fillStyle = '#94a3b8';
+              ctx.font = `600 ${Math.round(10 * scale)}px "Plus Jakarta Sans", sans-serif`;
+              ctx.fillText(`${s.tag} • ${s.district || 'Goiânia'}`, textX, chipTop + 21 * scale, maxTextW);
+
+              // Barra inferior com pílulas de ação com ícones e área maior de toque
+              const pillY = chipTop + chipHeight - 28 * scale;
+              const pillH = 23 * scale;
+              const pillGap = 6 * scale;
+              const availW = Math.max(96 * scale, chipLeft + chipWidth - textX - 8 * scale);
+              const visitW = Math.min(44 * scale, availW * 0.36);
+              const likeW = Math.min(36 * scale, availW * 0.3);
+              const favW = Math.min(36 * scale, availW * 0.3);
+
+              const drawActionPill = (px, pw, bg, stroke, color, drawIconFn) => {
+                ctx.fillStyle = bg;
+                ctx.strokeStyle = stroke;
+                ctx.lineWidth = 1.2 * scale;
+                ctx.beginPath();
+                ctx.roundRect(px, pillY, pw, pillH, 8 * scale);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.save();
+                ctx.strokeStyle = color;
+                ctx.fillStyle = color;
+                ctx.lineWidth = 1.8 * scale;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                drawIconFn(px + pw * 0.5, pillY + pillH * 0.5, 5.5 * scale);
+                ctx.restore();
+              };
+
+              // Ícone Visitar (seta para fora / loja)
+              drawActionPill(
+                textX,
+                visitW,
+                'rgba(56, 189, 248, 0.2)',
+                'rgba(56, 189, 248, 0.55)',
+                '#7dd3fc',
+                (cxIcon, cyIcon, rIcon) => {
+                  ctx.beginPath();
+                  ctx.moveTo(cxIcon - rIcon * 0.8, cyIcon);
+                  ctx.lineTo(cxIcon + rIcon * 0.85, cyIcon);
+                  ctx.moveTo(cxIcon + rIcon * 0.1, cyIcon - rIcon * 0.75);
+                  ctx.lineTo(cxIcon + rIcon * 0.9, cyIcon);
+                  ctx.lineTo(cxIcon + rIcon * 0.1, cyIcon + rIcon * 0.75);
+                  ctx.stroke();
+                }
+              );
+
+              // Ícone Curtir (coração)
+              const liked = Boolean(state.likedStores[s.id]);
+              const likeX = textX + visitW + pillGap;
+              drawActionPill(
+                likeX,
+                likeW,
+                liked ? 'rgba(244, 63, 94, 0.25)' : 'rgba(30, 41, 59, 0.9)',
+                liked ? 'rgba(251, 113, 133, 0.65)' : 'rgba(148, 163, 184, 0.3)',
+                liked ? '#fda4af' : '#e2e8f0',
+                (cxIcon, cyIcon, rIcon) => {
+                  ctx.beginPath();
+                  ctx.moveTo(cxIcon, cyIcon + rIcon * 0.8);
+                  ctx.bezierCurveTo(
+                    cxIcon - rIcon * 1.35,
+                    cyIcon - rIcon * 0.05,
+                    cxIcon - rIcon * 0.85,
+                    cyIcon - rIcon * 1.1,
+                    cxIcon,
+                    cyIcon - rIcon * 0.35
+                  );
+                  ctx.bezierCurveTo(
+                    cxIcon + rIcon * 0.85,
+                    cyIcon - rIcon * 1.1,
+                    cxIcon + rIcon * 1.35,
+                    cyIcon - rIcon * 0.05,
+                    cxIcon,
+                    cyIcon + rIcon * 0.8
+                  );
+                  if (liked) ctx.fill();
+                  ctx.stroke();
+                }
+              );
+
+              // Ícone Favoritar (estrela)
+              const fav = Boolean(state.favoriteStores[s.id]);
+              const favX = likeX + likeW + pillGap;
+              if (favX + favW <= chipLeft + chipWidth - 6 * scale) {
+                drawActionPill(
+                  favX,
+                  favW,
+                  fav ? 'rgba(251, 191, 36, 0.25)' : 'rgba(30, 41, 59, 0.9)',
+                  fav ? 'rgba(251, 191, 36, 0.65)' : 'rgba(148, 163, 184, 0.3)',
+                  fav ? '#fcd34d' : '#e2e8f0',
+                  (cxIcon, cyIcon, rIcon) => {
+                    ctx.beginPath();
+                    for (let i = 0; i < 10; i++) {
+                      const rad = i % 2 === 0 ? rIcon * 1.02 : rIcon * 0.45;
+                      const ang = -Math.PI / 2 + (i * Math.PI) / 5;
+                      const px = cxIcon + Math.cos(ang) * rad;
+                      const py = cyIcon + Math.sin(ang) * rad;
+                      if (i === 0) ctx.moveTo(px, py);
+                      else ctx.lineTo(px, py);
+                    }
+                    ctx.closePath();
+                    if (fav) ctx.fill();
+                    ctx.stroke();
+                  }
+                );
+              }
+              ctx.restore();
+            }
+          } else {
+            // Sombra suave sob o marcador redondo
+            ctx.fillStyle = 'rgba(2, 6, 23, 0.48)';
+            ctx.beginPath();
+            ctx.arc(sx, sy + 3 * scale, avatarR + 1, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Avatar redondo da loja
+            drawCircularPhoto(s.id, sx, sy, avatarR - 1.5 * scale, '#1e293b');
+
+            // Borda circular colorida de identificação da loja
+            ctx.strokeStyle = s.accent;
+            ctx.lineWidth = 2.6 * scale;
+            ctx.beginPath();
+            ctx.arc(sx, sy, avatarR, 0, Math.PI * 2);
+            ctx.stroke();
           }
+
           ctx.restore();
-        }
-      }
-      function rateMapStore(id) {
-        const s=state.stores.find(s=>s.id===id);if(!s)return;
-        document.getElementById('store-rating-dialog')?.remove();
-        const dialog=document.createElement('dialog');
-        dialog.id='store-rating-dialog';
-        dialog.style.cssText='width:min(340px,calc(100% - 32px));border:1px solid #e2e8f0;border-radius:20px;padding:22px;background:#fff;color:#0f172a;text-align:center;box-shadow:0 20px 60px #0005';
-        dialog.innerHTML='<style>#store-rating-dialog::backdrop{background:#0f172a88}#store-rating-dialog button:focus-visible{outline:2px solid #059669;outline-offset:2px}</style><div style="display:flex;justify-content:flex-end"><button type="button" data-close aria-label="Fechar" style="font-size:24px;color:#64748b;line-height:1">×</button></div><h2 style="font-size:18px;font-weight:800">Avaliar estabelecimento</h2><p data-name style="font-size:13px;color:#64748b;margin:6px 0 16px"></p><div data-stars style="display:flex;justify-content:center;gap:3px"></div><p data-description style="min-height:22px;font-size:13px;color:#64748b;margin:12px 0"></p><button type="button" data-save style="width:100%;background:#075e54;color:white;border-radius:10px;padding:12px;font-weight:700">Salvar avaliação</button>';
-        dialog.querySelector('[data-name]').textContent=s.name;
-        let rating=(state.storeRatings||{})[id]||0;
-        const stars=dialog.querySelector('[data-stars]'), save=dialog.querySelector('[data-save]');
-        const labels=['Toque nas estrelas','Muito ruim','Ruim','Regular','Muito bom','Excelente'];
-        function paint(){
-          [...stars.children].forEach((button,i)=>{button.style.color=i<rating?'#f59e0b':'#94a3b8';button.textContent=i<rating?'★':'☆';button.setAttribute('aria-pressed',String(i<rating));});
-          dialog.querySelector('[data-description]').textContent=labels[rating];save.disabled=!rating;save.style.opacity=rating?'1':'.45';
-        }
-        for(let i=1;i<=5;i++){const button=document.createElement('button');button.type='button';button.style.cssText='font-size:36px;line-height:1.2;width:48px;min-height:48px';button.setAttribute('aria-label',i+' estrelas');button.onclick=()=>{rating=i;paint();};stars.appendChild(button);}
-        dialog.querySelector('[data-close]').onclick=()=>dialog.close();
-        save.onclick=()=>{if(!rating)return;(state.storeRatings ||= {})[id]=rating;dialog.close();toast('Avaliação registrada nesta sessão');};
-        dialog.addEventListener('close',()=>dialog.remove(),{once:true});
-        document.body.appendChild(dialog);paint();dialog.showModal();
+        });
       }
 
       function drawUserMarker(w, h) {
         const pt = latLngToWorld(state.userLatLng);
         const sx = w * 0.5 + (pt.x - state.camX) * state.zoom;
         const sy = h * 0.5 + (pt.y - state.camY) * state.zoom;
-        if (sx < -50 || sy < -50 || sx > w + 50 || sy > h + 50) return;
-        const real = state.hasRealLocation;
-        const color = real ? '#2563eb' : '#64748b';
-        const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-        const phase = reduced ? 0.3 : (performance.now() % 2200) / 2200;
+
         ctx.save();
-        if (real) {
-          const accuracy = Math.min(100, Math.max(18, (state.gpsAccuracy || 0) * Math.pow(2, MAP_ZOOM) * TILE_SIZE / (40075016.686 * Math.cos(state.userLatLng[0] * Math.PI / 180)) * state.zoom));
-          ctx.fillStyle = 'rgba(37,99,235,0.09)';
-          ctx.beginPath(); ctx.arc(sx, sy, accuracy, 0, Math.PI * 2); ctx.fill();
-          ctx.globalAlpha = 0.32 * (1 - phase);
-          ctx.strokeStyle = color; ctx.lineWidth = 2;
-          ctx.beginPath(); ctx.arc(sx, sy, 12 + phase * 24, 0, Math.PI * 2); ctx.stroke();
-          ctx.globalAlpha = 1;
-        }
-        ctx.shadowColor = 'rgba(15,23,42,0.35)'; ctx.shadowBlur = 7;
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(sx, sy, 12, 0, Math.PI * 2); ctx.fill();
-        ctx.shadowBlur = 0;
-        ctx.fillStyle = color; ctx.beginPath(); ctx.arc(sx, sy, 8, 0, Math.PI * 2); ctx.fill();
-        const label = real ? 'Você está aqui' : 'Localização de referência';
-        ctx.font = '600 11px sans-serif';
-        const tw = ctx.measureText(label).width + 16;
-        ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(sx - tw / 2, sy + 18, tw, 22, 11); ctx.fill();
-        ctx.fillStyle = '#334155'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, sx, sy + 29);
+        const pulseR = 22 + Math.sin(state.pulse) * 6;
+        ctx.strokeStyle = 'rgba(16, 185, 129, 0.45)';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(sx, sy, pulseR, 0, Math.PI * 2);
+        ctx.stroke();
+
+        const avatarR = 17;
+        drawCircularPhoto('user_avatar', sx, sy, avatarR - 1.5, '#064e3b');
+
+        ctx.strokeStyle = '#34d399';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(sx, sy, avatarR, 0, Math.PI * 2);
+        ctx.stroke();
         ctx.restore();
       }
 
@@ -2127,7 +2155,6 @@
         const h = window.innerHeight;
         drawMap(w, h);
         drawRoute(w, h);
-        drawRouteEndpoints(w, h);
         drawUserMarker(w, h);
         drawStores(w, h);
         drawParticles(w, h);
@@ -2137,8 +2164,7 @@
         state.pulse += 0.06;
         state.camX += (state.targetCamX - state.camX) * 0.16;
         state.camY += (state.targetCamY - state.camY) * 0.16;
-        state.zoom *= Math.pow(state.targetZoom / state.zoom, 0.24);
-        if (Math.abs(Math.log(state.targetZoom / state.zoom)) < 0.001) state.zoom = state.targetZoom;
+        state.zoom += (state.targetZoom - state.zoom) * 0.16;
 
         detectNearestCity();
         renderScene();
@@ -2177,26 +2203,79 @@
           const w = window.innerWidth;
           const h = window.innerHeight;
 
-          const selected=state.stores.find(s=>s.id===state.activeMapChipId);
-          if(selected){
-            const g=storeChipGeometry(selected,w,h);
-            if(cx>=g.x&&cx<=g.x+g.width&&cy>=g.y&&cy<=g.y+g.height){
-              if(cy<=g.y+27&&cx>=g.x+g.width-27){state.activeMapChipId=null;return;}
-              if(cy>=g.y+29&&cx>=g.ax){
-                const i=Math.floor((cx-g.ax)/(g.aw+3));
-                const action=g.actions[i];
-                if(action==='whatsapp')window.open('https://wa.me/'+g.phone,'_blank','noopener');
-                if(action==='like')state.likedStores[selected.id]=!state.likedStores[selected.id];
-                if(action==='favorite')state.favoriteStores[selected.id]=!state.favoriteStores[selected.id];
-                if(action==='rating')rateMapStore(selected.id);
-              }else {state.activeMapChipId=null;openSingleStore(selected.id);}
+          // Se já houver um chip expandido no mapa, verifica cliques nas ações dele primeiro
+          if (state.activeMapChipId) {
+            const activeStore = state.stores.find((st) => st.id === state.activeMapChipId);
+            if (activeStore) {
+              const scale = Math.max(0.8, Math.min(1.16, Math.sqrt(state.zoom)));
+              const avatarR = 20 * scale;
+              const sx = w * 0.5 + (activeStore.worldX - state.camX) * state.zoom;
+              const sy = h * 0.5 + (activeStore.worldY - state.camY) * state.zoom;
+              const chipHeight = (avatarR * 2 + 8) + 28 * scale;
+              const chipLeft = sx - avatarR - 4 * scale;
+              const chipTop = sy - avatarR - 4 * scale;
+              const baseWidth = avatarR * 2 + 8 * scale;
+              const targetWidth = Math.min(242 * scale, w - chipLeft - 14);
+              const chipWidth = Math.max(baseWidth, targetWidth);
+              const textX = sx + avatarR + 9 * scale;
+              const pillY = chipTop + chipHeight - 28 * scale;
+              const pillH = 23 * scale;
+              const pillGap = 6 * scale;
+              const availW = Math.max(96 * scale, chipLeft + chipWidth - textX - 8 * scale);
+              const visitW = Math.min(44 * scale, availW * 0.36);
+              const likeW = Math.min(36 * scale, availW * 0.3);
+              const likeX = textX + visitW + pillGap;
+              const favX = likeX + likeW + pillGap;
+
+              if (
+                cx >= chipLeft &&
+                cx <= chipLeft + chipWidth &&
+                cy >= chipTop &&
+                cy <= chipTop + chipHeight
+              ) {
+                if (cy >= pillY - 3 * scale && cy <= pillY + pillH + 3 * scale) {
+                  if (cx >= textX && cx <= textX + visitW + pillGap * 0.5) {
+                    state.activeMapChipId = null;
+                    openSingleStore(activeStore.id);
+                    return;
+                  }
+                  if (cx > textX + visitW + pillGap * 0.5 && cx <= likeX + likeW + pillGap * 0.5) {
+                    state.likedStores[activeStore.id] = !state.likedStores[activeStore.id];
+                    toast(
+                      state.likedStores[activeStore.id]
+                        ? `Você curtiu ${activeStore.name}`
+                        : `Curtida removida de ${activeStore.name}`
+                    );
+                    return;
+                  }
+                  if (cx > likeX + likeW + pillGap * 0.5) {
+                    state.favoriteStores[activeStore.id] = !state.favoriteStores[activeStore.id];
+                    toast(
+                      state.favoriteStores[activeStore.id]
+                        ? `${activeStore.name} salvo nos favoritos`
+                        : `${activeStore.name} removido dos favoritos`
+                    );
+                    return;
+                  }
+                }
+                state.activeMapChipId = null;
+                openSingleStore(activeStore.id);
+                return;
+              }
+            }
+          }
+
+          for (let i = state.stores.length - 1; i >= 0; i--) {
+            const s = state.stores[i];
+            const sx = w * 0.5 + (s.worldX - state.camX) * state.zoom;
+            const sy = h * 0.5 + (s.worldY - state.camY) * state.zoom;
+            const r = s.radius * Math.max(0.75, Math.min(1.15, Math.sqrt(state.zoom))) + 10;
+            if (Math.hypot(cx - sx, cy - sy) <= r) {
+              state.activeMapChipId = state.activeMapChipId === s.id ? null : s.id;
               return;
             }
           }
-          for(let i=state.stores.length-1;i>=0;i--){
-            const s=state.stores[i],g=storeChipGeometry(s,w,h);
-            if(cx>=g.x&&cx<=g.x+g.width&&cy>=g.y&&cy<=g.y+g.height){state.activeMapChipId=s.id;return;}
-          }
+
           state.activeMapChipId = null;
         });
 
@@ -2247,7 +2326,7 @@
               const dy = e.touches[0].clientY - e.touches[1].clientY;
               const dist = Math.hypot(dx, dy);
               const factor = dist / state.pinchStartDist;
-              state.targetZoom = Math.max(MIN_ZOOM, Math.min(MAX_ZOOM, state.pinchStartZoom * factor));
+              state.targetZoom = Math.max(0.25, Math.min(2.2, state.pinchStartZoom * factor));
               scheduleTileZoomUpdate();
             }
           },
@@ -2365,7 +2444,6 @@
                 const coords = [pos.coords.latitude, pos.coords.longitude];
                 state.userLatLng = coords;
                 state.hasRealLocation = true;
-                state.gpsAccuracy = pos.coords.accuracy;
                 state.flow.originLatLng = [...coords];
                 setAnchor(coords, 'Localização atual carregada');
               },
@@ -2417,6 +2495,5 @@
       };
     })();
   </script>
-<div style="position:fixed;bottom:2px;right:8px;z-index:9999;color:#94a3b8;font:10px sans-serif;pointer-events:none" id="levaz-version"></div><script>document.getElementById('levaz-version').textContent=document.querySelector('meta[name="levaz-build"]').content.split('-').pop().toUpperCase();</script>
 </body>
 </html>
