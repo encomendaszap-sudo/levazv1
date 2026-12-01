@@ -357,16 +357,22 @@
           "id": "JS.ORDERS_PROFILE",
           "functions": [
             "openOrdersList",
-            "openProfile"
+            "openProfile",
+            "saveOrders",
+            "restoreOrders"
           ],
           "functionCallCandidates": [
+            "JS.HUD",
             "JS.MODAL"
           ],
           "publicFunctions": [
             "openOrdersList",
             "openProfile"
           ],
-          "internalFunctions": [],
+          "internalFunctions": [
+            "saveOrders",
+            "restoreOrders"
+          ],
           "stateFieldReferences": [
             "coins",
             "currentCityId",
@@ -692,6 +698,7 @@
           "functionCallCandidates": [
             "JS.GEO_TILES",
             "JS.HUD",
+            "JS.ORDERS_PROFILE",
             "JS.GEO_SERVICES"
           ],
           "publicFunctions": [],
@@ -751,6 +758,7 @@
             "JS.HUD",
             "JS.STORE_DATA",
             "JS.CAMERA",
+            "JS.ORDERS_PROFILE",
             "JS.GPS",
             "JS.GEO_SERVICES",
             "JS.MODAL",
@@ -1077,12 +1085,12 @@
         }
       ],
       "release": {
-        "version": "1.0.27",
+        "version": "1.0.28",
         "changes": [
-          "Rotas partem da origem confirmada no pedido",
-          "Troca segue origem, destino e retorno",
-          "Trajeto aproximado identificado em amarelo tracejado",
-          "Bloqueio de rotas simultâneas na simulação"
+          "Identificadores UUID para novos pedidos",
+          "Histórico local de até 200 pedidos",
+          "Registro de endereços, coordenadas e datas",
+          "Pedidos simulados interrompidos identificados ao reabrir"
         ]
       },
       "componentStyles": [
@@ -1108,7 +1116,7 @@
         }
       ],
       "javascriptInventory": {
-        "functionCount": 85,
+        "functionCount": 87,
         "moduleCount": 21,
         "dependencyMethod": "Static lexical call candidates; not a complete runtime dependency graph. Shared state and callback references are not inferred."
       },
@@ -1186,7 +1194,7 @@
           ]
         },
         "fieldCount": 52,
-        "persistence": "Camera center and zoom persisted locally under levaz.map.position.v1; other state remains in memory.",
+        "persistence": "Camera center and zoom and up to 200 simulated orders persisted locally; other state remains in memory.",
         "referenceMethod": "Direct lexical state.field references; dynamic access and aliases not covered."
       }
     }
@@ -2607,6 +2615,28 @@
       // LEVAZ MODULE: JS.CAMERA | END
       // LEVAZ MODULE: JS.ORDERS_PROFILE | BEGIN
       // ---------------- TELAS DE PEDIDOS E PERFIL ----------------
+      function saveOrders() {
+        try { localStorage.setItem('levaz.orders.v1', JSON.stringify(state.orders.slice(0, 200))); return true; }
+        catch (_) { toast('Histórico não pôde ser salvo neste dispositivo'); return false; }
+      }
+
+      function restoreOrders() {
+        try {
+          const raw = localStorage.getItem('levaz.orders.v1');
+          if (raw === null) return;
+          const saved = JSON.parse(raw);
+          if (!Array.isArray(saved)) return;
+          const seen = new Set();
+          state.orders = saved.slice(0, 200).filter(o => {
+            if (!o || !['id','title','vehicle','status','reward','time'].every(k => typeof o[k] === 'string') ||
+                !['Em andamento','Concluído','Interrompido'].includes(o.status) || seen.has(o.id)) return false;
+            seen.add(o.id);
+            return true;
+          }).map(o => ({...o, status: o.status === 'Em andamento' ? 'Interrompido' : o.status}));
+          saveOrders();
+        } catch (_) {}
+      }
+
       function openOrdersList() {
         openModal({
           iconKind: 'list',
@@ -2614,7 +2644,7 @@
           body: state.orders.length
             ? state.orders
                 .map(
-                  (ord) => renderTemplate('tpl-orders-card', {slot0: escapeHtml(ord.id), slot1: escapeHtml(ord.time), slot2: ord.status === 'Em andamento' ? 'text-amber-300' : 'text-emerald-400', slot3: escapeHtml(ord.status), slot4: escapeHtml(ord.title), slot5: escapeHtml(ord.vehicle), slot6: escapeHtml(ord.reward)})
+                  (ord) => renderTemplate('tpl-orders-card', {slot0: escapeHtml(ord.id), slot1: escapeHtml(ord.time), slot2: ord.status === 'Concluído' ? 'text-emerald-400' : 'text-amber-300', slot3: escapeHtml(ord.status), slot4: escapeHtml(ord.title), slot5: escapeHtml(ord.vehicle), slot6: escapeHtml(ord.reward)})
                 )
                 .join('')
             : renderTemplate('tpl-orders-empty', {}),
@@ -3071,6 +3101,8 @@
         closeModal();
         await startMission({
           label: `${f.type}${itemLabel}`,
+          addressLabels: { origin: f.originText, destination: f.destText, return: f.type === 'Troca' ? f.thirdText : null },
+          orderType: f.type,
           originLatLng: [...f.originLatLng],
           destLatLng: dest,
           extraLatLng: f.type === 'Troca' ? [...f.thirdLatLng] : null,
@@ -3903,25 +3935,40 @@
       // LEVAZ MODULE: JS.MAP_EVENTS | END
       // LEVAZ MODULE: JS.MISSION | BEGIN
       // ---------------- EXECUÇÃO SIMULADA DE PEDIDOS ----------------
-      async function startMission({ label, destLatLng, extraLatLng = null, originLatLng = state.hasRealLocation ? state.userLatLng : null, riderCall = false }) {
+      async function startMission({ label, destLatLng, extraLatLng = null, originLatLng = state.hasRealLocation ? state.userLatLng : null, riderCall = false, addressLabels = null, orderType = 'Loja' }) {
         if (state.missionStarting || state.questTimer !== null) { toast('Já existe uma rota em andamento'); return; }
         state.missionStarting = true;
+        const vehicle = riderCall ? (VEHICLES[state.flow.vehicle]?.name || 'Moto Expressa') : 'Rota Local';
+        const originSnapshot = originLatLng ? [...originLatLng] : null;
+        const destinationSnapshot = [...destLatLng];
+        const returnSnapshot = extraLatLng ? [...extraLatLng] : null;
         let ready;
         try { ready = await computeRoute(destLatLng, extraLatLng, originLatLng); }
         finally { state.missionStarting = false; }
         if (!ready) { toast('Localização de origem ou destino inválida'); return; }
 
-        const orderId = `PED-${Math.floor(105 + Math.random() * 890)}`;
-        const now = new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+        const orderId = 'PED-' + crypto.randomUUID();
+        const createdAt = new Date().toISOString();
+        const now = new Date(createdAt).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
         const newOrder = {
           id: orderId,
           title: label,
-          vehicle: riderCall ? (VEHICLES[state.flow.vehicle]?.name || 'Moto Expressa') : 'Rota Local',
+          vehicle,
+          type: orderType,
+          originLatLng: originSnapshot,
+          destLatLng: destinationSnapshot,
+          returnLatLng: returnSnapshot,
+          addressLabels,
+          createdAt,
+          updatedAt: createdAt,
+          simulated: true,
           status: 'Em andamento',
           reward: '+25 XP • +35 moedas',
-          time: `Hoje, ${now}`
+          time: now
         };
         state.orders.unshift(newOrder);
+        state.orders = state.orders.slice(0, 200);
+        saveOrders();
 
         const badge = document.getElementById('activeQuestBadge');
         const stages = riderCall
@@ -3946,6 +3993,8 @@
             clearInterval(state.questTimer);
             state.questTimer = null;
             newOrder.status = 'Concluído';
+            newOrder.updatedAt = new Date().toISOString();
+            saveOrders();
             rewardPlayer(25, 35);
             state.routePoints = null;
             if (badge) badge.classList.add('hidden');
@@ -4034,6 +4083,7 @@
 
       function init() {
         restoreMapPosition();
+        restoreOrders();
         document.getElementById('levazVersion').textContent = 'v' + JSON.parse(document.getElementById('levaz-manifest').textContent).release.version;
         resize();
         updateHud();
