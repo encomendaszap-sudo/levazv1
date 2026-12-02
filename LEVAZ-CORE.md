@@ -49,3 +49,7 @@ As 14 fundações planejadas existem, mas não constituem um runtime operacional
 6. Agendamento de sincronização e abertura offline (service worker), testes ponta a ponta, depois demais módulos.
 
 As rotas Core do servidor permanecem bloqueadas até existirem autenticação e handlers seguros. Não ativar comunicação oficial nem migrar pedidos simulados automaticamente. A verificação de identidade no gateway não cancela requisições já iniciadas. O isolamento atual de eventos por empresa não é suficiente para permissões distintas entre usuários da mesma empresa.
+
+
+## Identidade e perfis (v1.0.253)
+Usuário é entidade de autenticação única, independente dos perfis. Cadastro de usuário cria perfil Cliente automaticamente. Uma identidade pode vincular múltiplos perfis: Cliente, Motorista, Lojista, Transportadora, Atendente, Afiliado e Administrador. Cada perfil tem dados e interface próprios. Modelo proposto: users, user_profiles (user_id, tipo, situação), tabelas específicas por perfil. Autorização deve ser validada no servidor; perfis privilegiados não podem ser concedidos pelo próprio usuário. Transportadora tem interface demonstrativa própria. Autenticação real e persistência de vínculos ainda não implementadas; seleção atual é demonstração.
