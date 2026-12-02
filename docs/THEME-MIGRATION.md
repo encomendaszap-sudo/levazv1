@@ -4,7 +4,7 @@ Objetivo: modo claro padrão, escuro e automático, sem alterar regras de pedido
 
 ## Etapas
 - [x] Auditoria inicial: cores literais, 154 ocorrências de classes de cores Tailwind, tokens existentes, Canvas e tiles.
-- [ ] 1. Fundação: tokens semânticos, controlador de preferência persistente, integração inicial sem mudar a aparência de produção.
+- [x] 1. Fundação: tokens semânticos, controlador de preferência persistente, integração inicial sem mudar a aparência de produção.
 - [ ] 2. Interface: login, cadastro, perfil, pedidos, ganhos, menus, diálogos, estados vazios e formulários; seletor de aparência.
 - [ ] 3. Mapa: tiles por tema, cache segregado, Canvas, marcadores, controles, rotas e GPS; preservar geometria e câmera.
 - [ ] 4. Validação: contraste WCAG AA, telas pequenas, ambos os temas, mudança instantânea, persistência, GPS, pedidos e navegação. Ativar claro como padrão após aprovação visual.
@@ -15,3 +15,5 @@ Paleta proposta: fundo claro #f1f5f9, superfície #ffffff, texto #0f172a, secund
 Preferência local: light/dark/system; seguir mudanças do sistema somente em system. Durante migração manter aparência escura existente até validação.
 ## Registro
 2026-12-01: auditoria e plano registrados. Nenhuma validação visual em dispositivo realizada.
+
+2026-12-01 — v1.0.235 (base encontrada v1.0.234): theme.css e theme.js integrados; seletor experimental em Configurações rápidas; painel usa tokens. Fundação implementada, teste em navegador pendente. Demais telas e mapa ainda não migrados.
