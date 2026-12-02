@@ -211,3 +211,25 @@
 [data-levaz-theme="light"] .driver-release-actions button:not([data-confirm]){background:var(--theme-raised);color:var(--theme-text)}
 [data-levaz-theme="light"] .accepted-release{color:#b91c1c}
 [data-levaz-theme="light"] #offerMetrics>div strong{color:var(--theme-accent)}
+
+/* Etapa 4 — fluxo cliente: cinco etapas e resultados dinâmicos */
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] #modalBottom{background:var(--theme-surface);border-top:1px solid var(--theme-border);color:var(--theme-text)}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] :is(.levaz-cargo,.cargo-vehicle-info,.track-scroll,.lz-place-lines strong){color:var(--theme-text)}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] .lz-place-lines small{color:var(--theme-muted)}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] :is(.text-white,.text-slate-100,.text-slate-200):not(.rpg-btn):not(.tracking-letter){color:var(--theme-text)}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] [class~="text-white/90"]{color:var(--theme-muted)}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] :is([class~="bg-slate-800/75"],[class~="bg-slate-950/70"],[class~="bg-slate-900/80"],.bg-slate-950,.bg-slate-900,.bg-slate-800){background:var(--theme-surface);color:var(--theme-text)}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] :is(.border-slate-800,[class~="border-slate-700/70"]){border-color:var(--theme-border)}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] :is(.text-sky-300,.text-sky-400){color:var(--theme-accent)}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] .text-emerald-400{color:var(--theme-success)}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] .text-amber-400{color:var(--theme-warning)}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] [data-service-type]{--service-bg:#e0f2fe;--service-fg:#075985;--service-border:#7dd3fc;background:var(--service-bg);border-color:var(--service-border);color:var(--service-fg)}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] [data-service-type="Entrega"]{--service-bg:#dcfce7;--service-fg:#166534;--service-border:#86efac}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] [data-service-type="Troca"]{--service-bg:#fef3c7;--service-fg:#92400e;--service-border:#fcd34d}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] [data-service-type]>span:first-child{background:#fff;color:var(--service-fg)}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] [data-service-type] .text-white{color:var(--service-fg)}
+[data-levaz-theme="light"] #flowAddressHistory .bg-sky-950{background:#e0f2fe;color:#075985}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] .levaz-address-field input{background:transparent;color:var(--theme-text)}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] .cargo-radio{border-color:#64748b}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] .cargo-vehicle[aria-pressed=true] .cargo-radio{background:#0369a1;color:white;border-color:#0369a1}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] .rpg-btn-cyan{color:white;background:#0369a1}
