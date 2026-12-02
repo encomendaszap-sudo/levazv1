@@ -41,3 +41,5 @@ Preferência local: light/dark/system; seguir mudanças do sistema somente em sy
 2026-12-01 — v1.0.244: regressão relatada de exigência de chave no mapa; removido CARTO, restaurado endpoint público OSM em Canvas e SVG, filtro noturno local apenas nos tiles, créditos OSM preservados. Google Places permanece independente. Sintaxe validada; causa exata da mensagem e renderização em dispositivo ainda não confirmadas. Respeitar política de uso dos tiles OSM.
 
 2026-12-01 — Etapa 4 iniciada: controlador theme.js executado em ambiente simulado com cinco estados iniciais (ausente, light, dark, system, inválido); verificados set, persistência, dataset, mudança de preferência do dispositivo e rejeição de valor inválido. Todos aprovados. Testes de DOM real, GPS, tiles e módulos ainda pendentes. Sem alteração funcional nesta rodada.
+
+2026-12-01 — v1.0.245: por preferência do usuário, tiles OSM claros em todos os temas, removido filtro de inversão no Canvas e SVG. Interfaces continuam seguindo o tema. Sintaxe validada; publicação e teste visual pendentes.
