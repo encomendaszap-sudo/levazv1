@@ -93,3 +93,34 @@
 [data-levaz-theme="light"] #roleShell :is(input,textarea,select){background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
 [data-levaz-theme="light"] #modalBox[data-theme-area="client"] .dense-orders-content .order-stage-group .dense-order.order-list-card{--surface:var(--theme-surface);color:var(--theme-text)}
 [data-levaz-theme="light"] #modalBox[data-theme-area="client"] .order-stage-group .dense-order .dense-head .order-price{color:var(--theme-text)}
+
+/* Etapa 2D — Pix, busca e utilitários neutros em diálogos migrados */
+[data-levaz-theme="light"] #modalBox:has(:is(.pix-card,.driver-destination)){background:var(--theme-bg);color:var(--theme-text);border-color:var(--theme-border)}
+[data-levaz-theme="light"] #modalBox:has(:is(.pix-card,.driver-destination)) #modalHeading{color:var(--theme-text)}
+[data-levaz-theme="light"] .pix-card{background:#f0fdfa;color:#134e4a;border-color:#0d9488}
+[data-levaz-theme="light"] .pix-card.pix-paid{background:#f0fdf4;color:#14532d;border-color:#16a34a}
+[data-levaz-theme="light"] .pix-total{color:var(--theme-success)}
+[data-levaz-theme="light"] .pix-placeholder{color:var(--theme-muted);border-color:var(--theme-border)}
+[data-levaz-theme="light"] .pix-test{color:#115e59}
+[data-levaz-theme="light"] .destination-search{background:var(--theme-bg)}
+[data-levaz-theme="light"] .destination-search input{background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
+[data-levaz-theme="light"] .destination-search button{background:var(--theme-surface);color:var(--theme-accent);border-color:var(--theme-border)}
+[data-levaz-theme="light"] .destination-row{border-color:var(--theme-border)}
+[data-levaz-theme="light"] .destination-choice{color:var(--theme-text)}
+[data-levaz-theme="light"] .destination-choice small{color:var(--theme-muted)}
+[data-levaz-theme="light"] .destination-choice :is(svg,b){color:var(--theme-accent)}
+[data-levaz-theme="light"] .destination-favorite{color:var(--theme-warning)}
+[data-levaz-theme="light"] .destination-choice:active{background:#e0f2fe}
+[data-levaz-theme="light"] #modalContent .levaz-address-field{background:var(--theme-surface);border-color:var(--theme-border)}
+[data-levaz-theme="light"] #modalContent .levaz-address-row.active .levaz-address-field{background:var(--theme-raised)}
+[data-levaz-theme="light"] #modalContent .levaz-address-row{--address-accent:#0369a1}
+[data-levaz-theme="light"] #modalContent .levaz-address-row[data-address-field="dest"]{--address-accent:#047857}
+[data-levaz-theme="light"] #modalContent .levaz-address-row[data-address-field="third"]{--address-accent:#92400e}
+[data-levaz-theme="light"] .levaz-address-list h3{color:var(--theme-muted)}
+[data-levaz-theme="light"] .orders-filter-menu button{color:var(--theme-text)}
+[data-levaz-theme="light"] .orders-filter-menu button[aria-pressed=true]{color:white;background:#075985}
+[data-levaz-theme="light"] #modalFilterMenu{background:var(--theme-surface);border-color:var(--theme-border)}
+/* Somente utilitários neutros em áreas migradas; preservar superfícies semânticas coloridas. */
+[data-levaz-theme="light"] #modalBox:is([data-theme-area="client"],:has(.pix-card),:has(.driver-destination)) :is(.bg-slate-900,.bg-slate-800,.bg-slate-950,.bg-gray-900,.bg-gray-800){background:var(--theme-surface);color:var(--theme-text)}
+[data-levaz-theme="light"] #modalBox:is([data-theme-area="client"],:has(.pix-card),:has(.driver-destination)) :is(.text-slate-300,.text-slate-400,.text-gray-300,.text-gray-400){color:var(--theme-muted)}
+[data-levaz-theme="light"] #modalBox:is([data-theme-area="client"],:has(.pix-card),:has(.driver-destination)) :is(.border-slate-700,.border-slate-600,.border-gray-700){border-color:var(--theme-border)}
