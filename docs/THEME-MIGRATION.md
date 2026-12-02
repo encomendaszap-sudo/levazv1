@@ -25,3 +25,5 @@ Preferência local: light/dark/system; seguir mudanças do sistema somente em sy
 2026-12-01 — v1.0.238: etapa 2C, escopo de tema para fluxo de pedido, lista do cliente e acompanhamento; tokens aplicados a campos, cartões, painel de rastreio e componentes administrativos. Revisão de classes utilitárias, Pix, demais diálogos e contraste ainda pendente. Mapa/GPS não alterados. Sem teste visual.
 
 2026-12-01 — v1.0.239: etapa 2D, estilos Pix, busca de destinos, campos de endereço, filtros e utilitários neutros em áreas migradas. Revisão residual de classes e contraste depende de teste visual; etapa 3 (mapa/GPS) próxima. Sem mudanças funcionais ou validação de publicação.
+
+2026-12-01 — v1.0.240: etapa 3A, CARTO light_all/dark_all por tema, fallback OSM, cache de tiles e buffer segregados, paleta de fundo e rota de navegação, controles e painel inferior claros. Geometria e câmera preservadas. Revisar atribuição, marcadores, ofertas, contraste e disponibilidade de tiles em teste real.
