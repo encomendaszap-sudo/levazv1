@@ -29,3 +29,5 @@ Preferência local: light/dark/system; seguir mudanças do sistema somente em sy
 2026-12-01 — v1.0.240: etapa 3A, CARTO light_all/dark_all por tema, fallback OSM, cache de tiles e buffer segregados, paleta de fundo e rota de navegação, controles e painel inferior claros. Geometria e câmera preservadas. Revisar atribuição, marcadores, ofertas, contraste e disponibilidade de tiles em teste real.
 
 2026-12-01 — Correção de publicação: workflow Pages inclui theme.css e theme.js no artefato e nos gatilhos de push. Commit 71be527. Validação do deploy e teste visual pendentes.
+
+2026-12-01 — Etapa 3B parcial: ofertas pendentes/aceitas, contagem regressiva, marcadores DOM individuais/agrupados e rótulos/rota de oferta Canvas adaptados ao claro. Commits f970089 e 70f9729. Sem alteração de câmera, GPS ou regras de negócio. Versão permanece 1.0.240; atribuição, demais desenhos Canvas e validação visual/publicação pendentes.
