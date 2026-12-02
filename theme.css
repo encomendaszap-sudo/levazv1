@@ -62,3 +62,34 @@
 [data-levaz-theme="light"] .selection-action[data-kind=transfer]{background:#e0f2fe;color:#075985}
 [data-levaz-theme="light"] .selection-action[data-kind=leave]{background:#fef3c7;color:#92400e}
 [data-levaz-theme="light"] .selection-action[data-kind=done]{background:#d1fae5;color:#065f46}
+
+/* Etapa 2C — cliente, acompanhamento e administração */
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"]{background:var(--theme-bg);color:var(--theme-text);border-color:var(--theme-border)}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] #modalHeading{color:var(--theme-text)}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] .rpg-btn-dark{background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] :is(input,textarea,select){background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] :is(input,textarea)::placeholder{color:var(--theme-muted)}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] :is(.cargo-field label,.order-card-head,.order-price,.track-summary h3,.track-section h3,.track-section summary,.track-stop,.track-info){color:var(--theme-text)}
+[data-levaz-theme="light"] :is(.cargo-help,.cargo-field label small,.cargo-vehicle-info small,.cargo-vehicle-info>span,.order-card-head p,.track-muted,.track-summary small,.track-stop small,.track-info small,.tracking-addresses p,.tracking-panel p){color:var(--theme-muted)}
+[data-levaz-theme="light"] .cargo-field label small.required{color:var(--theme-warning)}
+[data-levaz-theme="light"] :is(.cargo-vehicle,.cargo-chips button,.tracking-sheet,.tracking-panel,.track-section,.order-list-card){background:var(--theme-surface);border-color:var(--theme-border);color:var(--theme-text)}
+[data-levaz-theme="light"] :is(.cargo-vehicle[aria-pressed=true],.cargo-chips button[aria-pressed=true]){background:#e0f2fe;color:#075985;border-color:#0284c7}
+[data-levaz-theme="light"] :is(.cargo-vehicle-icon,.order-card-icon){background:#e0f2fe;color:#075985}
+[data-levaz-theme="light"] :is(.cargo-vehicle-price,.track-price,.tracking-total>strong){color:var(--theme-success)}
+[data-levaz-theme="light"] :is(.tracking-status,.track-status-icon){background:#fef3c7;color:var(--theme-warning);border-color:#fcd34d}
+[data-levaz-theme="light"] :is(.tracking-timeline,.track-grip-button){color:var(--theme-muted)}
+[data-levaz-theme="light"] .tracking-timeline .current{color:var(--theme-warning)}
+[data-levaz-theme="light"] :is(.track-stop+.track-stop,.track-info+.track-info){border-color:var(--theme-border)}
+[data-levaz-theme="light"] :is(.track-info svg,.track-section h3 svg,.track-section summary svg,.cargo-field label svg){color:var(--theme-accent)}
+[data-levaz-theme="light"] .tracking-letter{color:white}
+[data-levaz-theme="light"] #roleShell :is(.admin-overview,.settings-list){background:var(--theme-surface);border-color:var(--theme-border);color:var(--theme-text)}
+[data-levaz-theme="light"] #roleShell .admin-metrics>div{background:var(--theme-raised)}
+[data-levaz-theme="light"] #roleShell .admin-metrics b{color:var(--theme-accent)}
+[data-levaz-theme="light"] #roleShell .admin-metrics>div:last-child b{color:var(--theme-warning)}
+[data-levaz-theme="light"] #roleShell :is(.admin-metrics span,.admin-footer,.admin-menu-group .admin-menu-title,.admin-menu-title small){color:var(--theme-muted)}
+[data-levaz-theme="light"] #roleShell :is(.admin-footer b,.admin-footer strong,.admin-menu-title){color:var(--theme-text)}
+[data-levaz-theme="light"] #roleShell .settings-group h2{color:var(--theme-accent)}
+[data-levaz-theme="light"] #roleShell :is(.settings-list button+button,.settings-option+.settings-option,.admin-footer){border-color:var(--theme-border)}
+[data-levaz-theme="light"] #roleShell :is(input,textarea,select){background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] .dense-orders-content .order-stage-group .dense-order.order-list-card{--surface:var(--theme-surface);color:var(--theme-text)}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"] .order-stage-group .dense-order .dense-head .order-price{color:var(--theme-text)}
