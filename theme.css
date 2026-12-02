@@ -255,3 +255,19 @@
 #modalBox[data-theme-area="client"]:has(.levaz-address-route) #modalBottom{padding:8px 12px;flex-shrink:0}
 #modalBox[data-theme-area="client"]:has(.levaz-address-route) #modalBottom .rpg-btn{min-height:44px;padding:8px 12px;font-size:14px;box-shadow:none;border-radius:10px}
 body:has(#modalOverlay.levaz-fullscreen:not(.hidden) #modalBox[data-theme-area="client"]) :is(#roleSwitch,#quickSettings){visibility:hidden;pointer-events:none}
+
+/* Cliente — acabamento visual da segunda etapa */
+#modalBox[data-theme-area="client"]:has(.levaz-address-route){--address-panel:var(--theme-bg);--address-header:#172b40;--address-header-text:#e0f2fe;--address-active:#17354a;--address-list-surface:var(--theme-surface)}
+[data-levaz-theme="light"] #modalBox[data-theme-area="client"]:has(.levaz-address-route){--address-panel:#f4f8fb;--address-header:#e0f2fe;--address-header-text:#075985;--address-active:#f0f9ff}
+#modalOverlay.levaz-fullscreen #modalBox[data-theme-area="client"]:has(.levaz-address-route) #modalDragHeader{background:var(--address-header);color:var(--address-header-text);border-bottom:1px solid var(--theme-border)}
+#modalBox[data-theme-area="client"]:has(.levaz-address-route) #modalHeading{color:var(--address-header-text)}
+#modalBox[data-theme-area="client"]:has(.levaz-address-route) #modalContent{background:var(--address-panel)}
+#modalBox[data-theme-area="client"] .levaz-address-route{padding:4px 0 8px}
+#modalBox[data-theme-area="client"] .levaz-address-field{background:var(--theme-surface);border-color:var(--theme-border)}
+#modalBox[data-theme-area="client"] .levaz-address-row.active .levaz-address-field{background:var(--address-active);border-color:var(--address-accent)}
+#modalBox[data-theme-area="client"] .levaz-address-list{background:var(--address-list-surface);border:1px solid var(--theme-border);border-radius:12px;padding:4px 10px 8px}
+#modalBox[data-theme-area="client"] .levaz-address-list h3{color:var(--theme-muted);font-weight:700}
+#modalBox[data-theme-area="client"] .levaz-address-list .levaz-compact-result{border-color:var(--theme-border)}
+#modalBox[data-theme-area="client"] .levaz-address-list>div{border-color:var(--theme-border)}
+#modalBox[data-theme-area="client"] .levaz-address-list button:focus-visible{outline:2px solid var(--theme-accent);outline-offset:-2px;border-radius:6px}
+#modalBox[data-theme-area="client"]:has(.levaz-address-route) #modalBottom{background:var(--theme-surface);border-top:1px solid var(--theme-border)}
