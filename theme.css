@@ -135,3 +135,31 @@
 [data-levaz-theme="light"] #driverNavigationPanel .nav-whatsapp[aria-disabled=true]{background:var(--theme-raised);color:var(--theme-muted);border-color:var(--theme-border)}
 [data-levaz-theme="light"] :is(#driverBottomNav,#clientBottomNav) .nav-item-btn{color:var(--theme-muted)}
 [data-levaz-theme="light"] :is(#driverBottomNav,#clientBottomNav) .nav-item-btn:is(.active,.has-accepted-orders,[aria-current=page]){color:var(--theme-accent)}
+
+/* Etapa 3B — ofertas e marcadores DOM, sem alterar câmera ou eventos */
+[data-levaz-theme="light"] #driverOfferCard{background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border);box-shadow:0 8px 30px #0f172a33}
+[data-levaz-theme="light"] #driverOfferCard :is(.offer-head span,.offer-head button,.offer-customer,.accepted-city-summary,#offerMetrics>div,.driver-group-row){background:var(--theme-raised);color:var(--theme-text);border-color:var(--theme-border)}
+[data-levaz-theme="light"] #driverOfferCard :is(.offer-stop,.offer-customer){border-color:var(--theme-border)}
+[data-levaz-theme="light"] #driverOfferCard :is(small,.offer-city,.offer-closing,.accepted-stop-address,.offer-countdown-label,#offerMetrics,.driver-group-row>span:nth-last-child(2)>strong:nth-of-type(2)){color:var(--theme-muted)}
+[data-levaz-theme="light"] #driverOfferCard .offer-customer-icon{background:#e0f2fe;color:#075985}
+[data-levaz-theme="light"] #driverOfferCard .offer-countdown-track{background:#cbd5e1}
+[data-levaz-theme="light"] #driverOfferCard .offer-countdown-track i{background:#047857}
+[data-levaz-theme="light"] #driverOfferCard .offer-countdown.urgent i{background:#b91c1c}
+[data-levaz-theme="light"] #driverOfferCard [data-interest]{background:#047857;color:#fff}
+[data-levaz-theme="light"] #driverOfferCard :is(.offer-stop b,.offer-mini-stops b){color:#fff;background:#0369a1}
+[data-levaz-theme="light"] #driverOfferCard :is(.offer-stop:nth-of-type(3) b,.offer-mini-stops>div+div b){background:#047857}
+[data-levaz-theme="light"] .driverPickupMarker{background:var(--theme-surface);color:var(--theme-text);box-shadow:0 3px 10px #0f172a40}
+[data-levaz-theme="light"] .driverPickupMarker :is(.pickup-copy strong,[data-marker-client]){color:var(--theme-text)}
+[data-levaz-theme="light"] .driverPickupMarker :is(.pickup-copy small,.group-location-note){color:var(--theme-muted)}
+[data-levaz-theme="light"] .driverPickupMarker .marker-chips>span{background:var(--theme-raised);color:var(--theme-text);border-color:var(--theme-border)}
+[data-levaz-theme="light"] .driverPickupMarker .pickup-pin{color:#fff;background:#0369a1}
+[data-levaz-theme="light"] .driverPickupMarker.delivery-marker .pickup-pin{background:#047857}
+[data-levaz-theme="light"] .driverPickupMarker.grouped-marker .group-stack-icon{background:#475569;color:#fff}
+[data-levaz-theme="light"] .grouped-marker .group-badge{border-color:var(--theme-surface)}
+[data-levaz-theme="light"] :is(.driverPickupMarker,#driverOfferCard) .group-C{background:#0369a1;color:#fff}
+[data-levaz-theme="light"] :is(.driverPickupMarker,#driverOfferCard) .group-T{background:#92400e;color:#fff}
+[data-levaz-theme="light"] :is(.driverPickupMarker,#driverOfferCard) .group-E{background:#047857;color:#fff}
+[data-levaz-theme="light"] .grouped-marker .group-arrow{background:#e2e8f0;color:var(--theme-text)}
+[data-levaz-theme="light"] .completed-pickup-marker{color:#475569;text-shadow:0 1px 3px #fff;opacity:1}
+[data-levaz-theme="light"] #driverBottomNav .driver-accepted-badge{box-shadow:0 0 0 2px var(--theme-surface)}
+[data-levaz-theme="light"] :is(.driverPickupMarker,#driverOfferCard button):focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
