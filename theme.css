@@ -271,3 +271,13 @@ body:has(#modalOverlay.levaz-fullscreen:not(.hidden) #modalBox[data-theme-area="
 #modalBox[data-theme-area="client"] .levaz-address-list>div{border-color:var(--theme-border)}
 #modalBox[data-theme-area="client"] .levaz-address-list button:focus-visible{outline:2px solid var(--theme-accent);outline-offset:-2px;border-radius:6px}
 #modalBox[data-theme-area="client"]:has(.levaz-address-route) #modalBottom{background:var(--theme-surface);border-top:1px solid var(--theme-border)}
+
+/* Cliente — campos compactos e cabeçalho opaco durante rolagem */
+#modalBox[data-theme-area="client"] #modalContent .levaz-address-top{position:sticky;top:0;z-index:12;background:var(--address-panel,var(--theme-bg));padding:4px 0 8px;box-shadow:0 5px 0 var(--address-panel,var(--theme-bg));isolation:isolate}
+#modalBox[data-theme-area="client"] .levaz-address-route{gap:5px;padding:0}
+#modalBox[data-theme-area="client"] .levaz-address-field{padding:3px 6px 2px;border-radius:8px}
+#modalBox[data-theme-area="client"] .levaz-address-field label{font-size:10px;line-height:12px}
+#modalBox[data-theme-area="client"] .address-input-line{min-height:30px;gap:1px}
+#modalBox[data-theme-area="client"] .address-input-line input{font-size:16px;line-height:20px;padding:0 2px}
+#modalBox[data-theme-area="client"] .address-input-line button{width:34px;height:32px;min-height:32px;border-radius:7px}
+#modalBox[data-theme-area="client"] .levaz-address-dot{width:23px;height:23px;font-size:10px}
