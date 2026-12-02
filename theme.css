@@ -124,3 +124,14 @@
 [data-levaz-theme="light"] #modalBox:is([data-theme-area="client"],:has(.pix-card),:has(.driver-destination)) :is(.bg-slate-900,.bg-slate-800,.bg-slate-950,.bg-gray-900,.bg-gray-800){background:var(--theme-surface);color:var(--theme-text)}
 [data-levaz-theme="light"] #modalBox:is([data-theme-area="client"],:has(.pix-card),:has(.driver-destination)) :is(.text-slate-300,.text-slate-400,.text-gray-300,.text-gray-400){color:var(--theme-muted)}
 [data-levaz-theme="light"] #modalBox:is([data-theme-area="client"],:has(.pix-card),:has(.driver-destination)) :is(.border-slate-700,.border-slate-600,.border-gray-700){border-color:var(--theme-border)}
+
+/* Etapa 3A — controles do mapa; geometria preservada */
+[data-levaz-theme="light"] :is(#driverBottomNav,#clientBottomNav,#driverNavigationPanel,#driverDestinationButton,#gpsFollowButton,#driverStopNavButton){background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
+[data-levaz-theme="light"] #driverStopNavButton{color:var(--theme-danger)}
+[data-levaz-theme="light"] #driverDestinationButton{color:var(--theme-accent)}
+[data-levaz-theme="light"] #driverNavigationPanel :is(.nav-destination strong,.nav-client,.nav-address,[data-nav-distance],[data-nav-arrival],.nav-arrival-label){color:var(--theme-text)}
+[data-levaz-theme="light"] #driverNavigationPanel .nav-order-chips>span{color:var(--theme-accent)}
+[data-levaz-theme="light"] #driverNavigationPanel [data-nav-time]{color:var(--theme-success)}
+[data-levaz-theme="light"] #driverNavigationPanel .nav-whatsapp[aria-disabled=true]{background:var(--theme-raised);color:var(--theme-muted);border-color:var(--theme-border)}
+[data-levaz-theme="light"] :is(#driverBottomNav,#clientBottomNav) .nav-item-btn{color:var(--theme-muted)}
+[data-levaz-theme="light"] :is(#driverBottomNav,#clientBottomNav) .nav-item-btn:is(.active,.has-accepted-orders,[aria-current=page]){color:var(--theme-accent)}
