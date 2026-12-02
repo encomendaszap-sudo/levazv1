@@ -23,3 +23,5 @@ Preferência local: light/dark/system; seguir mudanças do sistema somente em sy
 2026-12-01 — v1.0.237: etapa 2B, perfil e edição, ganhos, lista e seleção múltipla de pedidos do motorista, menu e veículos adaptados por CSS temático. Formulários de cliente, acompanhamento, administração e mapa pendentes. Sem teste visual ou de publicação.
 
 2026-12-01 — v1.0.238: etapa 2C, escopo de tema para fluxo de pedido, lista do cliente e acompanhamento; tokens aplicados a campos, cartões, painel de rastreio e componentes administrativos. Revisão de classes utilitárias, Pix, demais diálogos e contraste ainda pendente. Mapa/GPS não alterados. Sem teste visual.
+
+2026-12-01 — v1.0.239: etapa 2D, estilos Pix, busca de destinos, campos de endereço, filtros e utilitários neutros em áreas migradas. Revisão residual de classes e contraste depende de teste visual; etapa 3 (mapa/GPS) próxima. Sem mudanças funcionais ou validação de publicação.
