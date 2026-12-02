@@ -281,3 +281,8 @@ body:has(#modalOverlay.levaz-fullscreen:not(.hidden) #modalBox[data-theme-area="
 #modalBox[data-theme-area="client"] .address-input-line input{font-size:16px;line-height:20px;padding:0 2px}
 #modalBox[data-theme-area="client"] .address-input-line button{width:34px;height:32px;min-height:32px;border-radius:7px}
 #modalBox[data-theme-area="client"] .levaz-address-dot{width:23px;height:23px;font-size:10px}
+
+#roleShell .admin-registry-form{display:grid;gap:10px}
+#roleShell .admin-price-row{display:grid;grid-template-columns:36px minmax(0,1fr) 100px;align-items:center;gap:8px}
+#roleShell .admin-price-row small{display:block;color:var(--theme-muted);font-size:11px}
+#roleShell .admin-price-row input{width:100%;min-width:0;padding:9px 6px;border:1px solid var(--theme-border);border-radius:8px;background:var(--theme-raised);color:var(--theme-text);font-size:16px;text-align:right}
