@@ -171,3 +171,8 @@
 [data-levaz-theme="light"] #gpsFollowButton svg{color:var(--theme-accent)}
 [data-levaz-theme="light"] #driverNavigationPanel :is(.nav-stats,.nav-order-actions){border-color:var(--theme-border)}
 [data-levaz-theme="light"] #driverNavigationPanel :is(.nav-stats small,[data-nav-status]){color:var(--theme-muted)}
+
+/* Etapa 3B — legenda de acompanhamento nos dois temas */
+.tracking-map-caption{color:var(--theme-text);flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:4px}
+.tracking-map-caption>*{background:var(--theme-surface);color:var(--theme-text);border:1px solid var(--theme-border)}
+.tracking-map-caption a{text-decoration:underline}
