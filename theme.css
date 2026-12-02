@@ -286,3 +286,12 @@ body:has(#modalOverlay.levaz-fullscreen:not(.hidden) #modalBox[data-theme-area="
 #roleShell .admin-price-row{display:grid;grid-template-columns:36px minmax(0,1fr) 100px;align-items:center;gap:8px}
 #roleShell .admin-price-row small{display:block;color:var(--theme-muted);font-size:11px}
 #roleShell .admin-price-row input{width:100%;min-width:0;padding:9px 6px;border:1px solid var(--theme-border);border-radius:8px;background:var(--theme-raised);color:var(--theme-text);font-size:16px;text-align:right}
+
+#roleShell .pricing-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:8px 0}
+#roleShell .pricing-tabs button{padding:10px 4px;font-size:12px;background:var(--theme-surface);color:var(--theme-text);border:1px solid var(--theme-border);border-radius:8px}
+#roleShell .pricing-tabs button[aria-pressed=true]{background:#0369a1;color:white;border-color:#0369a1}
+#roleShell .pricing-form{display:grid;gap:10px}
+#roleShell .pricing-form label{display:grid;gap:4px;font-size:13px;color:var(--theme-text)}
+#roleShell .pricing-form :is(input,select){width:100%;min-width:0;padding:9px;border:1px solid var(--theme-border);border-radius:8px;background:var(--theme-raised);color:var(--theme-text);font-size:16px}
+#roleShell .pricing-line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--theme-border);font-size:13px}
+#roleShell .pricing-total{font-size:16px;color:var(--theme-accent);border:0}
