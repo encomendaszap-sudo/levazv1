@@ -14,3 +14,20 @@
  --theme-success:#047857;--theme-warning:#92400e;--theme-danger:#b91c1c;
  --theme-map-style:light_all;
 }
+
+/* Etapa 2A — acesso e estruturas comuns; somente modo claro */
+[data-levaz-theme="light"]{color-scheme:light;--levaz-color-bg:var(--theme-bg);--levaz-color-text:var(--theme-text);--levaz-color-muted:var(--theme-muted);--levaz-surface-glass:var(--theme-surface);--levaz-surface-hover:#e2e8f0;--levaz-color-scroll:var(--theme-border)}
+[data-levaz-theme="light"] #roleShell{background:var(--theme-bg);color:var(--theme-text)}
+[data-levaz-theme="light"] #roleShell :is(p,small),[data-levaz-theme="light"] #quickSettings strong{color:var(--theme-muted)}
+[data-levaz-theme="light"] #roleShell :is(.role-card,.driver-info),[data-levaz-theme="light"] #roleShell button:not(.role-primary){background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
+[data-levaz-theme="light"] #roleShell button[data-role], [data-levaz-theme="light"] #roleShell button[data-module]{background:var(--theme-surface);border-color:var(--theme-border);color:var(--theme-text)}
+[data-levaz-theme="light"] #roleShell .role-tile-icon{background:#e0f2fe;color:#075985}
+[data-levaz-theme="light"] #roleShell button.role-primary{background:#0369a1;color:white}
+[data-levaz-theme="light"] #roleShell .driver-vehicles button[aria-pressed=true]{background:#d1fae5;border-color:#047857;color:#065f46}
+[data-levaz-theme="light"] #roleShell .driver-slide-label{color:white}
+[data-levaz-theme="light"] #quickSettings{background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border);box-shadow:0 8px 24px #0f172a26}
+[data-levaz-theme="light"] #quickSettings button{background:var(--theme-raised);color:var(--theme-text)}
+[data-levaz-theme="light"] #quickSettings button[data-quick="offline"]{color:var(--theme-danger)}
+[data-levaz-theme="light"] #modalOverlay:has(.theme-settings) #modalBox{background:var(--theme-surface);border-color:var(--theme-border);color:var(--theme-text)}
+[data-levaz-theme="light"] #modalBox:has(.theme-settings) #modalHeading{color:var(--theme-text)}
+[data-levaz-theme="light"] #modalBox:has(.theme-settings) .rpg-btn-dark{background:var(--theme-raised);color:var(--theme-text);border-color:var(--theme-border)}
