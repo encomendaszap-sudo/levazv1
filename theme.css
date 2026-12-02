@@ -31,3 +31,34 @@
 [data-levaz-theme="light"] #modalOverlay:has(.theme-settings) #modalBox{background:var(--theme-surface);border-color:var(--theme-border);color:var(--theme-text)}
 [data-levaz-theme="light"] #modalBox:has(.theme-settings) #modalHeading{color:var(--theme-text)}
 [data-levaz-theme="light"] #modalBox:has(.theme-settings) .rpg-btn-dark{background:var(--theme-raised);color:var(--theme-text);border-color:var(--theme-border)}
+
+/* Etapa 2B — perfil, ganhos, pedidos do motorista e menu */
+[data-levaz-theme="light"] #modalOverlay #modalBox:has(:is(.social-profile,.social-edit,.earnings-page,#driverOrdersView,.driver-panel)){background:var(--theme-bg);color:var(--theme-text);border-color:var(--theme-border)}
+[data-levaz-theme="light"] #modalBox:has(:is(.social-profile,.social-edit,.earnings-page,#driverOrdersView,.driver-panel)) #modalHeading{color:var(--theme-text)}
+[data-levaz-theme="light"] #modalBox:has(:is(.social-profile,.social-edit,.earnings-page,#driverOrdersView,.driver-panel)) .rpg-btn-dark{background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
+[data-levaz-theme="light"] :is(.social-profile,.social-edit,.earnings-page,.driver-panel,#driverOrdersView){color:var(--theme-text)}
+[data-levaz-theme="light"] :is(.social-role,.social-bio,.social-stats small,.earnings-total small,.earnings-total span,.earnings-stats small,.earnings-item small,.earnings-note,.driver-order-item small){color:var(--theme-muted)}
+[data-levaz-theme="light"] :is(.social-section,.social-stats,.earnings-stats div,.driver-order-item,.order-selection-bar){background:var(--theme-surface);border-color:var(--theme-border);color:var(--theme-text)}
+[data-levaz-theme="light"] .social-avatar{border-color:var(--theme-bg);background:var(--theme-raised)}
+[data-levaz-theme="light"] .social-edit :is(input,textarea){background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
+[data-levaz-theme="light"] .social-edit button[data-profile-back]{background:var(--theme-raised);color:var(--theme-text);border:1px solid var(--theme-border)}
+[data-levaz-theme="light"] .driver-panel h2{color:var(--theme-text)}
+[data-levaz-theme="light"] .driver-panel button{background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
+[data-levaz-theme="light"] .driver-panel .driver-offline-action{background:#fee2e2;color:var(--theme-danger);border-color:#fca5a5}
+[data-levaz-theme="light"] :is(.driver-panel,#roleShell) .driver-vehicles button[data-driver-vehicle][aria-pressed=true]{background:#d1fae5;color:#065f46;border-color:#047857}
+[data-levaz-theme="light"] .driver-vehicles button[data-driver-vehicle][aria-pressed=true] svg{color:#047857}
+[data-levaz-theme="light"] :is(.earnings-week button,.earnings-item-icon,.earnings-bar-track){background:#e2e8f0;color:var(--theme-text)}
+[data-levaz-theme="light"] :is(.earnings-chart,.earnings-item){border-color:var(--theme-border)}
+[data-levaz-theme="light"] .earnings-chart button{color:var(--theme-muted)}
+[data-levaz-theme="light"] .earnings-chart button[aria-pressed=true] small,.earnings-item b{color:var(--theme-success)}
+[data-levaz-theme="light"] .earnings-all{color:var(--theme-accent)}
+[data-levaz-theme="light"] #driverOrdersView .driver-orders-tabs button{background:var(--theme-surface);color:var(--theme-text);border:1px solid var(--theme-border)}
+[data-levaz-theme="light"] #driverOrdersView .driver-orders-tabs button.selected{background:#e0f2fe;color:#075985;border-color:#0284c7}
+[data-levaz-theme="light"] #driverOrdersView .driver-order-item.order-selected{background:#e0f2fe;border-color:#0284c7}
+[data-levaz-theme="light"] #driverOrdersView .offer-city{color:var(--theme-muted)}
+[data-levaz-theme="light"] .order-selection-head{color:var(--theme-text)}
+[data-levaz-theme="light"] .order-selection-bar button{background:var(--theme-raised);color:var(--theme-text)}
+[data-levaz-theme="light"] .order-selection-bar .selection-sheet-grip{background:transparent}
+[data-levaz-theme="light"] .selection-action[data-kind=transfer]{background:#e0f2fe;color:#075985}
+[data-levaz-theme="light"] .selection-action[data-kind=leave]{background:#fef3c7;color:#92400e}
+[data-levaz-theme="light"] .selection-action[data-kind=done]{background:#d1fae5;color:#065f46}
