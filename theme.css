@@ -233,3 +233,25 @@
 [data-levaz-theme="light"] #modalBox[data-theme-area="client"] .cargo-radio{border-color:#64748b}
 [data-levaz-theme="light"] #modalBox[data-theme-area="client"] .cargo-vehicle[aria-pressed=true] .cargo-radio{background:#0369a1;color:white;border-color:#0369a1}
 [data-levaz-theme="light"] #modalBox[data-theme-area="client"] .rpg-btn-cyan{color:white;background:#0369a1}
+
+/* Cliente — endereços compactos, ambos os temas */
+#modalOverlay.levaz-fullscreen #modalBox[data-theme-area="client"]:has(.levaz-address-route) #modalDragHeader{min-height:48px;padding:4px 12px;gap:8px}
+#modalBox[data-theme-area="client"]:has(.levaz-address-route) #modalHeading{font-size:15px;line-height:1.3}
+#modalBox[data-theme-area="client"]:has(.levaz-address-route) #modalHandle{display:none}
+#modalBox[data-theme-area="client"]:has(.levaz-address-route) #modalContent{padding:8px 12px;min-height:0}
+#modalBox[data-theme-area="client"] .levaz-address-route{display:grid;gap:6px}
+#modalBox[data-theme-area="client"] .levaz-address-row{gap:8px;align-items:center}
+#modalBox[data-theme-area="client"] .levaz-address-dot{width:25px;height:25px;font-size:11px;margin:0;flex:none}
+#modalBox[data-theme-area="client"] .levaz-address-field{padding:5px 8px;border-radius:10px}
+#modalBox[data-theme-area="client"] .levaz-address-field label{font-size:11px;line-height:14px}
+#modalBox[data-theme-area="client"] .address-input-line{gap:2px;min-height:34px}
+#modalBox[data-theme-area="client"] .address-input-line input{font-size:16px;line-height:22px;min-width:0}
+#modalBox[data-theme-area="client"] .address-input-line button{width:40px;height:40px;min-height:40px;box-shadow:none}
+#modalBox[data-theme-area="client"] .levaz-address-list h3{font-size:12px;margin:12px 0 4px}
+#modalBox[data-theme-area="client"] .levaz-address-list .levaz-compact-result{min-height:44px;padding:4px 0;gap:8px}
+#modalBox[data-theme-area="client"] .levaz-compact-result>span:first-child{width:32px;height:32px}
+#modalBox[data-theme-area="client"] .levaz-compact-result .text-sm{font-size:14px;line-height:19px}
+#modalBox[data-theme-area="client"] .levaz-compact-result .text-xs{font-size:11px;line-height:15px}
+#modalBox[data-theme-area="client"]:has(.levaz-address-route) #modalBottom{padding:8px 12px;flex-shrink:0}
+#modalBox[data-theme-area="client"]:has(.levaz-address-route) #modalBottom .rpg-btn{min-height:44px;padding:8px 12px;font-size:14px;box-shadow:none;border-radius:10px}
+body:has(#modalOverlay.levaz-fullscreen:not(.hidden) #modalBox[data-theme-area="client"]) :is(#roleSwitch,#quickSettings){visibility:hidden;pointer-events:none}
