@@ -1,0 +1,17 @@
+# LEVAZ.THEME — Plano de migração
+Base: v1.0.218. Início: 2026-12-01.
+Objetivo: modo claro padrão, escuro e automático, sem alterar regras de pedidos ou GPS.
+
+## Etapas
+- [x] Auditoria inicial: cores literais, 154 ocorrências de classes de cores Tailwind, tokens existentes, Canvas e tiles.
+- [ ] 1. Fundação: tokens semânticos, controlador de preferência persistente, integração inicial sem mudar a aparência de produção.
+- [ ] 2. Interface: login, cadastro, perfil, pedidos, ganhos, menus, diálogos, estados vazios e formulários; seletor de aparência.
+- [ ] 3. Mapa: tiles por tema, cache segregado, Canvas, marcadores, controles, rotas e GPS; preservar geometria e câmera.
+- [ ] 4. Validação: contraste WCAG AA, telas pequenas, ambos os temas, mudança instantânea, persistência, GPS, pedidos e navegação. Ativar claro como padrão após aprovação visual.
+
+## Guia para desenvolvedores e IAs
+Usar tokens semânticos em CSS e Canvas; evitar cores literais em superfícies e textos. Manter cores de marca e de operação separadas. Não usar inversão global de imagens ou mapas. Não modificar regras de negócio durante migração visual. Cada etapa deve ter commit isolado, versão quando publicada, teste e registro de pendências. Não marcar teste como concluído sem evidência.
+Paleta proposta: fundo claro #f1f5f9, superfície #ffffff, texto #0f172a, secundário #475569; fundo escuro #080f1e, superfície #1e293b, texto #f8fafc, secundário #94a3b8. Marca azul; coleta azul, entrega verde, troca âmbar. Validar contraste de texto sobre cores de operação.
+Preferência local: light/dark/system; seguir mudanças do sistema somente em system. Durante migração manter aparência escura existente até validação.
+## Registro
+2026-12-01: auditoria e plano registrados. Nenhuma validação visual em dispositivo realizada.
