@@ -1,0 +1,16 @@
+/* LEVAZ.THEME — tokens semânticos; integração incremental */
+:root,[data-levaz-theme="dark"]{
+ --theme-bg:#080f1e;--theme-surface:#1e293b;--theme-raised:#0f172a;
+ --theme-text:#f8fafc;--theme-muted:#94a3b8;--theme-border:#475569;
+ --theme-accent:#38bdf8;--theme-on-accent:#082f49;
+ --theme-success:#34d399;--theme-warning:#fbbf24;--theme-danger:#fca5a5;
+ --theme-pickup:#0284c7;--theme-delivery:#059669;--theme-exchange:#d97706;
+ --theme-map-style:dark_all;
+}
+[data-levaz-theme="light"]{
+ --theme-bg:#f1f5f9;--theme-surface:#ffffff;--theme-raised:#f8fafc;
+ --theme-text:#0f172a;--theme-muted:#475569;--theme-border:#cbd5e1;
+ --theme-accent:#0369a1;--theme-on-accent:#ffffff;
+ --theme-success:#047857;--theme-warning:#92400e;--theme-danger:#b91c1c;
+ --theme-map-style:light_all;
+}
