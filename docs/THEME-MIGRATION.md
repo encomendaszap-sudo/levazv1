@@ -19,3 +19,5 @@ Preferência local: light/dark/system; seguir mudanças do sistema somente em sy
 2026-12-01 — v1.0.235 (base encontrada v1.0.234): theme.css e theme.js integrados; seletor experimental em Configurações rápidas; painel usa tokens. Fundação implementada, teste em navegador pendente. Demais telas e mapa ainda não migrados.
 
 2026-12-01 — v1.0.236: etapa 2A, estilos claros para seleção de perfil, cartões de acesso, ativação do motorista, veículos, configurações rápidas e janela de aparência. Demais diálogos mantidos escuros até migração específica para evitar contraste incorreto. Testes visuais pendentes; mapa e regras operacionais intactos.
+
+2026-12-01 — v1.0.237: etapa 2B, perfil e edição, ganhos, lista e seleção múltipla de pedidos do motorista, menu e veículos adaptados por CSS temático. Formulários de cliente, acompanhamento, administração e mapa pendentes. Sem teste visual ou de publicação.
