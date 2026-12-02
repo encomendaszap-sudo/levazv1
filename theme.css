@@ -176,3 +176,38 @@
 .tracking-map-caption{color:var(--theme-text);flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:4px}
 .tracking-map-caption>*{background:var(--theme-surface);color:var(--theme-text);border:1px solid var(--theme-border)}
 .tracking-map-caption a{text-decoration:underline}
+
+/* Etapa 4 — auditoria de superfícies e cabeçalhos */
+[data-levaz-theme="light"] #modalOverlay #modalBox{background:var(--theme-bg);color:var(--theme-text);border-color:var(--theme-border)}
+[data-levaz-theme="light"] #modalOverlay #modalDragHeader{background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
+[data-levaz-theme="light"] #modalBox :is(#modalHeading,#modalEmoji){color:var(--theme-text)}
+[data-levaz-theme="light"] #modalOverlay #modalEmoji{background:var(--theme-raised)}
+[data-levaz-theme="light"] #modalHandle>span{background:#94a3b8}
+[data-levaz-theme="light"] #modalBox .rpg-btn-dark{background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
+[data-levaz-theme="light"] #driverEarningsBadge{background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
+[data-levaz-theme="light"] #driverEarningsBadge :is(.earnings-count,.earnings-currency){color:var(--theme-success);border-color:var(--theme-border)}
+[data-levaz-theme="light"] #driverOrdersView :is(.driver-orders-tabs,.driver-orders-footer){background:var(--theme-bg);border-color:var(--theme-border)}
+[data-levaz-theme="light"] #driverOrdersView .driver-order-copy>span{color:var(--theme-text)}
+[data-levaz-theme="light"] #driverOrdersView .driver-order-copy>.offer-city{color:var(--theme-accent)}
+[data-levaz-theme="light"] #driverBottomNav .driver-order-counts{background:var(--theme-surface);border-color:var(--theme-border)}
+[data-levaz-theme="light"] #modalContent .lz-stage{--accent:#475569;--card:#f1f5f9}
+[data-levaz-theme="light"] #modalContent .lz-stage:is(.stage-complete,.stage-final){--accent:#166534;--card:#dcfce7}
+[data-levaz-theme="light"] #modalContent .lz-stage.stage-moving{--accent:#075985;--card:#e0f2fe}
+[data-levaz-theme="light"] #modalContent .lz-stage:is(.stage-collected,.stage-pickup){--accent:#6d28d9;--card:#ede9fe}
+[data-levaz-theme="light"] #modalContent .lz-stage:is(.stage-assigned,.stage-waiting){--accent:#155e75;--card:#cffafe}
+[data-levaz-theme="light"] #modalContent .lz-stage:is(.stage-approved,.stage-approval){--accent:#854d0e;--card:#fef9c3}
+[data-levaz-theme="light"] #modalContent .lz-stage.stage-payment{--accent:#9a3412;--card:#ffedd5}
+[data-levaz-theme="light"] #modalContent .lz-stage:is(.stage-return,.stage-interrupted){--accent:#9f1239;--card:#ffe4e6}
+[data-levaz-theme="light"] #modalContent .lz-order-card{color:var(--theme-text)}
+[data-levaz-theme="light"] #modalContent .lz-chip{background:#fff!important;color:#334155}
+[data-levaz-theme="light"] #modalContent .lz-chip.lz-paid{color:#166534}
+[data-levaz-theme="light"] #modalContent .lz-chip.lz-pending{color:#9a3412}
+[data-levaz-theme="light"] #modalContent :is(.levaz-address-dot,.address-input-line .address-search){background:var(--theme-raised)}
+[data-levaz-theme="light"] .tracking-layout .tracking-preview{background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
+[data-levaz-theme="light"] .driver-release-body{background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
+[data-levaz-theme="light"] .driver-release-body p{color:var(--theme-muted)}
+[data-levaz-theme="light"] .driver-release-body :is(.release-reason,textarea){background:var(--theme-raised);color:var(--theme-text);border-color:var(--theme-border)}
+[data-levaz-theme="light"] .driver-release-body .release-reason[aria-pressed=true]{background:#fee2e2;color:#991b1b;border-color:#dc2626}
+[data-levaz-theme="light"] .driver-release-actions button:not([data-confirm]){background:var(--theme-raised);color:var(--theme-text)}
+[data-levaz-theme="light"] .accepted-release{color:#b91c1c}
+[data-levaz-theme="light"] #offerMetrics>div strong{color:var(--theme-accent)}
