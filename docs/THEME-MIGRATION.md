@@ -27,3 +27,5 @@ Preferência local: light/dark/system; seguir mudanças do sistema somente em sy
 2026-12-01 — v1.0.239: etapa 2D, estilos Pix, busca de destinos, campos de endereço, filtros e utilitários neutros em áreas migradas. Revisão residual de classes e contraste depende de teste visual; etapa 3 (mapa/GPS) próxima. Sem mudanças funcionais ou validação de publicação.
 
 2026-12-01 — v1.0.240: etapa 3A, CARTO light_all/dark_all por tema, fallback OSM, cache de tiles e buffer segregados, paleta de fundo e rota de navegação, controles e painel inferior claros. Geometria e câmera preservadas. Revisar atribuição, marcadores, ofertas, contraste e disponibilidade de tiles em teste real.
+
+2026-12-01 — Correção de publicação: workflow Pages inclui theme.css e theme.js no artefato e nos gatilhos de push. Commit 71be527. Validação do deploy e teste visual pendentes.
