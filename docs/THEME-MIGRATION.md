@@ -31,3 +31,5 @@ Preferência local: light/dark/system; seguir mudanças do sistema somente em sy
 2026-12-01 — Correção de publicação: workflow Pages inclui theme.css e theme.js no artefato e nos gatilhos de push. Commit 71be527. Validação do deploy e teste visual pendentes.
 
 2026-12-01 — Etapa 3B parcial: ofertas pendentes/aceitas, contagem regressiva, marcadores DOM individuais/agrupados e rótulos/rota de oferta Canvas adaptados ao claro. Commits f970089 e 70f9729. Sem alteração de câmera, GPS ou regras de negócio. Versão permanece 1.0.240; atribuição, demais desenhos Canvas e validação visual/publicação pendentes.
+
+2026-12-01 — v1.0.241: etapa 3B adicional, rota geral e indicador de velocidade/qualidade GPS com paleta clara, créditos OSM/CARTO e HUD. Commits 820204a e 511e0c3. Sem mudança de geometria. Restam revisão de desenhos de lojas e mapa de acompanhamento, validação de sobreposição dos créditos e testes reais de publicação/contraste.
