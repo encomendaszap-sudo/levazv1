@@ -52,7 +52,7 @@ jobs:
           cp base-source/index.html base-source/theme.css base-source/theme.js _site/base/
           cp -R base-source/componentes _site/base/componentes
           cp -R base-source/paginas _site/base/paginas
-          test -s _site/base/componentes/paginas.jsx
+          for component in paginas janelas icones botoes cards cabecalhos menus listas tema; do test -s "_site/base/componentes/$component.jsx" || exit 1; done
           for page in acesso vendas expedicao deposito entregador administracao mobilidade configuracoes; do test -s "_site/base/paginas/$page.jsx" || exit 1; done
           test -s _site/base/index.html
           grep -F 'Base · Versão' _site/base/paginas/acesso.jsx
