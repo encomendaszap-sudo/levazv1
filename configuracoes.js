@@ -2,7 +2,7 @@
 window.DotasConfig = Object.freeze({
   "name": "Dotas Sistema Base",
   "subtitle": "Plataforma modular",
-  "version": "1.0.354",
+  "version": "1.0.355",
   "storageNamespace": "dotas.base",
   "defaultTheme": "light",
   "profiles": [
@@ -32,7 +32,7 @@ window.DotasConfig = Object.freeze({
     "mode": "demo",
     "enforced": false
   },
-  "phase": "development",
+  "phase": window.DotasEnvironment?.phase === "development" ? "development" : "production",
   "publicPages": [
     {
       "id": "home",
