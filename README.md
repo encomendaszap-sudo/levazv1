@@ -1,4 +1,4 @@
-# Eletro Silvânia
+# Dotas Sistema Base
 
 Base de interface para novos projetos. Inclui seletor de perfis demonstrativo, navegação, painel de Administração, Configurações e janelas reutilizáveis.
 
