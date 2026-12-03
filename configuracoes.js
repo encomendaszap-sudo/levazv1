@@ -2,7 +2,7 @@
 window.DotasConfig = Object.freeze({
   "name": "Dotas Sistema Base",
   "subtitle": "Plataforma modular",
-  "version": "1.0.353",
+  "version": "1.0.354",
   "storageNamespace": "dotas.base",
   "defaultTheme": "light",
   "profiles": [
@@ -31,5 +31,28 @@ window.DotasConfig = Object.freeze({
   "authentication": {
     "mode": "demo",
     "enforced": false
-  }
+  },
+  "phase": "development",
+  "publicPages": [
+    {
+      "id": "home",
+      "title": "Home",
+      "icon": "box"
+    },
+    {
+      "id": "landing",
+      "title": "Landing page",
+      "icon": "screen"
+    },
+    {
+      "id": "login",
+      "title": "Login",
+      "icon": "users"
+    },
+    {
+      "id": "cadastro",
+      "title": "Cadastro",
+      "icon": "users"
+    }
+  ]
 });
