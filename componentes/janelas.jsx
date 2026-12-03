@@ -26,11 +26,11 @@ import {createRoot} from 'react-dom/client';
       }
     };
 
-const config=JSON.parse(document.getElementById('app-config').textContent);
+const config=window.DotasConfig;
 const shell=document.getElementById('roleShell');
 const dialog=document.getElementById('app-dialog');
 const windowHost=document.getElementById('window-host');
-const theme=window.LevaZTheme;
+const theme=window.DotasTheme;
 let trigger,currentWindow,drag;
 const themeOptions=window.BaseThemeOptions || [{value:'light',label:'Claro',icon:'sun'},{value:'dark',label:'Escuro',icon:'moon'},{value:'system',label:'Automático',icon:'screen'}];
       function windowModel(name) {
