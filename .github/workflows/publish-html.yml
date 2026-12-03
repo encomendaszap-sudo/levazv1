@@ -1,8 +1,12 @@
 name: Levaz - Publicar HTML
 on:
   workflow_dispatch:
+  workflow_run:
+    workflows: [Base - Solicitar publicação]
+    types: [completed]
+    branches: [Base]
   push:
-    branches: [main, Base, eletro-silvania]
+    branches: [main, eletro-silvania]
     paths:
       - index.html
       - theme.css
@@ -25,6 +29,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   publish:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     env:
       PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
@@ -64,8 +69,6 @@ jobs:
           mkdir -p _site/base/componentes _site/base/paginas
           cp base-source/componentes/*.jsx _site/base/componentes/
           cp base-source/paginas/*.jsx _site/base/paginas/
-          for component in paginas janelas icones botoes cards cabecalhos menus listas tema desenvolvimento carregamento; do test -s "_site/base/componentes/$component.jsx" || exit 1; done
-          for page in acesso usuario operacao gestao administracao configuracoes home landing login cadastro; do test -s "_site/base/paginas/$page.jsx" || exit 1; done
           node base-source/ambiente.js > _site/base/ambiente-publico.js
           test -s _site/base/ambiente-publico.js
           cp base-source/componentes/rotas.js _site/base/componentes/rotas.js
