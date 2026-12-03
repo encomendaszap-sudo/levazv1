@@ -53,10 +53,11 @@ jobs:
           test -s _site/eletro-silvania/index.html
           mkdir -p _site/base
           cp base-source/index.html base-source/theme.css base-source/theme.js base-source/configuracoes.js base-source/manifest.webmanifest base-source/icone.svg _site/base/
-          cp -R base-source/componentes _site/base/componentes
-          cp -R base-source/paginas _site/base/paginas
-          for component in paginas janelas icones botoes cards cabecalhos menus listas tema; do test -s "_site/base/componentes/$component.jsx" || exit 1; done
-          for page in acesso usuario operacao gestao administracao configuracoes; do test -s "_site/base/paginas/$page.jsx" || exit 1; done
+          mkdir -p _site/base/componentes _site/base/paginas
+          cp base-source/componentes/*.jsx _site/base/componentes/
+          cp base-source/paginas/*.jsx _site/base/paginas/
+          for component in paginas janelas icones botoes cards cabecalhos menus listas tema desenvolvimento; do test -s "_site/base/componentes/$component.jsx" || exit 1; done
+          for page in acesso usuario operacao gestao administracao configuracoes home landing login cadastro; do test -s "_site/base/paginas/$page.jsx" || exit 1; done
           test -s _site/base/index.html
           grep -F 'Dotas Sistema Base · Versão' _site/base/paginas/acesso.jsx
           touch _site/.nojekyll
