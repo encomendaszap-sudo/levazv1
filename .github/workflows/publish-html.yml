@@ -66,6 +66,8 @@ jobs:
           cp base-source/paginas/*.jsx _site/base/paginas/
           node base-source/ambiente.js > _site/base/ambiente-publico.js
           test -s _site/base/ambiente-publico.js
+          cat _site/base/ambiente-publico.js
+          sed -i "s|ambiente-publico.js?v=[^\"]*|ambiente-publico.js?v=$(git -C base-source rev-parse HEAD)|" _site/base/index.html
           cp base-source/componentes/rotas.js _site/base/componentes/rotas.js
           node --check _site/base/componentes/rotas.js
           test -s _site/base/componentes/carregamento.jsx
