@@ -1,5 +1,5 @@
 import React from 'react';
-const config = JSON.parse(document.getElementById('app-config').textContent);
+const config = window.DotasConfig;
 const profileRoute = item => '#perfil/' + encodeURIComponent(item.id);
     function ProfilePage({item}) {
 const {Intro, Tiles, Toolbar} = window.BasePageUI;
