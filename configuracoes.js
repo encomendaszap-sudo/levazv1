@@ -19,7 +19,7 @@ window.DotasPreview = Object.freeze({
 window.DotasConfig = Object.freeze({
   "name": "Dotas Sistema Base",
   "subtitle": "Plataforma modular",
-  "version": "1.0.372",
+  "version": "1.0.373",
   "storageNamespace": "dotas.base",
   "defaultTheme": "light",
   "profiles": [
