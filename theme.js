@@ -1,9 +1,9 @@
 /* LEVAZ.THEME — independente das regras de negócio */
 (function(){
  'use strict';
- const key='levaz.theme.preference.v1',valid=['light','dark','system'];
+ const key='eletro-silvania.theme.preference.v1',valid=['light','dark','system'];
  const media=window.matchMedia('(prefers-color-scheme: dark)');
- let preference='dark';
+ let preference='light';
  try{const saved=localStorage.getItem(key);if(valid.includes(saved))preference=saved;}catch(_){}
  const resolved=()=>preference==='system'?(media.matches?'dark':'light'):preference;
  function apply(){
