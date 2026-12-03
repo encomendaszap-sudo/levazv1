@@ -27,8 +27,11 @@ Plataforma modular de interface reutilizável. Versão definida em `configuracoe
 
 O roteador está em `componentes/paginas.jsx`. Novas páginas devem ser registradas no carregamento HTML e no registro BasePageComponents; novos perfis são definidos em configuracoes.js. Janelas são geridas em componentes/janelas.jsx.
 
+## Ambiente
+`.env` contém exclusivamente APP_ENV=development (configuração pública, nunca inserir segredos nesse arquivo versionado). APP_ENV do processo tem precedência. `ambiente.js` gera somente a fase pública; GitHub Pages gera ambiente-publico.js durante publicação e server.js serve a configuração localmente. Em production, entrada login demonstrativo e rotas privadas bloqueadas na interface; não há autenticação real. Não liberar produção real.
+
 ## Desenvolvimento
-O botão flutuante global em `componentes/desenvolvimento.jsx` permite arrastar, navegar pelas páginas públicas e perfis demonstrativos privados, recarregar e restaurar posição. A fase atual é `development`. Login e cadastro são páginas reservadas, sem coleta de dados. Produção não está implementada; ocultar o botão não protege rotas.
+O botão flutuante global em `componentes/desenvolvimento.jsx` permite arrastar, navegar pelas páginas públicas e perfis demonstrativos privados, recarregar e restaurar posição. A fase atual é `development`; a Home apresenta versão, arquitetura, contagens e estado da autenticação. Login e cadastro são páginas reservadas, sem coleta de dados. Produção não está implementada; ocultar o botão não protege rotas.
 
 ## Autenticação
 A seleção de perfis é demonstrativa, sem credenciais, sessão autenticada ou autorização real. Não usar como controle de acesso a dados privados.
