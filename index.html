@@ -10,7 +10,7 @@
       "project": "Levaz",
       "architecture": "single-file",
       "schemaVersion": 1,
-      "runtime": "Vanilla JS; RotaApp closure; Canvas 2D",
+      "runtime": "JavaScript; RotaApp; Canvas 2D; janelas em React com Babel Standalone",
       "rules": [
         "Localize o módulo pelo ID BEGIN/END antes de editar.",
         "Preserve a ordem CSS, IDs DOM e API pública RotaApp.",
@@ -22,6 +22,8 @@
       "dependencies": {
         "external": [
           "Tailwind CDN",
+          "React e React DOM (ESM)",
+          "Babel Standalone",
           "Google Fonts",
           "OSM/CARTO",
           "Google Places",
@@ -166,6 +168,11 @@
             "modalContent",
             "modalBottom"
           ]
+        },
+        {
+          "id": "JSX.WINDOWS",
+          "dependencies": ["HTML.MODAL", "JS.MODAL"],
+          "notes": "Componentes React compilados pelo Babel no navegador. O HTML original atende às aberturas feitas antes do carregamento do React."
         },
         {
           "id": "HTML.STORE_PROFILE",
@@ -1179,8 +1186,9 @@
         }
       ],
       "release": {
-        "version": "1.0.346",
+        "version": "1.0.347",
         "changes": [
+          "Janelas em React com JSX compilado no navegador pelo Babel Standalone",
           "Adição de marcadores por toque individual com confirmação e recálculo do trajeto",
           "Seleção múltipla de marcadores para remoção do trajeto e recálculo pelo mesmo botão",
           "Montagem manual com múltiplos riscos, movimentação do mapa e geração explícita pelo botão Criar, preservando a ordem desenhada",
@@ -1721,6 +1729,16 @@
       }
     }
   </script>
+  <script type="importmap">
+    {
+      "imports": {
+        "react": "https://esm.sh/react@19.2.0",
+        "react-dom": "https://esm.sh/react-dom@19.2.0?external=react",
+        "react-dom/client": "https://esm.sh/react-dom@19.2.0/client?external=react"
+      }
+    }
+  </script>
+  <script defer src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.28.5/babel.min.js"></script>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1987,6 +2005,7 @@
       animation: modalFloatUp 105ms cubic-bezier(.16,1,.3,1) both;
     }
 
+    body:has(#roleShell:not([hidden])) #modalOverlay { z-index: 100000 !important; }
     /* LEVAZ MODULE: CSS.MODAL | END */
     /* LEVAZ MODULE: CSS.STORE_PROFILE | BEGIN */
     @keyframes storeProfileIn {
@@ -2783,7 +2802,7 @@ html[data-levaz-theme="dark"] #nearbyRouteChips{--chip-bg:rgba(23,35,52,.89);--c
   <!-- LEVAZ MODULE: HTML.MODAL | BEGIN -->
   <!-- MODAL REUTILIZÁVEL COM GESTO DE ARRASTAR PARA BAIXO -->
   <div id="modalOverlay" class="hidden fixed inset-0 z-50 bg-slate-950/65 backdrop-blur-sm flex items-end justify-center p-2 pb-[calc(10px+env(safe-area-inset-bottom,6px))]">
-    <div id="modalBox" class="w-full max-w-md bg-slate-900/88 backdrop-blur-xl border border-slate-400/25 rounded-3xl max-h-[82dvh] flex flex-col overflow-hidden shadow-2xl transition-transform duration-150">
+    <div id="modalBox" role="dialog" aria-modal="true" aria-labelledby="modalHeading" class="w-full max-w-md bg-slate-900/88 backdrop-blur-xl border border-slate-400/25 rounded-3xl max-h-[82dvh] flex flex-col overflow-hidden shadow-2xl transition-transform duration-150">
       <div id="modalHandle" class="pt-3 pb-3 flex justify-center cursor-grab active:cursor-grabbing touch-none shrink-0">
         <span class="w-11 h-1.5 rounded-full bg-slate-600"></span>
       </div>
@@ -3168,6 +3187,270 @@ html[data-levaz-theme="dark"] #nearbyRouteChips{--chip-bg:rgba(23,35,52,.89);--c
   <template id="tpl-store-favorite-icon"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="{{slot0}}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><use href="#levaz-icon-star"></use></svg></template>
   <!-- LEVAZ MODULE: HTML.TEMPLATE.STORE_FAVORITE_ICON | END -->
 
+  <!-- LEVAZ MODULE: JSX.WINDOWS | BEGIN -->
+  <script type="text/babel" data-type="module" data-presets="react">
+    import React from 'react';
+    import { flushSync } from 'react-dom';
+    import { createRoot } from 'react-dom/client';
+
+    function Icon({ name, className = 'w-4 h-4' }) {
+      return <svg className={className} viewBox="0 0 24 24" fill="none"
+        stroke="currentColor" strokeWidth="2" strokeLinecap="round"
+        strokeLinejoin="round" aria-hidden="true">
+        <use href={'#levaz-icon-' + name} />
+      </svg>;
+    }
+
+    // Some screens opened in a window still own their body and its event handlers.
+    function WindowRegion({ html, children, ...attributes }) {
+      if (html !== undefined) return <div {...attributes} dangerouslySetInnerHTML={{ __html: html }} />;
+      return <div {...attributes}>{children}</div>;
+    }
+
+    function ModalWindow({ model, onClose, onFilter, onBack }) {
+      const { title, icon, body, footer, filters, backLabel, hasBack, content } = model;
+      const control = { width: 44, height: 44, alignItems: 'center', justifyContent: 'center' };
+      return <div id="modalBox" role="dialog" aria-modal="true" aria-labelledby="modalHeading"
+        className="w-full max-w-md bg-slate-900/88 backdrop-blur-xl border border-slate-400/25 rounded-3xl max-h-[82dvh] flex flex-col overflow-hidden shadow-2xl transition-transform duration-150">
+        <div id="modalHandle" className="pt-3 pb-3 flex justify-center cursor-grab active:cursor-grabbing touch-none shrink-0">
+          <span className="w-11 h-1.5 rounded-full bg-slate-600" />
+        </div>
+        <div id="modalDragHeader" className="px-4 pb-3 pt-1 flex items-center justify-between gap-2 shrink-0 touch-none select-none">
+          <div className="flex items-center gap-2 min-w-0">
+            <button id="modalBackButton" type="button" hidden={!hasBack} aria-label={backLabel}
+              title={backLabel} onClick={onBack} className="rpg-btn rpg-btn-dark shrink-0"
+              style={{ ...control, display: hasBack ? 'inline-flex' : 'none' }}>
+              <Icon name="back" className="w-5 h-5" />
+            </button>
+            <span id="modalEmoji" className="text-slate-300 shrink-0">
+              <Icon name={icon} className="w-4 h-4 text-sky-400" />
+            </span>
+            <h2 id="modalHeading" className="text-[15px] font-bold text-white truncate">{title}</h2>
+          </div>
+          <div id="modalFilterHost" hidden={!filters} style={{ position: 'relative', marginLeft: 'auto' }}>
+            <button id="modalFilterButton" type="button" aria-label="Filtrar pedidos" aria-expanded="false"
+              className="rpg-btn rpg-btn-dark" style={{ ...control, display: 'grid', placeItems: 'center' }}
+              onClick={onFilter}>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+                <path d="M4 6h16M7 12h10M10 18h4" />
+              </svg>
+            </button>
+            <WindowRegion id="modalFilterMenu" hidden html={filters} />
+          </div>
+          <button type="button" onClick={onClose} aria-label="Fechar janela"
+            className="rpg-btn rpg-btn-dark px-2.5 py-1.5 text-xs shrink-0 inline-flex items-center justify-center">
+            <Icon name="close" className="w-3.5 h-3.5" />
+          </button>
+        </div>
+        <WindowRegion id="modalContent" className="px-4 pb-4 overscroll-contain overflow-y-auto custom-scroll space-y-3 flex-1"
+          html={content ? undefined : body}>
+          {content && React.createElement(contentTypes[content.name], { key: model.revision, ...content.props })}
+        </WindowRegion>
+        <WindowRegion id="modalBottom" className={'px-4 py-3 bg-slate-950/70 shrink-0' + (footer ? '' : ' hidden')}
+          html={footer} />
+      </div>;
+    }
+
+    function QuickSettingsWindow({ actions, onSelect }) {
+      return <>
+        <strong>Configurações rápidas</strong>
+        {actions.map(({ key, label, icon }) =>
+          <button type="button" key={key} data-quick={key} onClick={() => onSelect(key)}>
+            {icon && <><Icon name={icon} />{' '}</>}{label}
+          </button>
+        )}
+      </>;
+    }
+
+    function VersionWindow({ version, changes }) {
+      return <div id="levazReleaseInfo" className="space-y-2 text-sm text-slate-200">
+        <p className="text-xl font-bold text-sky-300">v{version}</p>
+        {changes.map((change, index) => <p key={index}>• {change}</p>)}
+        <p className="text-xs text-slate-400">Versão do HTML carregado neste navegador.</p>
+      </div>;
+    }
+
+    function ThemeWindow({ theme, options }) {
+      const [preference, setPreference] = React.useState(() => theme.getPreference());
+      return <section className="theme-settings">
+        <p>Modo claro em desenvolvimento. Algumas telas ainda permanecem escuras.</p>
+        <div role="group" aria-label="Tema do aplicativo">
+          {options.map(([value, label]) =>
+            <button type="button" key={value} data-theme-choice={value} aria-pressed={preference === value}
+              onClick={() => { theme.set(value); setPreference(theme.getPreference()); }}>
+              {label}
+            </button>
+          )}
+        </div>
+      </section>;
+    }
+
+    function DriverMenuWindow({ actions }) {
+      return <div className="driver-panel">
+        {actions.map(({ label, onClick, className }) =>
+          <button type="button" key={label} className={className} onClick={onClick}>{label}</button>
+        )}
+      </div>;
+    }
+
+    function PickupCameraWindow() {
+      return <>
+        <header>
+          <strong>Comprovação de coleta</strong>
+          <button type="button" data-flash="" disabled aria-label="Ligar flash" aria-pressed="false" title="Flash indisponível">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+              <path d="m13 2-9 12h7l-1 8 10-12h-7z" />
+            </svg>
+          </button>
+          <button type="button" data-close="">Cancelar</button>
+        </header>
+        <div className="pickup-camera-thumbs" />
+        <div className="pickup-camera-view">
+          <video autoPlay playsInline muted />
+          <p data-camera-status="">Iniciando câmera…</p>
+        </div>
+        <div className="pickup-camera-zoom">
+          {[1, 2, 3].map(zoom => <button type="button" key={zoom} data-zoom={zoom}>{zoom}×</button>)}
+        </div>
+        <div className="pickup-camera-controls">
+          <button type="button" data-gallery="">Galeria</button>
+          <button type="button" data-shutter="" aria-label="Tirar foto" />
+          <button type="button" data-switch="" aria-label="Trocar câmera">↻</button>
+        </div>
+        <span data-count="">0 fotos</span>
+        <input type="file" accept="image/*" multiple hidden />
+        <button type="button" data-finish="" disabled>Finalizar coleta</button>
+        <div data-cancel-panel="" hidden role="dialog" aria-label="Cancelar coleta">
+          <strong>Cancelar coleta</strong>
+          <p>Selecione o motivo do cancelamento.</p>
+          <div data-reasons="" />
+          <textarea hidden placeholder="Descreva o motivo" rows={2} />
+          <div className="driver-release-actions">
+            <button type="button" data-back="">Voltar</button>
+            <button type="button" data-confirm-cancel="" disabled>Cancelar</button>
+          </div>
+        </div>
+      </>;
+    }
+
+    function ReleaseOrderWindow() {
+      return <div className="driver-release-body">
+        <strong>Cancelar aceite</strong>
+        <p>O pedido voltará à fila de chamadas. Selecione o motivo:</p>
+        <div data-reasons="" />
+        <textarea hidden placeholder="Descreva o motivo" rows={2} />
+        <div className="driver-release-actions">
+          <button type="button" data-back="">Voltar</button>
+          <button type="button" data-confirm="" disabled>Cancelar</button>
+        </div>
+      </div>;
+    }
+
+    function PickupPhotoWindow({ title, customer, cities, time, photos, index, onClose, onSelect }) {
+      return <>
+        <img src={photos[index]} alt="Comprovante da coleta" />
+        <button type="button" className="driver-photo-close" aria-label="Fechar foto" onClick={onClose}>×</button>
+        <div className="driver-photo-info">
+          <strong>{title}</strong>
+          <p>{customer}</p>
+          <p>{cities}</p>
+          <small>{time}</small>
+        </div>
+        <div className="driver-gallery-nav">
+          {photos.map((photo, i) =>
+            <button type="button" key={i} aria-label={'Ver foto ' + (i + 1) + ' de ' + photos.length}
+              aria-pressed={i === index} onClick={() => onSelect(i)}>
+              <img src={photo} alt="" />
+            </button>
+          )}
+        </div>
+      </>;
+    }
+
+    function OfferWindow({ saved }) {
+      const price = <strong className="offer-price">{saved?.price || 'R$ 18,50'}</strong>;
+      const action = <button type="button" data-interest="">ACEITAR</button>;
+      return <>
+        <div className="offer-head">
+          <span><Icon name="box" /> Novo pedido</span>
+          {saved && price}
+          <button type="button" data-dismiss="" aria-label="Recusar solicitação"><Icon name="close" /></button>
+        </div>
+        {!saved && price}
+        <div id="offerMetrics">
+          <div><small>Distância até coleta</small><strong data-km="">{saved?.distance || '—'}</strong></div>
+          <div><small>Chegada estimada</small><strong data-eta="">{saved?.eta || '—'}</strong></div>
+          <small data-route-total="">{saved?.route || 'Calculando rota…'}</small>
+        </div>
+        <div className="offer-customer">
+          <span className="offer-customer-icon"><Icon name="user" /></span>
+          <div><small>Cliente solicitante</small><strong data-offer-customer="" /></div>
+        </div>
+        <div className="offer-stop"><b>A</b><div>
+          <strong>Coleta de demonstração</strong><small id="offerPickup">Ponto simulado</small>
+          <span className="offer-closing">Fechamento: não informado</span>
+        </div></div>
+        <div className="offer-stop"><b>B</b><div>
+          <strong>Entrega de demonstração</strong><small id="offerDest">Destino simulado</small>
+          <span className="offer-closing">Fechamento: não informado</span>
+        </div></div>
+        {saved ? <div className="accepted-actions">{action}</div> : action}
+        <small>Simulação · nenhum pedido real será aceito</small>
+      </>;
+    }
+
+    function CompletedPickupWindow() {
+      return <>
+        <div className="offer-head"><span>✓ Coleta concluída</span><button type="button" data-dismiss="" aria-label="Fechar">×</button></div>
+        <strong data-name="" /><div data-customer="" /><div data-time="" /><div data-dwell="" />
+        <div className="completed-pickup-photos" />
+        <small>Comprovantes salvos neste dispositivo</small>
+      </>;
+    }
+
+    function OrderGroupWindow({ title }) {
+      return <>
+        <div className="offer-head"><strong>{title}</strong><button type="button" data-dismiss="" aria-label="Fechar">×</button></div>
+        <div className="driver-group-list" />
+      </>;
+    }
+
+    const contentTypes = { version: VersionWindow, theme: ThemeWindow, driverMenu: DriverMenuWindow };
+    const windowTypes = {
+      modal: ModalWindow,
+      quickSettings: QuickSettingsWindow,
+      pickupCamera: PickupCameraWindow,
+      releaseOrder: ReleaseOrderWindow,
+      pickupPhoto: PickupPhotoWindow,
+      offer: OfferWindow,
+      completedPickup: CompletedPickupWindow,
+      orderGroup: OrderGroupWindow
+    };
+    const roots = new WeakMap();
+
+    window.LevaZWindows = Object.freeze({
+      render(host, name, props) {
+        let root = roots.get(host);
+        if (!root) {
+          root = createRoot(host);
+          roots.set(host, root);
+          host.dataset.windowRenderer = 'react';
+        }
+        const Component = windowTypes[name];
+        // Existing RotaApp callers attach gestures and read the nodes when render returns.
+        flushSync(() => root.render(<Component {...props} />));
+      },
+      unmount(host) {
+        const root = roots.get(host);
+        if (root) {
+          root.unmount();
+          roots.delete(host);
+        }
+      }
+    });
+  </script>
+  <!-- LEVAZ MODULE: JSX.WINDOWS | END -->
+
   <script>
     const RotaApp = (() => {
       const canvas = document.getElementById('gameCanvas');
@@ -3433,7 +3716,12 @@ html[data-levaz-theme="dark"] #nearbyRouteChips{--chip-bg:rgba(23,35,52,.89);--c
       // ---------------- HUD, NOTIFICAÇÕES E RECOMPENSAS ----------------
       function openVersion() {
         const release = JSON.parse(document.getElementById('levaz-manifest').textContent).release;
-        openModal({ title: 'Versão do Levaz', body: '<div id="levazReleaseInfo" class="space-y-2 text-sm text-slate-200"></div>' });
+        openModal({
+          title: 'Versão do Levaz',
+          body: '<div id="levazReleaseInfo" class="space-y-2 text-sm text-slate-200"></div>',
+          content: { name: 'version', props: release }
+        });
+        if (reactModalActive) return;
         const info = document.getElementById('levazReleaseInfo');
         const heading = document.createElement('p');
         heading.className = 'text-xl font-bold text-sky-300';
@@ -5686,26 +5974,64 @@ html[data-levaz-theme="dark"] #nearbyRouteChips{--chip-bg:rgba(23,35,52,.89);--c
         return templateCache.get(id).replace(/\{\{(slot\d+)\}\}/g, (_, key) => String(values[key] ?? ''));
       }
 
-      function openModal({ iconKind = 'box', title = 'Janela', body = '', footer = '', fullscreen = false, backToOrders = false, ordersFilter = '', themeArea = '' }) { clearNearbyRoutes();
-        document.getElementById('modalEmoji').innerHTML = svgIcon(iconKind, 'w-4 h-4 text-sky-400');
-        document.getElementById('modalHeading').textContent = title;
-        const filterHost=document.getElementById('modalFilterHost'),filterMenu=document.getElementById('modalFilterMenu');filterHost.hidden=!ordersFilter;filterMenu.hidden=true;filterMenu.innerHTML=ordersFilter;document.getElementById('modalFilterButton').setAttribute('aria-expanded','false');
-        const back=document.getElementById('modalBackButton'),clientBack=demoRole==='client';back.hidden=!(backToOrders||clientBack);back.style.display=(backToOrders||clientBack)?'inline-flex':'none';back.setAttribute('aria-label',clientBack?'Voltar':'Voltar aos pedidos');back.title=clientBack?'Voltar':'Voltar aos pedidos';back.onclick=()=>clientBack?navigateBack():openOrdersList(currentOrdersFilter);
-        const content=document.getElementById('modalContent');content.innerHTML=body;content.classList.toggle('tracking-content',!!content.querySelector('.tracking-layout'));content.scrollTop=0;content.classList.toggle('dense-orders-content',!!ordersFilter);
+      function renderWindow(host, name, props) {
+        if (!window.LevaZWindows) return false;
+        window.LevaZWindows.render(host, name, props);
+        return true;
+      }
 
-        const bottom = document.getElementById('modalBottom');
-        document.getElementById('modalOverlay').classList.toggle('manual-location-sheet',!!content.querySelector('#manualMarkerForm'));
-        if (footer) {
-          bottom.innerHTML = footer;
-          bottom.classList.remove('hidden');
+      function removeWindow(host) {
+        if (!host) return;
+        window.LevaZWindows?.unmount(host);
+        host.remove();
+      }
+
+      let unbindModalGestures, reactModalActive = false, modalRevision = 0;
+      function openModal({
+        iconKind = 'box', title = 'Janela', body = '', footer = '', fullscreen = false,
+        backToOrders = false, ordersFilter = '', themeArea = '', content: reactContent
+      }) {
+        clearNearbyRoutes();
+        const overlay = document.getElementById('modalOverlay');
+        const clientBack = demoRole === 'client';
+        const hasBack = backToOrders || clientBack;
+        const backLabel = clientBack ? 'Voltar' : 'Voltar aos pedidos';
+        const onBack = clientBack ? navigateBack : () => openOrdersList(currentOrdersFilter);
+        if (window.LevaZWindows && (reactModalActive || overlay.classList.contains('hidden'))) {
+          if (!reactModalActive) unbindModalGestures?.();
+          renderWindow(overlay, 'modal', {
+            model: { title, icon: iconKind, body, footer, filters: ordersFilter, backLabel, hasBack,
+              content: reactContent, revision: ++modalRevision },
+            onBack, onClose: closeModal, onFilter: toggleOrdersFilter
+          });
+          if (!reactModalActive) unbindModalGestures = bindModalGestures();
+          reactModalActive = true;
         } else {
-          bottom.innerHTML = '';
-          bottom.classList.add('hidden');
+          document.getElementById('modalEmoji').innerHTML = svgIcon(iconKind, 'w-4 h-4 text-sky-400');
+          document.getElementById('modalHeading').textContent = title;
+          document.getElementById('modalFilterHost').hidden = !ordersFilter;
+          document.getElementById('modalFilterMenu').innerHTML = ordersFilter;
+          const back = document.getElementById('modalBackButton');
+          back.hidden = !hasBack;
+          back.style.display = hasBack ? 'inline-flex' : 'none';
+          back.setAttribute('aria-label', backLabel);
+          back.title = backLabel;
+          back.onclick = onBack;
+          document.getElementById('modalContent').innerHTML = body;
+          const bottom = document.getElementById('modalBottom');
+          bottom.innerHTML = footer;
+          bottom.classList.toggle('hidden', !footer);
         }
 
+        document.getElementById('modalFilterMenu').hidden = true;
+        document.getElementById('modalFilterButton').setAttribute('aria-expanded', 'false');
+        const content = document.getElementById('modalContent');
+        content.classList.toggle('tracking-content', Boolean(content.querySelector('.tracking-layout')));
+        content.classList.toggle('dense-orders-content', Boolean(ordersFilter));
+        content.scrollTop = 0;
+        overlay.classList.toggle('manual-location-sheet', Boolean(content.querySelector('#manualMarkerForm')));
         const box = document.getElementById('modalBox');
         box.dataset.themeArea=themeArea||((['Escolha o serviço','Dados da encomenda','Responsável e instruções','Confirmar pedido','Meus pedidos','Acompanhar pedido'].includes(title)||title.endsWith(' · Endereços'))?'client':'');
-        const overlay = document.getElementById('modalOverlay');
         overlay.dispatchEvent(new Event("levaz-modal-reset"));
         overlay.classList.toggle('levaz-fullscreen', fullscreen);
         const viewport=window.visualViewport;
@@ -5736,10 +6062,12 @@ html[data-levaz-theme="dark"] #nearbyRouteChips{--chip-bg:rgba(23,35,52,.89);--c
       }
 
       function bindModalGestures() {
+        const listeners = new AbortController();
+        const on = (target, event, handler, options) => target.addEventListener(event, handler, { ...options, signal: listeners.signal });
         const overlay = document.getElementById('modalOverlay');
         const box = document.getElementById('modalBox');
         const surfaces = [document.getElementById('modalHandle'), document.getElementById('modalDragHeader')];
-        if(window.visualViewport){const syncViewport=()=>{const v=window.visualViewport;overlay.style.setProperty('--levaz-visible-height',v.height+'px');overlay.style.setProperty('--levaz-visible-top',v.offsetTop+'px');const field=document.activeElement;if(!overlay.classList.contains('hidden')&&field&&field.matches('input,textarea,select')&&overlay.contains(field)&&!overlay.classList.contains('manual-location-sheet'))field.scrollIntoView({block:'nearest',inline:'nearest'});};window.visualViewport.addEventListener('resize',syncViewport);window.visualViewport.addEventListener('scroll',syncViewport);}
+        if(window.visualViewport){const syncViewport=()=>{const v=window.visualViewport;overlay.style.setProperty('--levaz-visible-height',v.height+'px');overlay.style.setProperty('--levaz-visible-top',v.offsetTop+'px');const field=document.activeElement;if(!overlay.classList.contains('hidden')&&field&&field.matches('input,textarea,select')&&overlay.contains(field)&&!overlay.classList.contains('manual-location-sheet'))field.scrollIntoView({block:'nearest',inline:'nearest'});};on(window.visualViewport, 'resize',syncViewport);on(window.visualViewport, 'scroll',syncViewport);}
 
         let drag = null;
         let closing = false;
@@ -5757,8 +6085,8 @@ html[data-levaz-theme="dark"] #nearbyRouteChips{--chip-bg:rgba(23,35,52,.89);--c
           box.style.transform = '';
           overlay.style.backgroundColor = '';
         }
-        overlay.addEventListener('levaz-modal-reset', reset);
-        overlay.addEventListener('click', e => {
+        on(overlay, 'levaz-modal-reset', reset);
+        on(overlay, 'click', e => {
           if (e.target === overlay && !closing && performance.now() > suppressClickUntil) closeModal();
         });
         function finish(e, cancelled = false) {
@@ -5785,12 +6113,12 @@ html[data-levaz-theme="dark"] #nearbyRouteChips{--chip-bg:rgba(23,35,52,.89);--c
         }
         const content=document.getElementById('modalContent');
         const interactive='input,textarea,select,button,a,[contenteditable],.tracking-layout';
-        content.addEventListener('touchstart',e=>{
+        on(content, 'touchstart',e=>{
           contentTouch=null;
           if(!overlay.classList.contains('levaz-fullscreen')||closing||drag||e.touches.length!==1||content.scrollTop>1||e.target.closest(interactive)||content.classList.contains('tracking-content'))return;
           const p=e.touches[0];contentTouch={id:p.identifier,x:p.clientX,y:p.clientY,active:false};
         },{passive:true});
-        content.addEventListener('touchmove',e=>{
+        on(content, 'touchmove',e=>{
           const t=contentTouch;if(!t)return;
           if(e.touches.length!==1){if(t.active)finish({pointerId:t.id},true);contentTouch=null;return;}
           const p=e.touches[0],dy=p.clientY-t.y,dx=p.clientX-t.x;
@@ -5808,11 +6136,11 @@ html[data-levaz-theme="dark"] #nearbyRouteChips{--chip-bg:rgba(23,35,52,.89);--c
           overlay.style.backgroundColor='rgba(2,6,23,'+(0.65*Math.max(0,1-drag.distance/Math.max(1,box.offsetHeight)))+')';
         },{passive:false});
         const endContentTouch=(cancelled)=>{const t=contentTouch;contentTouch=null;if(t?.active)finish({pointerId:t.id},cancelled);};
-        content.addEventListener('touchend',()=>endContentTouch(false),{passive:true});
-        content.addEventListener('touchcancel',()=>endContentTouch(true),{passive:true});
-        box.addEventListener('click',e=>{if(closing||performance.now()<suppressClickUntil){e.preventDefault();e.stopImmediatePropagation();}},true);
+        on(content, 'touchend',()=>endContentTouch(false),{passive:true});
+        on(content, 'touchcancel',()=>endContentTouch(true),{passive:true});
+        on(box, 'click',e=>{if(closing||performance.now()<suppressClickUntil){e.preventDefault();e.stopImmediatePropagation();}},{capture:true});
         for (const surface of surfaces) {
-          surface.addEventListener('pointerdown', e => {
+          on(surface, 'pointerdown', e => {
             if (closing || drag || !e.isPrimary || e.button !== 0 || e.target.closest('button,input,select,textarea,a')) return;
             const now = performance.now();
             drag = {id:e.pointerId, startY:e.clientY, lastY:e.clientY, lastTime:now, distance:0, velocity:0};
@@ -5820,7 +6148,7 @@ html[data-levaz-theme="dark"] #nearbyRouteChips{--chip-bg:rgba(23,35,52,.89);--c
             box.style.transition = 'none';
             surface.setPointerCapture(e.pointerId);
           });
-          surface.addEventListener('pointermove', e => {
+          on(surface, 'pointermove', e => {
             if (!drag || e.pointerId !== drag.id) return;
             const now = performance.now();
             const dt = Math.max(1, now - drag.lastTime);
@@ -5831,10 +6159,11 @@ html[data-levaz-theme="dark"] #nearbyRouteChips{--chip-bg:rgba(23,35,52,.89);--c
             box.style.transform = 'translateY(' + drag.distance + 'px)';
             overlay.style.backgroundColor = 'rgba(2,6,23,' + (0.65 * Math.max(0, 1 - drag.distance / Math.max(1, box.offsetHeight))) + ')';
           });
-          surface.addEventListener('pointerup', e => finish(e));
-          surface.addEventListener('pointercancel', e => finish(e, true));
-          surface.addEventListener('lostpointercapture', e => finish(e, true));
+          on(surface, 'pointerup', e => finish(e));
+          on(surface, 'pointercancel', e => finish(e, true));
+          on(surface, 'lostpointercapture', e => finish(e, true));
         }
+        return () => { listeners.abort(); reset(); };
       }
 
       // LEVAZ MODULE: JS.MODAL | END
@@ -6702,7 +7031,7 @@ html[data-levaz-theme="dark"] #nearbyRouteChips{--chip-bg:rgba(23,35,52,.89);--c
         resize();
         updateHud();
         bindCanvasEvents();
-        bindModalGestures();
+        unbindModalGestures = bindModalGestures();
 
         loadMarkerPhoto('user_avatar', state.userAvatarUrl, 'Voce');
         state.stores = createNearbyStores(state.userLatLng);
@@ -6844,7 +7173,83 @@ html[data-levaz-theme="dark"] #nearbyRouteChips{--chip-bg:rgba(23,35,52,.89);--c
       function fillDriverCities(card,o){const c=driverCities(o);card.querySelectorAll('.offer-stop').forEach((stop,i)=>{let el=stop.querySelector('.offer-city');if(!el){el=document.createElement('div');el.className='offer-city';stop.lastElementChild.append(el);}el.textContent=(i?'Cidade de entrega: ':'Cidade de coleta: ')+(i?c.destCity:c.pickupCity);const name=stop.querySelector('strong');if(name)name.textContent=i?(o.destName||'Entrega de demonstração'):(o.pickupName||'Coleta de demonstração');});}
       function pickupRecord(id){try{return JSON.parse(localStorage.getItem('levaz.pickup.'+id)||'null');}catch(_){return null;}}
       function completeDriverDelivery(o){if(!acceptedOrders.includes(o)||o.stage!=='delivery'||!stopPickupDwell(o,'completed'))return false;try{localStorage.setItem('levaz.delivery.'+o.id,JSON.stringify({orderId:o.id,earningsCents:Number.isSafeInteger(o.earningsCents)?o.earningsCents:null,completedAt:new Date().toISOString(),dwellHistory:o.dwellHistory,customer:o.customer,destination:o.dest,pickup:o.pickup,pickupName:o.pickupName,pickupCity:driverCities(o).pickupCity,destCity:driverCities(o).destCity,destName:o.destName,number:o.number}));}catch(_){toast('Não foi possível salvar a entrega');return false;}removeAccepted(o);refreshDriverEarningsBadge();return true;}
-      function openDriverPhoto(src,record,o){const panel=document.createElement('section');panel.className='driver-photo-full';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Foto da coleta');const img=document.createElement('img');img.src=src;img.alt='Comprovante da coleta';const close=document.createElement('button');close.className='driver-photo-close';close.textContent='×';close.setAttribute('aria-label','Fechar foto');close.onclick=()=>panel.remove();const info=document.createElement('div');info.className='driver-photo-info';const title=document.createElement('strong');title.textContent=record.pickupName||o.pickupName||'Coleta';const customer=document.createElement('p');customer.textContent=record.customer?.name||'Cliente não informado';const time=document.createElement('small');time.textContent='Coletado em '+new Date(record.timestamp).toLocaleString('pt-BR');const cities=document.createElement("p");cities.textContent=driverCityLine({...o,...record});info.append(title,customer,cities,time);const images=(record.photos||[]).filter(p=>typeof p==='string'&&p.startsWith('data:image/'));let index=Math.max(0,images.indexOf(src));const gallery=document.createElement('div');gallery.className='driver-gallery-nav';const thumbs=images.length?images:[src];const buttons=[];const show=()=>{img.src=thumbs[index];buttons.forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));const b=buttons[index];if(b){const left=b.offsetLeft,right=left+b.offsetWidth;if(left<gallery.scrollLeft)gallery.scrollLeft=left;else if(right>gallery.scrollLeft+gallery.clientWidth)gallery.scrollLeft=right-gallery.clientWidth;}};thumbs.forEach((photo,i)=>{const b=document.createElement('button'),thumb=document.createElement('img');b.type='button';b.setAttribute('aria-label','Ver foto '+(i+1)+' de '+thumbs.length);thumb.src=photo;thumb.alt='';b.append(thumb);b.onclick=()=>{index=i;show();};buttons.push(b);gallery.append(b);});let gesture=null;const reset=()=>{panel.style.transform='';panel.style.opacity='';gesture=null;};panel.addEventListener('touchstart',e=>{if(e.touches.length!==1||e.target.closest('button,.driver-gallery-nav')){reset();return;}const t=e.touches[0];gesture={x:t.clientX,y:t.clientY,axis:null};},{passive:true});panel.addEventListener('touchmove',e=>{if(!gesture||e.touches.length!==1)return;const t=e.touches[0],dx=t.clientX-gesture.x,dy=t.clientY-gesture.y;if(!gesture.axis&&Math.max(Math.abs(dx),Math.abs(dy))>10)gesture.axis=Math.abs(dy)>Math.abs(dx)?'y':'x';if(gesture.axis==='y'&&dy>0){if(e.cancelable)e.preventDefault();panel.style.transform='translateY('+dy+'px)';panel.style.opacity=String(Math.max(.35,1-dy/innerHeight));}},{passive:false});panel.addEventListener('touchend',e=>{if(!gesture)return;const t=e.changedTouches[0],dx=t.clientX-gesture.x,dy=t.clientY-gesture.y;if(gesture.axis==='y'&&dy>Math.min(100,innerHeight*.18)){panel.remove();return;}if(gesture.axis==='x'){if(dx>45)index=Math.max(0,index-1);else if(dx< -45)index=Math.min(thumbs.length-1,index+1);show();}reset();},{passive:true});panel.addEventListener('touchcancel',reset,{passive:true});panel.append(img,close,info,gallery);document.body.append(panel);show();}
+      function openDriverPhoto(src, record, o) {
+        const panel = document.createElement('section');
+        panel.className = 'driver-photo-full';
+        panel.setAttribute('role', 'dialog');
+        panel.setAttribute('aria-label', 'Foto da coleta');
+        const images = (record.photos || []).filter(photo => typeof photo === 'string' && photo.startsWith('data:image/'));
+        const photos = images.length ? images : [src];
+        const title = record.pickupName || o.pickupName || 'Coleta';
+        const customer = record.customer?.name || 'Cliente não informado';
+        const cities = driverCityLine({ ...o, ...record });
+        const time = 'Coletado em ' + new Date(record.timestamp).toLocaleString('pt-BR');
+        let index = Math.max(0, photos.indexOf(src));
+        let gesture = null;
+        const onClose = () => removeWindow(panel);
+        const onSelect = next => { index = next; show(); };
+        const react = Boolean(window.LevaZWindows);
+
+        if (!react) {
+          panel.innerHTML = '<img alt="Comprovante da coleta"><button type="button" class="driver-photo-close" aria-label="Fechar foto">×</button>' +
+            '<div class="driver-photo-info"><strong></strong><p></p><p></p><small></small></div><div class="driver-gallery-nav"></div>';
+          panel.querySelector('.driver-photo-close').onclick = onClose;
+          panel.querySelectorAll('.driver-photo-info > *').forEach((node, i) => node.textContent = [title, customer, cities, time][i]);
+          const gallery = panel.querySelector('.driver-gallery-nav');
+          photos.forEach((photo, i) => {
+            const button = document.createElement('button'), thumb = document.createElement('img');
+            button.type = 'button';
+            button.setAttribute('aria-label', 'Ver foto ' + (i + 1) + ' de ' + photos.length);
+            thumb.src = photo;
+            thumb.alt = '';
+            button.append(thumb);
+            button.onclick = () => onSelect(i);
+            gallery.append(button);
+          });
+        }
+        function show() {
+          if (react) renderWindow(panel, 'pickupPhoto', { title, customer, cities, time, photos, index, onClose, onSelect });
+          const gallery = panel.querySelector('.driver-gallery-nav');
+          const buttons = gallery.querySelectorAll('button');
+          if (!react) {
+            panel.querySelector('img').src = photos[index];
+            buttons.forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
+          }
+          const selected = buttons[index];
+          const left = selected.offsetLeft, right = left + selected.offsetWidth;
+          if (left < gallery.scrollLeft) gallery.scrollLeft = left;
+          else if (right > gallery.scrollLeft + gallery.clientWidth) gallery.scrollLeft = right - gallery.clientWidth;
+        }
+        const reset = () => { panel.style.transform = ''; panel.style.opacity = ''; gesture = null; };
+        panel.addEventListener('touchstart', e => {
+          if (e.touches.length !== 1 || e.target.closest('button,.driver-gallery-nav')) { reset(); return; }
+          const touch = e.touches[0];
+          gesture = { x: touch.clientX, y: touch.clientY, axis: null };
+        }, { passive: true });
+        panel.addEventListener('touchmove', e => {
+          if (!gesture || e.touches.length !== 1) return;
+          const touch = e.touches[0], dx = touch.clientX - gesture.x, dy = touch.clientY - gesture.y;
+          if (!gesture.axis && Math.max(Math.abs(dx), Math.abs(dy)) > 10) gesture.axis = Math.abs(dy) > Math.abs(dx) ? 'y' : 'x';
+          if (gesture.axis === 'y' && dy > 0) {
+            if (e.cancelable) e.preventDefault();
+            panel.style.transform = 'translateY(' + dy + 'px)';
+            panel.style.opacity = String(Math.max(.35, 1 - dy / innerHeight));
+          }
+        }, { passive: false });
+        panel.addEventListener('touchend', e => {
+          if (!gesture) return;
+          const touch = e.changedTouches[0], dx = touch.clientX - gesture.x, dy = touch.clientY - gesture.y;
+          if (gesture.axis === 'y' && dy > Math.min(100, innerHeight * .18)) { onClose(); return; }
+          if (gesture.axis === 'x') {
+            if (dx > 45) onSelect(Math.max(0, index - 1));
+            else if (dx < -45) onSelect(Math.min(photos.length - 1, index + 1));
+          }
+          reset();
+        }, { passive: true });
+        panel.addEventListener('touchcancel', reset, { passive: true });
+        document.body.append(panel);
+        show();
+      }
       function openDriverOrders(){
         openModal({iconKind:'list',title:'Pedidos do motorista',fullscreen:true,body:'<div id="driverOrdersView" class="driver-orders-view"></div>'});
         const root=document.getElementById('driverOrdersView');if(!root)return;
@@ -7025,7 +7430,27 @@ function openDriverTab(tab){clearNearbyRoutes();
         if(tab==='search'){openDriverDestination();return;}
         if(tab==='orders'){openDriverOrders();return;}
         if(tab==='earnings'){openDriverEarnings();return;}
-        if(tab==='menu'){openModal({iconKind:'list',title:'Menu do motorista',body:'<div class="driver-panel"><button onclick="RotaApp.openProfile()">Meu perfil</button><button onclick="RotaApp.openDriverTab(\'orders\')">Meus pedidos</button><button onclick="RotaApp.openDriverTab(\'earnings\')">Meus ganhos</button><button onclick="RotaApp.driverSoundAction()">Tocar som</button><button onclick="RotaApp.openQuickSettings()">Configurações rápidas</button><button class="driver-offline-action" onclick="RotaApp.openDriverServicePanel()">Controle do serviço</button></div>'});}
+        if (tab === 'menu') {
+          const actions = [
+            { label: 'Meu perfil', onClick: openProfile },
+            { label: 'Meus pedidos', onClick: () => openDriverTab('orders') },
+            { label: 'Meus ganhos', onClick: () => openDriverTab('earnings') },
+            { label: 'Tocar som', onClick: driverSoundAction },
+            { label: 'Configurações rápidas', onClick: openQuickSettings },
+            { label: 'Controle do serviço', onClick: openDriverServicePanel, className: 'driver-offline-action' }
+          ];
+          openModal({
+            iconKind: 'list', title: 'Menu do motorista',
+            body: '<div class="driver-panel">' + actions.map(({ label, className }, index) =>
+              '<button type="button" data-menu-action="' + index + '" class="' + (className || '') + '">' + label + '</button>').join('') + '</div>',
+            content: { name: 'driverMenu', props: { actions } }
+          });
+          if (!reactModalActive) {
+            document.querySelectorAll('[data-menu-action]').forEach(button => {
+              button.onclick = actions[Number(button.dataset.menuAction)].onClick;
+            });
+          }
+        }
       }
       function endDriverService(){if(!driverMapActive())return;stopDriverNavigation();for(const o of acceptedOrders)if(!stopPickupDwell(o,"offline"))return;playDriverSessionTone(false);closeModal();driverService=false;driverAccepted=null;saveAccepted();document.getElementById("driverPickupMarker")?.remove();driverStartedAt=0;saveDriverSession();updateDriverClock();state.gpsFollowEnabled=false;updateFollowButton();roleScreen();}
       let clientPage='home',clientFilter='all',clientFinanceTab='open',clientSelected=new Set();
@@ -7138,7 +7563,7 @@ function openDriverTab(tab){clearNearbyRoutes();
         try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;const ac=new Audio();ac.resume().then(()=>{[660,880,660,990].forEach((hz,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*.19;o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.16,t+.025);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.17);if(i===3)o.onended=()=>ac.close();});}).catch(()=>ac.close());}catch(_){}
       }
       let driverOfferTimer=null;
-      function closeDriverOffer(){const hadOffer=!!driverOffer;clearInterval(driverOfferTimer);driverOfferTimer=null;driverOffer=null;document.getElementById('driverOfferCard')?.remove();if(hadOffer&&driverNav){state.targetZoom=driverNav.interruptedZoom||1;resumeDriverNavigation();}syncDriverNavPanel();}
+      function closeDriverOffer(){const hadOffer=!!driverOffer;clearInterval(driverOfferTimer);driverOfferTimer=null;driverOffer=null;removeWindow(document.getElementById('driverOfferCard'));if(hadOffer&&driverNav){state.targetZoom=driverNav.interruptedZoom||1;resumeDriverNavigation();}syncDriverNavPanel();}
       function bindDriverOfferGesture(card){
         card.querySelectorAll('.driver-offer-grip').forEach(el=>el.remove());const grip=document.createElement('div');grip.className='driver-offer-grip';grip.setAttribute('aria-hidden','true');card.prepend(grip);
         let drag=null,closing=false,suppress=0;
@@ -7155,13 +7580,13 @@ function openDriverTab(tab){clearNearbyRoutes();
       }
       function openCompletedPickup(o){
         closeDriverOffer();driverAccepted=null;let record;try{record=JSON.parse(localStorage.getItem('levaz.pickup.'+o.id)||'null');}catch(_){}if(!record||record.status!=='collected'){toast('Comprovante indisponível neste dispositivo');return;}
-        const card=document.createElement('section');card.id='driverOfferCard';card.className='offer-accepted';card.setAttribute('aria-label','Coleta concluída');card.innerHTML='<div class="offer-head"><span>✓ Coleta concluída</span><button data-dismiss aria-label="Fechar">×</button></div><strong data-name></strong><div data-customer></div><div data-time></div><div data-dwell></div><div class="completed-pickup-photos"></div><small>Comprovantes salvos neste dispositivo</small>';
+        const card=document.createElement('section');card.id='driverOfferCard';card.className='offer-accepted';card.setAttribute('aria-label','Coleta concluída');if (!renderWindow(card, 'completedPickup')) card.innerHTML='<div class="offer-head"><span>✓ Coleta concluída</span><button data-dismiss aria-label="Fechar">×</button></div><strong data-name></strong><div data-customer></div><div data-time></div><div data-dwell></div><div class="completed-pickup-photos"></div><small>Comprovantes salvos neste dispositivo</small>';
         card.querySelector('[data-name]').textContent=record.pickupName||'Coleta';card.querySelector('[data-customer]').textContent='Cliente: '+(record.customer?.name||'Não informado');const cities=document.createElement('div');cities.className='offer-city';cities.textContent=driverCityLine({...o,...record});card.querySelector('[data-customer]').after(cities);card.querySelector('[data-time]').textContent='Concluída em: '+new Date(record.timestamp).toLocaleString('pt-BR');card.querySelector('[data-dwell]').textContent='Permanência: '+Math.floor((record.dwellMs||0)/60000)+' min '+Math.floor((record.dwellMs||0)/1000)%60+' s';for(const src of record.photos||[]){if(typeof src!=='string'||!src.startsWith('data:image/'))continue;const img=document.createElement('img');img.src=src;img.alt='Comprovante da coleta';card.querySelector('.completed-pickup-photos').append(img);}card.querySelector('[data-dismiss]').onclick=closeDriverOffer;document.body.appendChild(card);bindDriverOfferGesture(card);
       }
       function driverMarkerKind(o){return String(o.type||o.orderType||'').toLowerCase()==='troca'||o.stage==='exchange'||o.stage==='return'?'T':o.stage==='delivery'?'E':'C';}
       function driverGroupBadge(k,n){const b=document.createElement('span');b.className='group-badge group-'+k;b.textContent=k+(n?' '+n:'');return b;}
       function openDriverMarkerGroup(name,orders){
-        closeDriverOffer();const card=document.createElement('section');card.id='driverOfferCard';card.className='offer-accepted';card.setAttribute('aria-label','Pedidos do local');card.innerHTML='<div class="offer-head"><strong></strong><button type="button" data-dismiss aria-label="Fechar">×</button></div><div class="driver-group-list"></div>';card.querySelector('strong').textContent=name;card.querySelector('[data-dismiss]').onclick=closeDriverOffer;
+        closeDriverOffer();const card=document.createElement('section');card.id='driverOfferCard';card.className='offer-accepted';card.setAttribute('aria-label','Pedidos do local');if (!renderWindow(card, 'orderGroup', { title: name })) card.innerHTML='<div class="offer-head"><strong></strong><button type="button" data-dismiss aria-label="Fechar">×</button></div><div class="driver-group-list"></div>';card.querySelector('strong').textContent=name;card.querySelector('[data-dismiss]').onclick=closeDriverOffer;
         for(const o of orders){if(!acceptedOrders.includes(o))continue;const b=document.createElement('button');b.type='button';b.className='driver-group-row';const k=driverMarkerKind(o);b.append(driverGroupBadge(k));const record=pickupRecord(o.id);const photo=record?.photos?.find(p=>typeof p==='string'&&p.startsWith('data:image/'));const avatar=document.createElement('span');avatar.className='pickup-pin group-row-avatar';if(photo){const img=document.createElement('img');img.src=photo;img.alt='Foto do pedido';avatar.append(img);}else{avatar.innerHTML=svgIcon('box');}b.append(avatar);const copy=document.createElement('span');const title=document.createElement('strong');title.textContent=({C:'Coleta',T:'Troca',E:'Entrega'})[k]+(o.number?' · #'+o.number:'');const client=document.createElement('small');client.textContent=o.customer?.name||'Cliente não informado';const place=document.createElement('strong');place.textContent=o.stage==='delivery'?(o.destName||'Local de entrega'):(o.pickupName||'Local de coleta');const chips=document.createElement('span');chips.className='marker-chips';const vehicle=({moto:'Moto',carro:'Carro',van:'Van'})[String(o.vehicle||'').toLowerCase()]||o.vehicle||'Veículo não informado';const cargo=o.cargoDetails?.item||o.cargoType||'Mercadoria não informada';for(const [key,value,kind] of [['stage',({C:'Coleta',T:'Troca',E:'Entrega'})[k],k==='E'?'check':k==='T'?'swap':'pickup'],['vehicle',vehicle,({moto:'moto',carro:'carro',van:'van'})[String(o.vehicle||'').toLowerCase()]||'route'],['cargo',cargo,'box']]){const chip=document.createElement('span');chip.setAttribute('data-marker-'+key,'');chip.innerHTML=svgIcon(kind);const label=document.createElement('span');label.textContent=value;chip.append(label);chips.append(chip);}copy.append(place,client,title,chips);b.classList.toggle('delivery-marker',k==='E');b.append(copy);const arrow=document.createElement('span');arrow.textContent='›';b.append(arrow);b.onclick=()=>{if(!acceptedOrders.includes(o)){closeDriverOffer();return;}closeDriverOffer();driverAccepted=o;openAcceptedDetails();};card.querySelector('.driver-group-list').append(b);}
         document.body.append(card);bindDriverOfferGesture(card);
       }
@@ -7194,11 +7619,11 @@ function openDriverTab(tab){clearNearbyRoutes();
       function openPickupCamera(o){
         if(driverAccepted!==o||document.getElementById('pickupCamera'))return;
         const panel=document.createElement('section');panel.id='pickupCamera';panel.setAttribute('role','dialog');panel.setAttribute('aria-label','Comprovação de coleta');
-        panel.innerHTML='<header><strong>Comprovação de coleta</strong><button data-flash disabled aria-label="Ligar flash" aria-pressed="false" title="Flash indisponível"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg></button><button data-close>Cancelar</button></header><div class="pickup-camera-thumbs"></div><div class="pickup-camera-view"><video autoplay playsinline muted></video><p data-camera-status>Iniciando câmera…</p></div><div class="pickup-camera-zoom"><button data-zoom="1">1×</button><button data-zoom="2">2×</button><button data-zoom="3">3×</button></div><div class="pickup-camera-controls"><button data-gallery>Galeria</button><button data-shutter aria-label="Tirar foto"></button><button data-switch aria-label="Trocar câmera">↻</button></div><span data-count>0 fotos</span><input type="file" accept="image/*" multiple hidden><button data-finish disabled>Finalizar coleta</button><div data-cancel-panel hidden role="dialog" aria-label="Cancelar coleta"><strong>Cancelar coleta</strong><p>Selecione o motivo do cancelamento.</p><div data-reasons></div><textarea hidden placeholder="Descreva o motivo" rows="2"></textarea><div class="driver-release-actions"><button data-back>Voltar</button><button data-confirm-cancel disabled>Cancelar</button></div></div>';
+        if (!renderWindow(panel, 'pickupCamera')) panel.innerHTML='<header><strong>Comprovação de coleta</strong><button data-flash disabled aria-label="Ligar flash" aria-pressed="false" title="Flash indisponível"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="m13 2-9 12h7l-1 8 10-12h-7z"/></svg></button><button data-close>Cancelar</button></header><div class="pickup-camera-thumbs"></div><div class="pickup-camera-view"><video autoplay playsinline muted></video><p data-camera-status>Iniciando câmera…</p></div><div class="pickup-camera-zoom"><button data-zoom="1">1×</button><button data-zoom="2">2×</button><button data-zoom="3">3×</button></div><div class="pickup-camera-controls"><button data-gallery>Galeria</button><button data-shutter aria-label="Tirar foto"></button><button data-switch aria-label="Trocar câmera">↻</button></div><span data-count>0 fotos</span><input type="file" accept="image/*" multiple hidden><button data-finish disabled>Finalizar coleta</button><div data-cancel-panel hidden role="dialog" aria-label="Cancelar coleta"><strong>Cancelar coleta</strong><p>Selecione o motivo do cancelamento.</p><div data-reasons></div><textarea hidden placeholder="Descreva o motivo" rows="2"></textarea><div class="driver-release-actions"><button data-back>Voltar</button><button data-confirm-cancel disabled>Cancelar</button></div></div>';
         document.body.appendChild(panel);const video=panel.querySelector('video'),status=panel.querySelector('[data-camera-status]'),input=panel.querySelector('input'),finish=panel.querySelector('[data-finish]'),shutter=panel.querySelector('[data-shutter]'),photos=[];let stream=null,busy=false;const flash=panel.querySelector('[data-flash]');let torchOn=false,torchBusy=false;
         const syncFlash=()=>{const track=stream?.getVideoTracks()[0];flash.disabled=!(track?.getCapabilities?.()?.torch)||torchBusy;flash.setAttribute('aria-pressed',String(torchOn));flash.setAttribute('aria-label',torchOn?'Desligar flash':'Ligar flash');flash.title=flash.disabled?'Flash indisponível':torchOn?'Desligar flash':'Ligar flash';};
         flash.onclick=async()=>{const track=stream?.getVideoTracks()[0];if(!track?.getCapabilities?.()?.torch||torchBusy)return;torchBusy=true;syncFlash();try{const next=!torchOn;await track.applyConstraints({advanced:[{torch:next}]});if(stream?.getVideoTracks()[0]===track)torchOn=next;}catch(_){toast('Não foi possível controlar o flash');}finally{torchBusy=false;syncFlash();}};
-        const stop=()=>{stream?.getTracks().forEach(t=>t.stop());panel.remove();};
+        const stop=()=>{stream?.getTracks().forEach(t=>t.stop());removeWindow(panel);};
         const render=()=>{const thumbs=panel.querySelector('.pickup-camera-thumbs');thumbs.replaceChildren();photos.forEach((src,i)=>{const b=document.createElement('button'),img=document.createElement('img');img.src=src;img.alt='Foto '+(i+1);b.append(img);const x=document.createElement('span');x.textContent='×';b.append(x);b.setAttribute('aria-label','Remover foto '+(i+1));b.onclick=()=>{photos.splice(i,1);render();};thumbs.append(b);});panel.querySelector('[data-count]').textContent=photos.length+' foto(s)';finish.disabled=!photos.length||busy;};
         const addImage=async file=>{if(!file.type.startsWith('image/'))return;const bitmap=await createImageBitmap(file);const c=document.createElement('canvas'),scale=Math.min(1,1280/Math.max(bitmap.width,bitmap.height));c.width=Math.max(1,Math.round(bitmap.width*scale));c.height=Math.max(1,Math.round(bitmap.height*scale));c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close();photos.push(c.toDataURL('image/jpeg',.75));};
         let facing='environment',zoom=1,cameraRequest=0;
@@ -7213,13 +7638,23 @@ function openDriverTab(tab){clearNearbyRoutes();
         const cancel=panel.querySelector('[data-cancel-panel]'),reason=cancel.querySelector('textarea'),confirmCancel=cancel.querySelector('[data-confirm-cancel]');let selectedReason='';const validateCancel=()=>{confirmCancel.disabled=!selectedReason||(selectedReason==='Outro motivo'&&!reason.value.trim());};for(const value of ["Cliente não está em casa","Toquei a campainha e ninguém atendeu","Bati no portão e ninguém atendeu","Cliente não atende o telefone","Cliente não responde ao WhatsApp","Responsável pela coleta ausente","Estabelecimento fechado","Portaria não autorizou a entrada","Endereço incorreto","Número do imóvel não localizado","Local inacessível","Mercadoria não está pronta","Mercadoria não disponível","Mercadoria já foi retirada","Cliente recusou a coleta","Cliente solicitou cancelamento","Cliente pediu reagendamento","Mercadoria diferente da informada","Mercadoria incompatível com o veículo","Embalagem inadequada ou danificada","Local sem condições de segurança","Problema no veículo","Outro motivo"]){const b=document.createElement('button');b.type='button';b.className='release-reason';b.setAttribute('aria-pressed','false');b.innerHTML=svgIcon('check')+'<span></span>';b.querySelector('span').textContent=value;b.onclick=()=>{selectedReason=value;cancel.querySelectorAll('.release-reason').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));reason.hidden=value!=='Outro motivo';validateCancel();if(!reason.hidden)reason.focus();};cancel.querySelector('[data-reasons]').append(b);}reason.oninput=validateCancel;panel.querySelector('[data-close]').onclick=()=>{cancel.hidden=false;};panel.querySelector('[data-back]').onclick=()=>{cancel.hidden=true;};confirmCancel.onclick=()=>{if(confirmCancel.disabled||busy||driverAccepted!==o)return;const detail=selectedReason==='Outro motivo'?selectedReason+': '+reason.value.trim():selectedReason;if(!stopPickupDwell(o,'cancelled')||!save('cancelled',detail))return;stop();removeAccepted(o);closeDriverOffer();toast('Cancelamento registrado neste dispositivo');};
       }
       function readReleasedOffers(){try{const q=JSON.parse(localStorage.getItem('levaz.driver.released')||'[]');return Array.isArray(q)?q:[];}catch(_){return [];}}
-      function openReleaseAccepted(o){if(o.stage==='delivery'){toast('Mercadoria já coletada: solicite transferência ao responsável.');return;}if(document.querySelector('.driver-release-panel'))return;const panel=document.createElement('section');panel.className='driver-release-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');panel.innerHTML='<div class="driver-release-body"><strong>Cancelar aceite</strong><p>O pedido voltará à fila de chamadas. Selecione o motivo:</p><div data-reasons></div><textarea hidden placeholder="Descreva o motivo" rows="2"></textarea><div class="driver-release-actions"><button data-back>Voltar</button><button data-confirm disabled>Cancelar</button></div></div>';const reasons=['Imprevisto pessoal','Problema no veículo','Distância ou rota inviável','Mercadoria incompatível com o veículo','Não consigo cumprir o horário','Local inacessível','Outro motivo'];const input=panel.querySelector('textarea'),confirm=panel.querySelector('[data-confirm]');let reason='';const validate=()=>{confirm.disabled=!reason||(reason==='Outro motivo'&&!input.value.trim());};for(const value of reasons){const b=document.createElement('button');b.type='button';b.className='release-reason';b.setAttribute('aria-pressed','false');b.innerHTML=svgIcon('check')+'<span></span>';b.querySelector('span').textContent=value;b.onclick=()=>{reason=value;panel.querySelectorAll('.release-reason').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));input.hidden=value!=='Outro motivo';validate();};panel.querySelector('[data-reasons]').append(b);}input.oninput=validate;panel.querySelector('[data-back]').onclick=()=>panel.remove();confirm.onclick=()=>{if(confirm.disabled||!acceptedOrders.includes(o)||o.stage==='delivery')return;if(!stopPickupDwell(o,'aceite cancelado'))return;const event={reason,notes:reason==='Outro motivo'?input.value.trim():'',at:new Date().toISOString()};const released={...o,arrivedAt:0,releaseHistory:[...(o.releaseHistory||[]),event]};try{const queue=readReleasedOffers().filter(x=>x.id!==o.id);queue.push(released);localStorage.setItem('levaz.driver.released',JSON.stringify(queue));}catch(_){toast('Não foi possível devolver o pedido à fila');return;}removeAccepted(o);panel.remove();closeDriverOffer();updateAcceptedMarker(innerWidth,innerHeight);toast('Aceite cancelado · pedido voltou à fila de chamadas');};document.body.append(panel);}
+      function openReleaseAccepted(o){if(o.stage==='delivery'){toast('Mercadoria já coletada: solicite transferência ao responsável.');return;}if(document.querySelector('.driver-release-panel'))return;const panel=document.createElement('section');panel.className='driver-release-panel';panel.setAttribute('role','dialog');panel.setAttribute('aria-modal','true');if (!renderWindow(panel, 'releaseOrder')) panel.innerHTML='<div class="driver-release-body"><strong>Cancelar aceite</strong><p>O pedido voltará à fila de chamadas. Selecione o motivo:</p><div data-reasons></div><textarea hidden placeholder="Descreva o motivo" rows="2"></textarea><div class="driver-release-actions"><button data-back>Voltar</button><button data-confirm disabled>Cancelar</button></div></div>';const reasons=['Imprevisto pessoal','Problema no veículo','Distância ou rota inviável','Mercadoria incompatível com o veículo','Não consigo cumprir o horário','Local inacessível','Outro motivo'];const input=panel.querySelector('textarea'),confirm=panel.querySelector('[data-confirm]');let reason='';const validate=()=>{confirm.disabled=!reason||(reason==='Outro motivo'&&!input.value.trim());};for(const value of reasons){const b=document.createElement('button');b.type='button';b.className='release-reason';b.setAttribute('aria-pressed','false');b.innerHTML=svgIcon('check')+'<span></span>';b.querySelector('span').textContent=value;b.onclick=()=>{reason=value;panel.querySelectorAll('.release-reason').forEach(el=>el.setAttribute('aria-pressed',String(el===b)));input.hidden=value!=='Outro motivo';validate();};panel.querySelector('[data-reasons]').append(b);}input.oninput=validate;panel.querySelector('[data-back]').onclick=()=>removeWindow(panel);confirm.onclick=()=>{if(confirm.disabled||!acceptedOrders.includes(o)||o.stage==='delivery')return;if(!stopPickupDwell(o,'aceite cancelado'))return;const event={reason,notes:reason==='Outro motivo'?input.value.trim():'',at:new Date().toISOString()};const released={...o,arrivedAt:0,releaseHistory:[...(o.releaseHistory||[]),event]};try{const queue=readReleasedOffers().filter(x=>x.id!==o.id);queue.push(released);localStorage.setItem('levaz.driver.released',JSON.stringify(queue));}catch(_){toast('Não foi possível devolver o pedido à fila');return;}removeAccepted(o);removeWindow(panel);closeDriverOffer();updateAcceptedMarker(innerWidth,innerHeight);toast('Aceite cancelado · pedido voltou à fila de chamadas');};document.body.append(panel);}
       function openAcceptedDetails(){
         if(!driverAccepted||!driverMapActive())return;
         closeDriverOffer();const o=driverAccepted,card=document.createElement('section');card.id='driverOfferCard';card.setAttribute('aria-label','Pedido aceito');card.classList.add('offer-accepted');
-        card.innerHTML=o.details;
+        if (window.LevaZWindows) {
+          const snapshot = document.createElement('template');
+          snapshot.innerHTML = o.details;
+          const read = selector => snapshot.content.querySelector(selector)?.textContent;
+          renderWindow(card, 'offer', { saved: {
+            price: read('.offer-price'), distance: read('[data-km]'),
+            eta: read('[data-eta]'), route: read('[data-route-total]')
+          } });
+        } else {
+          card.innerHTML = o.details;
+        }
         card.querySelector('.offer-head span').textContent='Pedido aceito';if(!card.querySelector('[data-km]'))card.querySelector('#offerMetrics').innerHTML='<div><small>Distância até coleta</small><strong data-km>—</strong></div><div><small>Chegada estimada</small><strong data-eta>—</strong></div><small data-route-total>Calculando rota…</small>';const dwell=document.createElement('div');dwell.id='pickupDwell';dwell.hidden=true;dwell.innerHTML='<div><b>Tempo no local</b><small>No local de coleta</small></div><strong>00:00:00</strong>';card.querySelector('#offerMetrics').after(dwell);card.querySelector('[data-offer-customer]').textContent=o.customer.name;fillDriverCities(card,o);card.querySelectorAll('.offer-stop').forEach((stop,i)=>{let el=stop.querySelector('.offer-closing');if(!el){el=document.createElement('span');el.className='offer-closing';stop.lastElementChild.append(el);}el.textContent='Fechamento: '+((i===0?o.pickupClosing:o.destClosing)||'não informado');});
-        const cities=driverCities(o),citySummary=document.createElement('div');citySummary.className='accepted-city-summary';for(const [label,value] of [['Cidade de origem',cities.pickupCity],['Cidade de destino',cities.destCity]]){const row=document.createElement('div'),caption=document.createElement('small'),name=document.createElement('strong');caption.textContent=label;name.textContent=value;row.append(caption,name);citySummary.append(row);}const stops=card.querySelectorAll('.offer-stop');stops[o.stage==='delivery'?0:1]?.remove();const currentStop=card.querySelector('.offer-stop');currentStop?.querySelector('.offer-city')?.remove();currentStop?.querySelector('#offerPickup,#offerDest')?.remove();if(currentStop){const stopName=currentStop.querySelector("strong"),address=document.createElement('small');address.className='accepted-stop-address';const rawAddress=o.stage==='delivery'?o.destAddress:o.pickupAddress;address.textContent=typeof rawAddress==='string'&&rawAddress.trim()?rawAddress.trim():'Endereço não informado';if(stopName)stopName.after(address);else currentStop.lastElementChild.append(address);currentStop.after(citySummary);}card.querySelector('[data-route-total]').hidden=true;
+        const cities=driverCities(o),citySummary=document.createElement('div');citySummary.className='accepted-city-summary';for(const [label,value] of [['Cidade de origem',cities.pickupCity],['Cidade de destino',cities.destCity]]){const row=document.createElement('div'),caption=document.createElement('small'),name=document.createElement('strong');caption.textContent=label;name.textContent=value;row.append(caption,name);citySummary.append(row);}const stops=card.querySelectorAll('.offer-stop'),activeStop=o.stage==='delivery'?1:0;const unusedStop=stops[1-activeStop];if(unusedStop)unusedStop.style.display='none';const currentStop=stops[activeStop];currentStop?.querySelector('.offer-city')?.remove();currentStop?.querySelector('#offerPickup,#offerDest')?.remove();if(currentStop){const stopName=currentStop.querySelector("strong"),address=document.createElement('small');address.className='accepted-stop-address';const rawAddress=o.stage==='delivery'?o.destAddress:o.pickupAddress;address.textContent=typeof rawAddress==='string'&&rawAddress.trim()?rawAddress.trim():'Endereço não informado';if(stopName)stopName.after(address);else currentStop.lastElementChild.append(address);currentStop.after(citySummary);}card.querySelector('[data-route-total]').hidden=true;
         const dismiss=card.querySelector('[data-dismiss]');dismiss.setAttribute('aria-label','Fechar detalhes');dismiss.onclick=closeDriverOffer;
         const action=card.querySelector('[data-interest]');action.textContent=o.stage==='delivery'?'Finalizar entrega':'Coletar';action.onclick=()=>{if(o.stage!=='delivery'){openPickupCamera(o);return;}if(!completeDriverDelivery(o))return;closeDriverOffer();toast('Entrega finalizada');};if(o.stage==='delivery')card.querySelector('#offerMetrics>div small').textContent='Distância até entrega';
         const navRow=document.createElement('div');navRow.className='offer-nav-row';
@@ -7229,8 +7664,12 @@ function openDriverTab(tab){clearNearbyRoutes();
         const refreshNav=()=>{const label=select.value==='levaz'?'LevaZ GPS':select.value==='waze'?'Waze':'Google Maps';nav.innerHTML=svgIcon('route')+' <span>'+label+'</span>';nav.setAttribute('aria-label',label);};refreshNav();
         select.onchange=()=>{try{localStorage.setItem('levaz.driver.navigation',select.value);}catch(_){}refreshNav();};
         nav.onclick=()=>{const delivery=o.stage==='delivery',target=delivery?o.dest:o.pickup;if(!acceptedOrders.includes(o)||!validCoordinates(target)){toast('Destino do pedido indisponível');return;}if(select.value==='levaz'){startDriverNavigation({coords:target,name:(delivery?o.destName:o.pickupName)||'Pedido',label:o.customer?.name||'Cliente',address:delivery?o.destAddress:o.pickupAddress,orderId:o.id,contact:o.cargoDetails?.responsible||o.responsible||'',notes:o.cargoDetails?.driverNotes||o.driverNotes||'',kind:delivery?'Entrega':'Coleta'});return;}const coords=encodeURIComponent(target.join(','));const url=select.value==='waze'?'https://waze.com/ul?ll='+coords+'&navigate=yes':'https://www.google.com/maps/dir/?api=1&destination='+coords+'&travelmode=driving&dir_action=navigate';window.open(url,'_blank','noopener,noreferrer');};
-        const picker=document.createElement('div');picker.className='offer-nav-picker';picker.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';picker.append(select);navRow.append(nav,picker);const actions=document.createElement('div');actions.className='accepted-actions';action.before(actions);actions.append(navRow,action);if(o.stage!=='delivery'){const release=document.createElement('button');release.type='button';release.className='accepted-release';release.innerHTML=svgIcon('close')+' Cancelar aceite';release.onclick=()=>openReleaseAccepted(o);actions.after(release);}
-        card.querySelector(':scope > small').textContent='Pedido simulado · sem integração com servidor';card.classList.add('accepted-compact');const head=card.querySelector('.offer-head'),price=card.querySelector('.offer-price');if(price)head.insertBefore(price,dismiss);head.querySelector('span').textContent=o.stage==='delivery'?'Coletado · entrega':'Aceito · coleta';const record=pickupRecord(o.id),images=(record?.photos||[]).filter(src=>typeof src==='string'&&src.startsWith('data:image/'));if(images.length){const b=document.createElement('button'),img=document.createElement('img'),count=document.createElement('span');b.className='accepted-photo';b.type='button';b.setAttribute('aria-label','Abrir galeria da coleta');img.src=images[0];img.alt='Comprovante';count.textContent=images.length+' fotos';b.append(img,count);b.onclick=()=>openDriverPhoto(images[0],record,o);card.querySelector('.offer-customer').append(b);}const d=o.cargoDetails||{},contact=document.createElement('section');contact.className='accepted-contact';const person=document.createElement('div');person.className='accepted-contact-row';const name=document.createElement('div'),nameLabel=document.createElement('small'),nameValue=document.createElement('strong');nameLabel.textContent='Vendedor / responsável';nameValue.textContent=d.responsible||o.responsible||'Não informado';name.append(nameLabel,nameValue);const phone=document.createElement('div'),phoneLabel=document.createElement('small'),phoneValue=document.createElement('span');phoneLabel.textContent='Telefone';const number=String(d.responsiblePhone||o.responsiblePhone||'').trim();phoneValue.textContent=number||'Não informado';phone.append(phoneLabel,phoneValue);let digits=number.replace(/\D/g,'');if(!number.startsWith('+')&&(digits.length===10||digits.length===11))digits='55'+digits;if(number&&/^[+\d\s().-]+$/.test(number)&&/^[1-9]\d{9,14}$/.test(digits)){const call=document.createElement('a');call.href='https://wa.me/'+digits;call.target='_blank';call.rel='noopener noreferrer';call.setAttribute('aria-label','Conversar com responsável no WhatsApp');call.textContent=number;call.className='accepted-whatsapp';phoneValue.replaceWith(call);}person.append(name,phone);const notes=document.createElement('div');notes.className='accepted-notes';const noteLabel=document.createElement('small'),noteText=document.createElement('p');noteLabel.textContent='Observações para o motorista';const instruction=String(d.driverNotes||o.driverNotes||'').trim();if(!instruction){noteText.textContent='Sem observações';}else{const phonePattern=/(?<![\w\d])(?:\+55[ \t.-]*)?(?:\(\d{2}\)|\d{2})[ \t.-]*(?:9\d{4}|\d{4})[ \t.-]*\d{4}(?![\w\d])/g;let cursor=0;for(const match of instruction.matchAll(phonePattern)){let digits=match[0].replace(/\D/g,'');if(digits.length===10||digits.length===11)digits='55'+digits;if(!/^55[1-9]\d{9,10}$/.test(digits))continue;noteText.append(document.createTextNode(instruction.slice(cursor,match.index)));const link=document.createElement('a');link.className='accepted-notes-whatsapp';link.href='https://wa.me/'+digits;link.target='_blank';link.rel='noopener noreferrer';const local=digits.slice(2);link.textContent='('+local.slice(0,2)+') '+local.slice(2,-4)+'-'+local.slice(-4);link.setAttribute('aria-label','Conversar no WhatsApp com '+link.textContent);noteText.append(link);cursor=match.index+match[0].length;}noteText.append(document.createTextNode(instruction.slice(cursor)));}notes.classList.toggle('is-empty',!instruction);notes.append(noteLabel,noteText);contact.append(person,notes);const customerBox=card.querySelector('.offer-customer');const clientButton=document.createElement('a');clientButton.className='accepted-client-whatsapp';clientButton.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-13 8L3 21l1.5-5A9 9 0 1 1 21 11.5Z"/><path d="M8 8c0 4 4 8 8 8"/></svg><span>WhatsApp do cliente</span>';const clientNumber=String(o.customer?.phone||o.customer?.whatsapp||o.customerPhone||'').trim();let clientDigits=clientNumber.replace(/\D/g,'');if(!clientNumber.startsWith('+')&&(clientDigits.length===10||clientDigits.length===11))clientDigits='55'+clientDigits;if(/^[+\d\s().-]+$/.test(clientNumber)&&/^[1-9]\d{9,14}$/.test(clientDigits)){clientButton.href='https://wa.me/'+clientDigits;clientButton.target='_blank';clientButton.rel='noopener noreferrer';}else{clientButton.setAttribute('aria-disabled','true');clientButton.title='Cliente sem telefone cadastrado';clientButton.querySelector('span').textContent=(o.customer?.name||'Cliente')+' · sem telefone';}if(clientButton.hasAttribute('href'))clientButton.querySelector('span').textContent='Falar com '+(o.customer?.name||'cliente');const clientPhoto=customerBox.querySelector('.accepted-photo');if(clientPhoto){const clientRow=document.createElement('div');clientRow.className='accepted-client-row';clientRow.append(clientButton,clientPhoto);customerBox.replaceWith(clientRow);}else{customerBox.replaceWith(clientButton);}if(currentStop){currentStop.classList.add('accepted-current-stop');const stopName=currentStop.querySelector('strong');if(stopName){const stopLabel=document.createElement('small');stopLabel.className='accepted-stop-label';stopLabel.textContent=o.stage==='delivery'?'Local da entrega':'Local da coleta';stopName.before(stopLabel);}citySummary.after(contact);}else{clientButton.after(contact);}document.body.appendChild(card);bindDriverOfferGesture(card);updatePickupDwell();refreshVisibleOffer();
+        const picker=document.createElement('div');picker.className='offer-nav-picker';picker.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';picker.append(select);navRow.append(nav,picker);let actions=card.querySelector('.accepted-actions');if(!actions){actions=document.createElement('div');actions.className='accepted-actions';action.before(actions);actions.append(action);}actions.prepend(navRow);if(o.stage!=='delivery'){const release=document.createElement('button');release.type='button';release.className='accepted-release';release.innerHTML=svgIcon('close')+' Cancelar aceite';release.onclick=()=>openReleaseAccepted(o);actions.after(release);}
+        card.querySelector(':scope > small').textContent='Pedido simulado · sem integração com servidor';card.classList.add('accepted-compact');const head=card.querySelector('.offer-head'),price=card.querySelector('.offer-price');if(price&&price.parentNode!==head)head.insertBefore(price,dismiss);head.querySelector('span').textContent=o.stage==='delivery'?'Coletado · entrega':'Aceito · coleta';const record=pickupRecord(o.id),images=(record?.photos||[]).filter(src=>typeof src==='string'&&src.startsWith('data:image/'));if(images.length){const b=document.createElement('button'),img=document.createElement('img'),count=document.createElement('span');b.className='accepted-photo';b.type='button';b.setAttribute('aria-label','Abrir galeria da coleta');img.src=images[0];img.alt='Comprovante';count.textContent=images.length+' fotos';b.append(img,count);b.onclick=()=>openDriverPhoto(images[0],record,o);card.querySelector('.offer-customer').append(b);}const d=o.cargoDetails||{},contact=document.createElement('section');contact.className='accepted-contact';const person=document.createElement('div');person.className='accepted-contact-row';const name=document.createElement('div'),nameLabel=document.createElement('small'),nameValue=document.createElement('strong');nameLabel.textContent='Vendedor / responsável';nameValue.textContent=d.responsible||o.responsible||'Não informado';name.append(nameLabel,nameValue);const phone=document.createElement('div'),phoneLabel=document.createElement('small'),phoneValue=document.createElement('span');phoneLabel.textContent='Telefone';const number=String(d.responsiblePhone||o.responsiblePhone||'').trim();phoneValue.textContent=number||'Não informado';phone.append(phoneLabel,phoneValue);let digits=number.replace(/\D/g,'');if(!number.startsWith('+')&&(digits.length===10||digits.length===11))digits='55'+digits;if(number&&/^[+\d\s().-]+$/.test(number)&&/^[1-9]\d{9,14}$/.test(digits)){const call=document.createElement('a');call.href='https://wa.me/'+digits;call.target='_blank';call.rel='noopener noreferrer';call.setAttribute('aria-label','Conversar com responsável no WhatsApp');call.textContent=number;call.className='accepted-whatsapp';phoneValue.replaceWith(call);}person.append(name,phone);const notes=document.createElement('div');notes.className='accepted-notes';const noteLabel=document.createElement('small'),noteText=document.createElement('p');noteLabel.textContent='Observações para o motorista';const instruction=String(d.driverNotes||o.driverNotes||'').trim();if(!instruction){noteText.textContent='Sem observações';}else{const phonePattern=/(?<![\w\d])(?:\+55[ \t.-]*)?(?:\(\d{2}\)|\d{2})[ \t.-]*(?:9\d{4}|\d{4})[ \t.-]*\d{4}(?![\w\d])/g;let cursor=0;for(const match of instruction.matchAll(phonePattern)){let digits=match[0].replace(/\D/g,'');if(digits.length===10||digits.length===11)digits='55'+digits;if(!/^55[1-9]\d{9,10}$/.test(digits))continue;noteText.append(document.createTextNode(instruction.slice(cursor,match.index)));const link=document.createElement('a');link.className='accepted-notes-whatsapp';link.href='https://wa.me/'+digits;link.target='_blank';link.rel='noopener noreferrer';const local=digits.slice(2);link.textContent='('+local.slice(0,2)+') '+local.slice(2,-4)+'-'+local.slice(-4);link.setAttribute('aria-label','Conversar no WhatsApp com '+link.textContent);noteText.append(link);cursor=match.index+match[0].length;}noteText.append(document.createTextNode(instruction.slice(cursor)));}notes.classList.toggle('is-empty',!instruction);notes.append(noteLabel,noteText);contact.append(person,notes);const customerBox=card.querySelector('.offer-customer');const clientButton=document.createElement('a');clientButton.className='accepted-client-whatsapp';clientButton.innerHTML='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5a9 9 0 0 1-13 8L3 21l1.5-5A9 9 0 1 1 21 11.5Z"/><path d="M8 8c0 4 4 8 8 8"/></svg><span>WhatsApp do cliente</span>';const clientNumber=String(o.customer?.phone||o.customer?.whatsapp||o.customerPhone||'').trim();let clientDigits=clientNumber.replace(/\D/g,'');if(!clientNumber.startsWith('+')&&(clientDigits.length===10||clientDigits.length===11))clientDigits='55'+clientDigits;if(/^[+\d\s().-]+$/.test(clientNumber)&&/^[1-9]\d{9,14}$/.test(clientDigits)){clientButton.href='https://wa.me/'+clientDigits;clientButton.target='_blank';clientButton.rel='noopener noreferrer';}else{clientButton.setAttribute('aria-disabled','true');clientButton.title='Cliente sem telefone cadastrado';clientButton.querySelector('span').textContent=(o.customer?.name||'Cliente')+' · sem telefone';}if(clientButton.hasAttribute('href'))clientButton.querySelector('span').textContent='Falar com '+(o.customer?.name||'cliente');const clientPhoto=customerBox.querySelector('.accepted-photo');
+        let clientCard=clientButton;
+        if(clientPhoto){clientCard=document.createElement('div');clientCard.className='accepted-client-row';clientCard.append(clientButton,clientPhoto);}
+        if(card.dataset.windowRenderer==='react'){customerBox.replaceChildren(clientCard);customerBox.style.display='contents';}
+        else{customerBox.replaceWith(clientCard);}if(currentStop){currentStop.classList.add('accepted-current-stop');const stopName=currentStop.querySelector('strong');if(stopName){const stopLabel=document.createElement('small');stopLabel.className='accepted-stop-label';stopLabel.textContent=o.stage==='delivery'?'Local da entrega':'Local da coleta';stopName.before(stopLabel);}citySummary.after(contact);}else{clientButton.after(contact);}document.body.appendChild(card);bindDriverOfferGesture(card);updatePickupDwell();refreshVisibleOffer();
       }
       function fitDriverOffer(){
         if(!driverOffer)return;const card=document.getElementById('driverOfferCard');if(!card)return;
@@ -7255,24 +7694,51 @@ function openDriverTab(tab){clearNearbyRoutes();
         const start=[...state.userLatLng],number=++demoSequence,slot=[0,0,1,2,3,4,5,2,6,7,4,8,9,1][(number-1)%14],anchor=driverDemoAnchor||(driverDemoAnchor=[...start]),scenarios=[[180,20,900,65],[450,110,1600,170],[850,230,2500,300],[1500,320,3800,30],[2500,75,5500,125],[4000,165,7500,220],[6500,260,10000,310],[10000,350,15000,45],[14000,135,20000,190],[22000,285,28000,330]], [pickupMeters,pickupBearing,destMeters,destBearing]=scenarios[slot],offset=(meters,bearing)=>{const angle=bearing*Math.PI/180;return [anchor[0]+Math.cos(angle)*meters/111320,anchor[1]+Math.sin(angle)*meters/(111320*Math.max(.1,Math.cos(anchor[0]*Math.PI/180)))];},pickup=offset(pickupMeters,pickupBearing),dest=offset(destMeters,destBearing);
         const released=readReleasedOffers().find(x=>!acceptedOrders.some(y=>y.id===x.id));if(driverNav){if(driverNav.overview)finishDriverRouteOverview(driverNav);driverNav.interruptedZoom=state.targetZoom;}const o=driverOffer=released?{...released,start,line:null}:{start,pickup,dest,number,line:null,pickupName:"Estabelecimento de teste "+(slot+1),destName:"Destino de teste "+(slot+1),pickupCity:demoCityAt(pickup),destCity:demoCityAt(dest),vehicle:driverVehicle,customer:{name:"Cliente de demonstração "+number},cargoDetails:{item:["Caixa","Sacola","Envelope"][(number-1)%3],responsible:"Responsável de teste "+number,responsiblePhone:"",driverNotes:"Pedido de teste: procurar o responsável no balcão."}};state.gpsFollowEnabled=false;updateFollowButton();syncDriverNavPanel();
         const card=document.createElement('section');card.id='driverOfferCard';card.setAttribute('aria-label','Nova solicitação');card.classList.add('offer-pending');
-        card.innerHTML='<div class="offer-head"><span>'+svgIcon('box')+' Novo pedido</span><button data-dismiss aria-label="Recusar solicitação">'+svgIcon('close')+'</button></div><strong class="offer-price">R$ 18,50</strong><div id="offerMetrics"><div><small>Distância até coleta</small><strong data-km>—</strong></div><div><small>Chegada estimada</small><strong data-eta>—</strong></div><small data-route-total>Calculando rota…</small></div><div class="offer-customer"><span class="offer-customer-icon">'+svgIcon('user')+'</span><div><small>Cliente solicitante</small><strong data-offer-customer></strong></div></div><div class="offer-stop"><b>A</b><div><strong>Coleta de demonstração</strong><small id="offerPickup">Ponto simulado</small><span class="offer-closing">Fechamento: não informado</span></div></div><div class="offer-stop"><b>B</b><div><strong>Entrega de demonstração</strong><small id="offerDest">Destino simulado</small><span class="offer-closing">Fechamento: não informado</span></div></div><button data-interest>ACEITAR</button><small>Simulação · nenhum pedido real será aceito</small>';
+        if (!renderWindow(card, 'offer')) card.innerHTML='<div class="offer-head"><span>'+svgIcon('box')+' Novo pedido</span><button data-dismiss aria-label="Recusar solicitação">'+svgIcon('close')+'</button></div><strong class="offer-price">R$ 18,50</strong><div id="offerMetrics"><div><small>Distância até coleta</small><strong data-km>—</strong></div><div><small>Chegada estimada</small><strong data-eta>—</strong></div><small data-route-total>Calculando rota…</small></div><div class="offer-customer"><span class="offer-customer-icon">'+svgIcon('user')+'</span><div><small>Cliente solicitante</small><strong data-offer-customer></strong></div></div><div class="offer-stop"><b>A</b><div><strong>Coleta de demonstração</strong><small id="offerPickup">Ponto simulado</small><span class="offer-closing">Fechamento: não informado</span></div></div><div class="offer-stop"><b>B</b><div><strong>Entrega de demonstração</strong><small id="offerDest">Destino simulado</small><span class="offer-closing">Fechamento: não informado</span></div></div><button data-interest>ACEITAR</button><small>Simulação · nenhum pedido real será aceito</small>';
         const countdown=document.createElement('div');countdown.className='offer-countdown';countdown.innerHTML='<div class="offer-countdown-label"><span>Tempo para aceitar</span><strong>30 s</strong></div><div class="offer-countdown-track"><i></i></div>';card.querySelector('.offer-head').after(countdown);const deadline=Date.now()+30000;const tick=()=>{if(driverOffer!==o)return;const left=Math.max(0,deadline-Date.now());countdown.querySelector('strong').textContent=Math.ceil(left/1000)+' s';countdown.querySelector('i').style.width=(left/300)+'%';countdown.classList.toggle('urgent',left<=10000);if(!left){recordMissedOffer();closeDriverOffer();toast('Tempo para aceitar encerrado');}};driverOfferTimer=setInterval(tick,100);const summary=document.createElement('div');summary.className='offer-mini-stops';for(const [letter,name] of [['A',o.pickupName],['B',o.destName]]){const row=document.createElement('div');const badge=document.createElement('b');badge.textContent=letter;const label=document.createElement('span');label.textContent=name|| (letter==='A'?'Coleta':'Entrega');row.append(badge,label);summary.append(row);}card.querySelector('.offer-price').after(summary);card.querySelector('[data-offer-customer]').textContent=o.customer.name;fillDriverCities(card,o);document.body.appendChild(card);bindDriverOfferGesture(card);card.querySelector('[data-dismiss]').onclick=()=>{recordMissedOffer();closeDriverOffer();};card.querySelector('[data-interest]').onclick=()=>{if(driverOffer!==o||Date.now()>=deadline){tick();return;}driverAccepted={...o,earningsCents:1850,pickupName:o.pickupName,details:card.innerHTML,id:o.id||crypto.randomUUID(),stage:"pickup",arrivedAt:0,dwellHistory:o.dwellHistory||[]};acceptedOrders.push(driverAccepted);saveAccepted();if(o.id){try{localStorage.setItem("levaz.driver.released",JSON.stringify(readReleasedOffers().filter(x=>x.id!==o.id)));}catch(_){}}closeDriverOffer();if(driverNav){updateAcceptedMarker(innerWidth,innerHeight);toast("Pedido aceito · retomando navegação");return;}const q=latLngToWorld(driverAccepted.pickup),p=latLngToWorld(start);state.gpsFollowEnabled=false;updateFollowButton();state.targetCamX=(q.x+p.x)/2;state.targetCamY=(q.y+p.y)/2;state.targetZoom=Math.max(.02,Math.min(1.3,(innerWidth-100)/Math.max(1,Math.abs(q.x-p.x)),Math.max(60,innerHeight-220)/Math.max(1,Math.abs(q.y-p.y))));updateAcceptedMarker(innerWidth,innerHeight);toast("Pedido aceito · toque no marcador de coleta");};fitDriverOffer();
         const points=[start,o.pickup,o.dest];fetch('https://router.project-osrm.org/route/v1/driving/'+points.map(p=>p[1]+','+p[0]).join(';')+'?overview=full&geometries=geojson&steps=true').then(r=>{if(!r.ok)throw Error('route');return r.json()}).then(data=>{if(driverOffer!==o)return;const route=data.routes?.[0];if(!route?.geometry?.coordinates?.length||!route.legs?.length)throw Error('route');o.line=route.geometry.coordinates.map(p=>[p[1],p[0]]);o.deliveryMeters=route.legs[1]?.distance;const legPoints=route.legs[1]?.steps?.flatMap(step=>(step.geometry?.coordinates||[]).map(p=>[p[1],p[0]]));if(legPoints?.length>1)o.deliveryLine=legPoints;const km=route.distance/1000;card.querySelector('[data-km]').textContent=(route.legs[0].distance/1000).toFixed(1)+' km';card.querySelector('[data-eta]').textContent=Math.max(1,Math.round(route.legs[0].duration/60))+' min';card.querySelector('[data-route-total]').textContent='Percurso total: '+km.toFixed(1)+' km · R$ '+(18.5/Math.max(.01,km)).toFixed(2).replace('.',',')+'/km';['#offerPickup','#offerDest'].forEach((id,i)=>{const leg=route.legs[i];if(leg)card.querySelector(id).textContent=Math.round(leg.duration/60)+' min · '+(leg.distance/1000).toFixed(1)+' km · ponto simulado'});fitDriverOffer();}).catch(()=>{if(driverOffer===o)card.querySelector('[data-route-total]').textContent='Rota indisponível · linha aproximada';});
       }
-      function openQuickSettings(){
-        const b=document.getElementById('roleSwitch'),p=document.getElementById('quickSettings');
-        if(!p.hidden){closeQuickSettings();return;}
-        p.innerHTML='<strong>Configurações rápidas</strong><button data-quick="theme">Aparência (experimental)</button><button data-quick="role">'+svgIcon('swap')+' Trocar usuário</button>'+(demoRole==='driver'?'<button data-quick="sound">'+svgIcon('wifi')+' Tocar som</button>':'')+(driverMapActive()?'<button data-quick="offline">'+svgIcon('close')+' Ficar offline</button>':'');
-        p.hidden=false;b.setAttribute('aria-expanded','true');
-        const rect=b.getBoundingClientRect(),w=p.offsetWidth,h=p.offsetHeight;
-        p.style.left=Math.max(8,Math.min(innerWidth-w-8,rect.right-w))+'px';
-        p.style.top=Math.max(8,Math.min(innerHeight-h-8,rect.top>=h+12?rect.top-h-8:rect.bottom+8))+'px';
-        p.querySelectorAll('[data-quick]').forEach(el=>el.onclick=()=>{closeQuickSettings();if(el.dataset.quick==='role')chooseRole();else if(el.dataset.quick==='offline')openDriverServicePanel();else if(el.dataset.quick==='theme')openThemeSettings();else driverSoundAction();});
+      function openQuickSettings() {
+        const b = document.getElementById('roleSwitch'), p = document.getElementById('quickSettings');
+        if (!p.hidden) { closeQuickSettings(); return; }
+        const actions = [
+          { key: 'theme', label: 'Aparência (experimental)' },
+          { key: 'role', label: 'Trocar usuário', icon: 'swap' }
+        ];
+        if (demoRole === 'driver') actions.push({ key: 'sound', label: 'Tocar som', icon: 'wifi' });
+        if (driverMapActive()) actions.push({ key: 'offline', label: 'Ficar offline', icon: 'close' });
+        const handlers = { theme: openThemeSettings, role: chooseRole, sound: driverSoundAction, offline: openDriverServicePanel };
+        const onSelect = key => { closeQuickSettings(); handlers[key](); };
+        if (!renderWindow(p, 'quickSettings', { actions, onSelect })) {
+          p.innerHTML = '<strong>Configurações rápidas</strong>' + actions.map(({ key, label, icon }) =>
+            '<button type="button" data-quick="' + key + '">' + (icon ? svgIcon(icon) + ' ' : '') + label + '</button>').join('');
+          p.querySelectorAll('[data-quick]').forEach(button => button.onclick = () => onSelect(button.dataset.quick));
+        }
+        p.hidden = false;
+        b.setAttribute('aria-expanded', 'true');
+        const rect = b.getBoundingClientRect(), w = p.offsetWidth, h = p.offsetHeight;
+        p.style.left = Math.max(8, Math.min(innerWidth - w - 8, rect.right - w)) + 'px';
+        p.style.top = Math.max(8, Math.min(innerHeight - h - 8, rect.top >= h + 12 ? rect.top - h - 8 : rect.bottom + 8)) + 'px';
       }
-      function openThemeSettings(){
-        const theme=window.LevaZTheme;if(!theme){toast('Módulo de aparência indisponível');return;}
-        openModal({title:'Aparência',body:'<section class="theme-settings"><p>Modo claro em desenvolvimento. Algumas telas ainda permanecem escuras.</p><div role="group" aria-label="Tema do aplicativo">'+[['light','Claro'],['dark','Escuro'],['system','Automático']].map(([v,label])=>'<button type="button" data-theme-choice="'+v+'" aria-pressed="'+(theme.getPreference()===v)+'">'+label+'</button>').join('')+'</div></section>'});
-        document.querySelectorAll('[data-theme-choice]').forEach(b=>b.onclick=()=>{theme.set(b.dataset.themeChoice);document.querySelectorAll('[data-theme-choice]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.themeChoice===theme.getPreference())));});
+
+      function openThemeSettings() {
+        const theme = window.LevaZTheme;
+        if (!theme) { toast('Módulo de aparência indisponível'); return; }
+        const options = [['light', 'Claro'], ['dark', 'Escuro'], ['system', 'Automático']];
+        openModal({
+          title: 'Aparência',
+          body: '<section class="theme-settings"><p>Modo claro em desenvolvimento. Algumas telas ainda permanecem escuras.</p><div role="group" aria-label="Tema do aplicativo">' +
+            options.map(([value, label]) => '<button type="button" data-theme-choice="' + value +
+              '" aria-pressed="' + (theme.getPreference() === value) + '">' + label + '</button>').join('') + '</div></section>',
+          content: { name: 'theme', props: { theme, options } }
+        });
+        if (!reactModalActive) {
+          const buttons = document.querySelectorAll('[data-theme-choice]');
+          buttons.forEach(button => button.onclick = () => {
+            theme.set(button.dataset.themeChoice);
+            buttons.forEach(option => option.setAttribute('aria-pressed', String(option.dataset.themeChoice === theme.getPreference())));
+          });
+        }
       }
       function bindQuickSettings(){
         const b=document.getElementById('roleSwitch');let drag=null,suppress=false,saved=null;
