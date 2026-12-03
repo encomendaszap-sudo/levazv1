@@ -1,5 +1,5 @@
 import React from 'react';
-const config=JSON.parse(document.getElementById('app-config').textContent);
+const config=window.DotasConfig;
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 let pageRoot;
