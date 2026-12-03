@@ -66,17 +66,7 @@
     <noscript>Ative o JavaScript para escolher um perfil.</noscript>
   </main>
 
-  <template id="intro-template">
-    <header class="intro">
-      <p class="eyebrow"></p>
-      <h1 tabindex="-1"></h1>
-      <p class="intro-description"></p>
-    </header>
-  </template>
 
-  <template id="tile-template">
-    <a class="tile"><span class="tile-icon"></span><strong></strong><span class="tile-detail"></span></a>
-  </template>
 
   <dialog id="app-dialog" aria-labelledby="window-title">
     <div id="window-host"></div>
@@ -138,13 +128,48 @@
       </section>;
     }
 
-    let root;
+    const config = JSON.parse(document.getElementById('app-config').textContent);
+    const profileRoute = item => '#perfil/' + encodeURIComponent(item.id);
+    function Intro({title, description}) {
+      return <header className="intro"><p className="eyebrow">{config.subtitle}</p><h1 tabIndex={-1}>{title}</h1><p className="intro-description" hidden={!description}>{description}</p></header>;
+    }
+    function Tile({title, detail, glyph, href, action}) {
+      const body = <><span className="tile-icon"><Icon name={glyph}/></span><strong>{title}</strong><span className="tile-detail" hidden={!detail}>{detail}</span><Icon name="next"/></>;
+      return href ? <a className="tile" href={href}>{body}</a> : <button type="button" className="tile" data-open-window={action}>{body}</button>;
+    }
+    function Tiles({items}) { return <div className="tile-grid">{items.map(item => <Tile key={item.title} {...item}/>)}</div>; }
+    function Toolbar({href,label}) {
+      return <nav className="toolbar" aria-label="Navegação"><a href={href} className="nav-button"><Icon name="back"/>{label}</a><button className="icon-button" type="button" data-open-window="quick" aria-label="Configurações rápidas"><Icon name="settings"/></button></nav>;
+    }
+    function AccessPage() {
+      return <><Intro title={config.name} description="Escolha seu perfil de acesso"/><Tiles items={config.profiles.map(item=>({title:item.title,glyph:item.icon,href:profileRoute(item)}))}/><p className="note">Seleção de perfil para demonstração da interface.</p></>;
+    }
+    function ProfilePage({item}) {
+      return <><Toolbar href="#acesso" label="Trocar perfil"/><Intro title={item.title} description={config.name}/>{item.admin ? <Tiles items={[
+        {title:'Perfis de acesso',detail:'Ver os perfis da interface',glyph:'users',action:'profiles'},
+        {title:'Configurações',detail:'Aparência e informações do aplicativo',glyph:'settings',href:profileRoute(item)+'/configuracoes'}
+      ]}/> : <p className="empty">Nenhuma ferramenta configurada neste perfil.</p>}</>;
+    }
+    function SettingsPage({item}) {
+      return <><Toolbar href={profileRoute(item)} label="Administração"/><Intro title="Configurações" description={config.name}/><Tiles items={[
+        {title:'Aparência',detail:'Tema claro, escuro ou automático',glyph:'sun',action:'theme'},
+        {title:'Sobre o aplicativo',detail:'Nome e versão',glyph:'screen',action:'about'}
+      ]}/></>;
+    }
+    let root, pageRoot;
     window.BaseWindows = {
       render(host, model) {
         root ??= createRoot(host);
         flushSync(() => root.render(<ModalWindow model={model} />));
       }
     };
+    window.BasePages = {
+      render(host, profile, settings) {
+        pageRoot ??= createRoot(host);
+        flushSync(() => pageRoot.render(settings ? <SettingsPage item={profile}/> : profile ? <ProfilePage item={profile}/> : <AccessPage/>));
+      }
+    };
+    window.dispatchEvent(new Event('base-react-ready'));
   </script>
 
   <script>
@@ -187,110 +212,13 @@
         return '#perfil/' + encodeURIComponent(item.id);
       }
 
-      function intro(title, description) {
-        const header = template('intro-template');
-        header.querySelector('.eyebrow').textContent = config.subtitle;
-        header.querySelector('h1').textContent = title;
-        const detail = header.querySelector('.intro-description');
-        detail.textContent = description;
-        detail.hidden = !description;
-        return header;
-      }
-
-      function tile({ title, detail, glyph, href, action }) {
-        const anchor = template('tile-template');
-        let cell = anchor;
-        if (href) {
-          anchor.href = href;
-        } else {
-          cell = document.createElement('button');
-          cell.type = 'button';
-          cell.className = anchor.className;
-          cell.append(...anchor.children);
-          cell.dataset.openWindow = action;
-        }
-        cell.querySelector('.tile-icon').append(icon(glyph));
-        cell.querySelector('strong').textContent = title;
-        const description = cell.querySelector('.tile-detail');
-        description.textContent = detail || '';
-        description.hidden = !detail;
-        cell.append(icon('next'));
-        return cell;
-      }
-
-      function tiles(items) {
-        const grid = document.createElement('div');
-        grid.className = 'tile-grid';
-        grid.append(...items.map(tile));
-        return grid;
-      }
-
-      function toolbar(backHref, backLabel) {
-        const nav = document.createElement('nav');
-        nav.className = 'toolbar';
-        nav.setAttribute('aria-label', 'Navegação');
-        const back = document.createElement('a');
-        back.href = backHref;
-        back.className = 'nav-button';
-        back.append(icon('back'), backLabel);
-        const quick = document.createElement('button');
-        quick.className = 'icon-button';
-        quick.type = 'button';
-        quick.dataset.openWindow = 'quick';
-        quick.setAttribute('aria-label', 'Configurações rápidas');
-        quick.append(icon('settings'));
-        nav.append(back, quick);
-        return nav;
-      }
-
-      function accessPage() {
-        const note = document.createElement('p');
-        note.className = 'note';
-        note.textContent = 'Seleção de perfil para demonstração da interface.';
-        return [
-          intro(config.name, 'Escolha seu perfil de acesso'),
-          tiles(config.profiles.map(item => ({ title: item.title, glyph: item.icon, href: profileRoute(item) }))),
-          note
-        ];
-      }
-
-      function profilePage(item) {
-        const header = intro(item.title, config.name);
-        if (item.admin) {
-          return [
-            toolbar('#acesso', 'Trocar perfil'), header,
-            tiles([
-              { title: 'Perfis de acesso', detail: 'Ver os perfis da interface', glyph: 'users', action: 'profiles' },
-              { title: 'Configurações', detail: 'Aparência e informações do aplicativo', glyph: 'settings',
-                href: profileRoute(item) + '/configuracoes' }
-            ])
-          ];
-        }
-
-        const empty = document.createElement('p');
-        empty.className = 'empty';
-        empty.textContent = 'Nenhuma ferramenta configurada neste perfil.';
-        return [toolbar('#acesso', 'Trocar perfil'), header, empty];
-      }
-
-      function settingsPage(item) {
-        return [
-          toolbar(profileRoute(item), 'Administração'),
-          intro('Configurações', config.name),
-          tiles([
-            { title: 'Aparência', detail: 'Tema claro, escuro ou automático', glyph: 'sun', action: 'theme' },
-            { title: 'Sobre o aplicativo', detail: 'Nome e versão', glyph: 'screen', action: 'about' }
-          ])
-        ];
-      }
-
       function renderPage(focusHeading) {
         if (dialog.open) dialog.close();
         const [, id, section] = /^#perfil\/([^/]+)(?:\/([^/]+))?$/.exec(location.hash) || [];
         const profile = config.profiles.find(item => encodeURIComponent(item.id) === id);
         const settings = section === 'configuracoes' && profile?.admin;
-        const nodes = settings ? settingsPage(profile) : profile ? profilePage(profile) : accessPage();
-        shell.replaceChildren(...nodes);
+        if (!window.BasePages) return;
+        window.BasePages.render(shell, profile, settings);
         shell.classList.remove('page-enter');
         if (!focusHeading) return;
         requestAnimationFrame(() => {
@@ -436,6 +364,7 @@
         if (!dialog.open && trigger?.isConnected) trigger.focus();
       });
 
+      window.addEventListener('base-react-ready', () => renderPage(false));
       window.addEventListener('hashchange', () => renderPage(true));
       renderPage(false);
     })();
