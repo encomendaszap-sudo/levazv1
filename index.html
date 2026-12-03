@@ -88,15 +88,15 @@
     </section>
   </template>
 
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas/elementos.jsx"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas/acesso.jsx"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas/configuracoes.jsx"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas/vendas.jsx"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas/expedicao.jsx"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas/deposito.jsx"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas/entregador.jsx"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas/administracao.jsx"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas/mobilidade.jsx"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas.jsx"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/acesso.jsx"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/configuracoes.jsx"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/vendas.jsx"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/expedicao.jsx"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/deposito.jsx"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/entregador.jsx"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/administracao.jsx"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/mobilidade.jsx"></script>
   <script type="text/babel" data-type="module" data-presets="react">
     import React from 'react';
     import { flushSync } from 'react-dom';
@@ -137,25 +137,13 @@
       </section>;
     }
 
-    const config = JSON.parse(document.getElementById('app-config').textContent);
-    let root, pageRoot;
+    let root;
     window.BaseWindows = {
       render(host, model) {
         root ??= createRoot(host);
         flushSync(() => root.render(<ModalWindow model={model} />));
       }
     };
-    window.BasePages = {
-      render(host, profile, settings) {
-        const {AccessPage, SettingsPage} = window.BasePageComponents;
-        const ProfilePage = profile && window.BasePageComponents[profile.id];
-        pageRoot ??= createRoot(host);
-        flushSync(() => pageRoot.render(settings ? <SettingsPage item={profile}/> : profile ? <ProfilePage item={profile}/> : <AccessPage/>));
-      }
-    };
-    const notifyReady = () => { if (window.BasePageUI && ['AccessPage','SettingsPage',...config.profiles.map(p=>p.id)].every(key=>window.BasePageComponents?.[key])) window.dispatchEvent(new Event('base-react-ready')); };
-    window.addEventListener('base-pages-ready', notifyReady);
-    notifyReady();
   </script>
 
   <script>
