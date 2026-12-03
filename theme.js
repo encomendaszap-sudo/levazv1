@@ -1,7 +1,7 @@
 (() => {
   'use strict';
 
-  const config = JSON.parse(document.getElementById('app-config').textContent);
+  const config = window.DotasConfig;
   const key = config.storageNamespace + '.theme';
   const valid = ['light', 'dark', 'system'];
   const media = window.matchMedia('(prefers-color-scheme: dark)');
@@ -19,7 +19,7 @@
   }
 
   function apply() {
-    document.documentElement.dataset.levazTheme = resolved();
+    document.documentElement.dataset.dotasTheme = resolved();
     document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement)
       .getPropertyValue('--brand-navy').trim() || '#142D50';
   }
@@ -35,6 +35,6 @@
   media.addEventListener('change', () => {
     if (preference === 'system') apply();
   });
-  window.LevaZTheme = Object.freeze({ getPreference: () => preference, getTheme: resolved, set });
+  window.DotasTheme = Object.freeze({ getPreference: () => preference, getTheme: resolved, set });
   apply();
 })();
