@@ -39,6 +39,9 @@ A seleção de perfis é demonstrativa, sem credenciais, sessão autenticada ou 
 ## Execução local
 `node server.js` e abra http://127.0.0.1:3000. React, Babel e fontes dependem de acesso à internet.
 
+## Versionamento
+`node scripts/versionar.js --check` verifica coerência. `node scripts/versionar.js --all` incrementa todas as páginas quando uma alteração compartilhada afeta toda a interface; para impacto localizado, informe as chaves das páginas. A seleção de impacto ainda depende do responsável.
+
 ## Evolução
 Consulte [o plano de evolução](EVOLUCAO.md) para tarefas, critérios de aceite e pendências.
 

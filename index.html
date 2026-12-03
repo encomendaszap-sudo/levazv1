@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#142D50">
   <title>Dotas Sistema Base</title>
-  <script src="./ambiente-publico.js?v=1.0.373"></script>
-  <script src="./configuracoes.js?v=1.0.373"></script>
-  <script src="./componentes/rotas.js?v=1.0.373"></script>
+  <script src="./ambiente-publico.js?v=1.0.374"></script>
+  <script src="./configuracoes.js?v=1.0.374"></script>
+  <script src="./componentes/rotas.js?v=1.0.374"></script>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="icon" href="./icone.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="./theme.css?v=1.0.373">
-  <script src="./theme.js?v=1.0.373"></script>
+  <link rel="stylesheet" href="./theme.css?v=1.0.374">
+  <script src="./theme.js?v=1.0.374"></script>
   <script type="importmap">
     {
       "imports": {
@@ -33,6 +33,17 @@
     <section class="page-skeleton" role="status" aria-label="Carregando página"><span class="skeleton-sr">Carregando página…</span><div class="skeleton-header" aria-hidden="true"><div class="skeleton-line short"></div><div class="skeleton-line heading"></div><div class="skeleton-line medium"></div></div><div class="skeleton-grid" aria-hidden="true"><div class="skeleton-card"><div class="skeleton-icon"></div><div class="skeleton-line medium"></div><div class="skeleton-line short"></div></div><div class="skeleton-card"><div class="skeleton-icon"></div><div class="skeleton-line medium"></div><div class="skeleton-line short"></div></div><div class="skeleton-card"><div class="skeleton-icon"></div><div class="skeleton-line medium"></div><div class="skeleton-line short"></div></div><div class="skeleton-card"><div class="skeleton-icon"></div><div class="skeleton-line medium"></div><div class="skeleton-line short"></div></div><div class="skeleton-card"><div class="skeleton-icon"></div><div class="skeleton-line medium"></div><div class="skeleton-line short"></div></div><div class="skeleton-card"><div class="skeleton-icon"></div><div class="skeleton-line medium"></div><div class="skeleton-line short"></div></div></div></section>
     <noscript>Ative o JavaScript para escolher um perfil.</noscript>
   </main>
+  <script>
+  setTimeout(()=>{
+    const shell=document.getElementById('roleShell');
+    if(shell.getAttribute('aria-busy')!=='true')return;
+    const message=document.createElement('section');
+    message.className='empty';message.setAttribute('role','alert');
+    const p=document.createElement('p');p.textContent='Não foi possível carregar a página. Verifique a conexão e tente novamente.';
+    const b=document.createElement('button');b.type='button';b.className='nav-button';b.textContent='Tentar novamente';b.onclick=()=>location.reload();
+    message.append(p,b);shell.replaceChildren(message);
+  },15000);
+  </script>
 
 
 
@@ -46,27 +57,27 @@
 
 
 
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/icones.jsx?v=1.0.373"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/cabecalhos.jsx?v=1.0.373"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/cards.jsx?v=1.0.373"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/botoes.jsx?v=1.0.373"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/menus.jsx?v=1.0.373"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/listas.jsx?v=1.0.373"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/tema.jsx?v=1.0.373"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/janelas.jsx?v=1.0.373"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/carregamento.jsx?v=1.0.373"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas.jsx?v=1.0.373"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/acesso.jsx?v=1.0.373"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/configuracoes.jsx?v=1.0.373"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/administracao.jsx?v=1.0.373"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/icones.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/cabecalhos.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/cards.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/botoes.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/menus.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/listas.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/tema.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/janelas.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/carregamento.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/acesso.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/configuracoes.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/administracao.jsx?v=1.0.374"></script>
 
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/usuario.jsx?v=1.0.373"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/operacao.jsx?v=1.0.373"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/gestao.jsx?v=1.0.373"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/home.jsx?v=1.0.373"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/landing.jsx?v=1.0.373"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/login.jsx?v=1.0.373"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/cadastro.jsx?v=1.0.373"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/desenvolvimento.jsx?v=1.0.373"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/usuario.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/operacao.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/gestao.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/home.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/landing.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/login.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/cadastro.jsx?v=1.0.374"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/desenvolvimento.jsx?v=1.0.374"></script>
 </body>
 </html>
