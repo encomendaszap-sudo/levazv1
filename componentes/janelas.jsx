@@ -87,7 +87,7 @@ const themeOptions=window.BaseThemeOptions || [{value:'light',label:'Claro',icon
           openWindow('theme');
         } else if (action === 'select-profile') {
           dialog.close();
-          location.hash = 'acesso';
+          location.hash = window.DotasRoutes.href('AccessPage');
         } else if (currentWindow === 'theme') {
           const option = themeOptions.find(item => action === 'theme-' + item.value);
           if (!option) return;
