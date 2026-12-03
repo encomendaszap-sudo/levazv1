@@ -34,13 +34,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
+          persist-credentials: false
           ref: main
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
+          persist-credentials: false
           ref: eletro-silvania
           path: eletro-source
       - uses: actions/checkout@v4
         with:
+          fetch-depth: 1
+          persist-credentials: false
           ref: Base
           path: base-source
       - uses: actions/configure-pages@v5
@@ -80,13 +86,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for attempt in $(seq 1 30); do
+          for attempt in $(seq 1 60); do
             if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$PAGES_ARTIFACT_NAME" --jq '.artifacts[] | select(.expired == false) | .id' | grep -qx '[0-9]\+'; then
               echo "Artefato disponível"
-              sleep 1
               exit 0
             fi
-            sleep 2
+            sleep 1
           done
           echo "::error::Artefato github-pages não disponível"
           exit 1
