@@ -103,3 +103,5 @@ jobs:
           artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
 
 # Publicação solicitada: Base 1.0.365
+
+# Publicar teste de interface em produção
