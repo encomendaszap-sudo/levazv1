@@ -8,6 +8,8 @@ on:
       - theme.css
       - theme.js
       - configuracoes.js
+      - ambiente.js
+      - .env
       - manifest.webmanifest
       - icone.svg
       - 'paginas/**'
@@ -57,6 +59,8 @@ jobs:
           cp -R base-source/paginas _site/base/paginas
           test -s _site/base/componentes/paginas.jsx
           for page in acesso usuario operacao gestao administracao configuracoes; do test -s "_site/base/paginas/$page.jsx" || exit 1; done
+          node base-source/ambiente.js > _site/base/ambiente-publico.js
+          test -s _site/base/ambiente-publico.js
           test -s _site/base/index.html
           touch _site/.nojekyll
           test -s _site/index.html
