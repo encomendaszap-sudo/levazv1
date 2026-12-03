@@ -1,12 +1,8 @@
 name: Levaz - Publicar HTML
 on:
   workflow_dispatch:
-  workflow_run:
-    workflows: [Base - Solicitar publicação]
-    types: [completed]
-    branches: [Base]
   push:
-    branches: [main, eletro-silvania]
+    branches: [main, Base, eletro-silvania]
     paths:
       - index.html
       - theme.css
@@ -29,7 +25,6 @@ concurrency:
   cancel-in-progress: true
 jobs:
   publish:
-    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     env:
       PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
