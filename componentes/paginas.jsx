@@ -16,8 +16,9 @@ const shell=document.getElementById('roleShell'), dialog=document.getElementById
       function renderPage(focusHeading) {
         if (dialog.open) dialog.close();
         const [, id, section] = /^#perfil\/([^/]+)(?:\/([^/]+))?$/.exec(location.hash) || [];
-        const profile = config.profiles.find(item => encodeURIComponent(item.id) === id);
-        const publicId = config.publicPages.find(p=>location.hash==='#publico/'+p.id)?.id || (!location.hash ? 'home' : null);
+        const profile = config.phase === 'development' ? config.profiles.find(item => encodeURIComponent(item.id) === id) : null;
+        const requested = config.publicPages.find(p=>location.hash==='#publico/'+p.id)?.id;
+        const publicId = config.phase === 'development' ? requested || (!location.hash ? 'home' : null) : (requested && requested !== 'home' ? requested : 'login');
         const settings = section === 'configuracoes' && profile?.admin;
         if (!window.BasePages || !window.BasePageUI || !['AccessPage','SettingsPage',...config.profiles.map(p=>p.id),...config.publicPages.map(p=>'public:'+p.id)].every(key=>window.BasePageComponents?.[key])) return;
         window.BasePages.render(shell, profile, settings, publicId);
