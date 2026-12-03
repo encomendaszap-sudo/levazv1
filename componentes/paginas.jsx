@@ -22,7 +22,7 @@ function renderPage(focusHeading){
  flushSync(()=>root.render(<Page key={route.key} item={route.profile}/>));
  activeKey=route.key;
  shell.setAttribute('aria-busy','false');
- if(focusHeading){window.scrollTo({top:0,behavior:'instant'});shell.querySelector('h1')?.focus({preventScroll:true});}
+ if(focusHeading){shell.scrollTo({top:0,behavior:'instant'});shell.querySelector('h1')?.focus({preventScroll:true});}
 }
 window.addEventListener('base-pages-ready',()=>renderPage(false));
 window.addEventListener('hashchange',()=>renderPage(true));
