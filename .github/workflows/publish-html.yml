@@ -2,11 +2,13 @@ name: Levaz - Publicar HTML
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, Base, eletro-silvania]
     paths:
       - index.html
       - theme.css
       - theme.js
+      - 'paginas/**'
+      - 'componentes/**'
       - .github/workflows/publish-html.yml
 permissions:
   contents: read
@@ -57,7 +59,8 @@ jobs:
           test -s _site/index.html
           echo "Publicando LevaZ $(git rev-parse HEAD)"
           echo "Publicando Eletro Silvânia $(git -C eletro-source rev-parse HEAD)"
-          grep -n '"version"' _site/index.html || true
+          echo "Publicando Base $(git -C base-source rev-parse HEAD)"
+          grep -n '"version"' _site/base/index.html || true
       - uses: actions/upload-pages-artifact@v3
         with:
           name: ${{ env.PAGES_ARTIFACT_NAME }}
