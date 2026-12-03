@@ -62,6 +62,7 @@ jobs:
           for page in acesso usuario operacao gestao administracao configuracoes home landing login cadastro; do test -s "_site/base/paginas/$page.jsx" || exit 1; done
           node base-source/ambiente.js > _site/base/ambiente-publico.js
           test -s _site/base/ambiente-publico.js
+          grep -F 'dev-fab-version' _site/base/componentes/desenvolvimento.jsx
           test -s _site/base/index.html
           grep -F 'Dotas Sistema Base · Versão' _site/base/paginas/acesso.jsx
           touch _site/.nojekyll
