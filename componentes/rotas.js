@@ -1,0 +1,14 @@
+(function(){
+ const config=window.DotasConfig;
+ const routes=[
+ {hash:'#desenvolvimento',key:'public:home',title:'Dotas Sistema Base · Painel inicial',group:'development',private:true,aliases:['#publico/home','#home']},
+ ...config.publicPages.filter(p=>p.id!=='home').map(p=>({hash:'#publico/'+p.id,key:'public:'+p.id,title:p.title,group:'public',aliases:['#'+p.id]})),
+ {hash:'#acesso',key:'AccessPage',title:'Seletor de perfis',group:'private',private:true,aliases:['#privado']},
+ ...config.profiles.map(p=>({hash:'#perfil/'+encodeURIComponent(p.id),key:p.id,title:p.title,group:'private',private:true,profile:p})),
+ ...config.profiles.filter(p=>p.admin).map(p=>({hash:'#perfil/'+encodeURIComponent(p.id)+'/configuracoes',key:'SettingsPage',title:'Configurações',group:'private',private:true,profile:p}))
+ ];
+ const byKey=key=>routes.find(r=>r.key===key);
+ const fallback=()=>byKey(config.phase==='development'?'public:home':'public:login');
+ function resolve(hash){const normalized=hash.replace(/^#\//,'#').replace(/\/$/,'');const route=routes.find(r=>r.hash===normalized||r.aliases?.includes(normalized));return route&&(!route.private||config.phase==='development')?route:fallback()}
+ window.DotasRoutes=Object.freeze({routes,resolve,href:key=>byKey(key)?.hash||fallback().hash,profile:id=>byKey(id)?.hash||fallback().hash});
+})();
