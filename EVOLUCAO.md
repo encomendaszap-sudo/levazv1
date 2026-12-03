@@ -1,0 +1,15 @@
+# Plano de evolução — Base
+
+Referência: auditoria v1.0.369. Ambiente de desenvolvimento. Sem migração ou novas dependências nesta etapa.
+
+| ID | Tarefa | Estado | Aceite |
+|---|---|---|---|
+| E01-T01 | Alinhar documentação e regras | Em auditoria | Fluxos e limites coerentes com código |
+| E01-T02 | Padronizar componentes e CSS | Pendente | Sem regressões de interface |
+| E02-T01 | Validar três modos de ambiente | Pendente | Rotas e controles corretos nos três modos |
+| E03-T01 | Automatizar versionamento | Pendente | Versões coerentes e verificáveis |
+| E04-T01 | Testes automatizados | Pendente | Rotas, ambientes e recursos verificados |
+| E05-T01 | Migração de repositório | Aguardando autorização | Destino e publicação aprovados |
+| E06-T01 | Auditoria integrada | Pendente | Evidências e pendências registradas |
+
+Ciclo por tarefa: planejamento, organização, execução, auditoria, correção e documentação. Não marcar concluído sem evidência. Autenticação real e dados privados permanecem fora do escopo atual.

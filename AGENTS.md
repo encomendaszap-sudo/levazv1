@@ -6,10 +6,10 @@ Base modular reutilizável, independente de segmentos comerciais. Estas instruç
 ## Duas fases do sistema
 | Fase | Entrada principal | Acesso |
 |---|---|---|
-| Desenvolvimento (atual) | Seletor de perfis para visualização e testes | Exibe perfis públicos e privados; seleção demonstrativa, sem autenticação real |
-| Produção (futura) | Página de login como entrada principal | Após autenticação, encaminha para perfil autorizado; recursos públicos explicitamente definidos podem ser acessados sem login |
+| Desenvolvimento (atual) | Painel #desenvolvimento e menu global | Exibe perfis públicos e privados; seleção demonstrativa, sem autenticação real |
+| Produção (interface demonstrativa) | Landing page → login | Após autenticação, encaminha para perfil autorizado; recursos públicos explicitamente definidos podem ser acessados sem login |
 
-A classificação público/privado é independente do papel administrativo. Não presuma que um perfil seja público ou privado sem definição do responsável. Em desenvolvimento, a visualização de perfis privados não concede autorização real nem permite expor dados privados. Em produção, validar identidade e autorização no servidor em toda operação protegida; negar por padrão, não confiar no hash, no cliente ou na ocultação de botões. Se houver vários perfis autorizados, permitir seleção somente entre eles. Não implementar login, transição de fase ou classificação concreta sem autorização. A configuração atual ainda é demonstrativa; a distinção público/privado é requisito de evolução, não funcionalidade já entregue.
+A classificação público/privado é independente do papel administrativo. Não presuma que um perfil seja público ou privado sem definição do responsável. Em desenvolvimento, a visualização de perfis privados não concede autorização real nem permite expor dados privados. Em produção, validar identidade e autorização no servidor em toda operação protegida; negar por padrão, não confiar no hash, no cliente ou na ocultação de botões. Se houver vários perfis autorizados, permitir seleção somente entre eles. Não implementar login, transição de fase ou classificação concreta sem autorização. A configuração atual ainda é demonstrativa; a distinção público/privado já existe na navegação, mas não constitui autorização. A prévia de produção só é permitida no ambiente real de desenvolvimento, com saída global; produção real não oferece retorno visual.
 
 ## Arquitetura vigente
 - configuracoes.js: fonte de identidade, versão, perfis e configuração demonstrativa.

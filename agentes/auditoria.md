@@ -24,13 +24,13 @@ Audite cada tarefa após execução e faça auditoria integrada ao final. Se um 
 
 ## 3. Verificações por fase
 ### Desenvolvimento (atual)
-- A entrada é o seletor demonstrativo; a separação público/privado é requisito futuro enquanto não implementada.
+- A entrada é #desenvolvimento; o seletor fica em #acesso. Testar prévia de produção, saída global e isolamento por sessão.
 - Conferir correspondência entre perfis em configuracoes.js, páginas registradas e scripts carregados.
 - Não presumir classificação dos perfis. Não usar dados privados reais nem tratar seleção como autenticação.
 - Não exigir login de produção como critério de aceite da fase atual.
 
 ### Produção (futura, somente mediante autorização)
-- Entrada principal por login; encaminhamento exclusivamente a perfis autorizados.
+- Entrada principal pela landing page, seguida de login. No modo visual atual, bloquear rotas privadas e ocultar todas as ferramentas de desenvolvimento. Na futura operação autenticada, encaminhar exclusivamente a perfis autorizados.
 - Recursos públicos explicitamente definidos; negar acesso privado por padrão.
 - Testar credenciais válidas/inválidas, sessão expirada, logout, acesso direto a rotas e APIs, alteração de perfil, isolamento de dados e autorização no servidor.
 - Impedir bypass demonstrativo, confiar apenas em identidade e permissões verificadas no servidor.
