@@ -55,6 +55,7 @@ jobs:
           test -s _site/base/componentes/paginas.jsx
           for page in acesso vendas expedicao deposito entregador administracao mobilidade configuracoes; do test -s "_site/base/paginas/$page.jsx" || exit 1; done
           test -s _site/base/index.html
+          grep -F 'Base · Versão' _site/base/paginas/acesso.jsx
           touch _site/.nojekyll
           test -s _site/index.html
           echo "Publicando LevaZ $(git rev-parse HEAD)"
