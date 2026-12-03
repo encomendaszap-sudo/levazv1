@@ -1,9 +1,44 @@
-# Diretrizes de desenvolvimento
+# AGENTS.md — Dotas Sistema Base
 
-- Preserve páginas independentes e componentes compartilhados; evite duplicação.
-- Use configuracoes.js como fonte de identidade, versão e perfis.
-- Mantenha o README e as rotas alinhados ao código.
-- Planeje, execute, teste e audite cada etapa; corrija regressões antes de concluir.
-- Não trate perfis demonstrativos como autenticação ou autorização real.
-- Não altere hospedagem sem autorização; preserve projetos derivados.
-- Valide carregamento dos arquivos, navegação, janelas, tema e manifesto antes de declarar sucesso.
+## Missão e escopo
+Base modular reutilizável, independente de segmentos comerciais. Estas instruções orientam agentes humanos e de IA; não representam agentes executáveis. Respeite o escopo autorizado pelo responsável. Não implemente funcionalidades futuras apenas porque estão descritas aqui.
+
+## Duas fases do sistema
+| Fase | Entrada principal | Acesso |
+|---|---|---|
+| Desenvolvimento (atual) | Seletor de perfis para visualização e testes | Exibe perfis públicos e privados; seleção demonstrativa, sem autenticação real |
+| Produção (futura) | Página de login como entrada principal | Após autenticação, encaminha para perfil autorizado; recursos públicos explicitamente definidos podem ser acessados sem login |
+
+A classificação público/privado é independente do papel administrativo. Não presuma que um perfil seja público ou privado sem definição do responsável. Em desenvolvimento, a visualização de perfis privados não concede autorização real nem permite expor dados privados. Em produção, validar identidade e autorização no servidor em toda operação protegida; negar por padrão, não confiar no hash, no cliente ou na ocultação de botões. Se houver vários perfis autorizados, permitir seleção somente entre eles. Não implementar login, transição de fase ou classificação concreta sem autorização. A configuração atual ainda é demonstrativa; a distinção público/privado é requisito de evolução, não funcionalidade já entregue.
+
+## Arquitetura vigente
+- configuracoes.js: fonte de identidade, versão, perfis e configuração demonstrativa.
+- index.html: entrada e carregamento de recursos; manter enxuto.
+- paginas/: páginas independentes; seguir paginas/AGENTS.md.
+- componentes/: componentes reutilizáveis; seguir componentes/AGENTS.md.
+- theme.css e theme.js: identidade visual e preferências.
+- manifest.webmanifest e icone.svg: metadados PWA; não afirmar instalação/offline sem testes.
+- server.js: servidor estático local e health check, não serviço de autenticação.
+- README.md: documentação vigente; hospedagem permanece em branco até orientação.
+- React 19 e Babel Standalone: preservar arquitetura sem build até decisão explícita.
+
+## Responsabilidades dos agentes
+Consulte agentes/AGENTS.md e os manuais de planejamento, execução, auditoria e documentação nessa pasta. Uma IA pode assumir múltiplas responsabilidades, mas deve distinguir execução de verificação. Não alegar revisão independente se foi feita pelo mesmo agente.
+
+## Ciclo obrigatório
+1. Ler código, configuração e instruções aplicáveis; identificar fase, escopo e estado real.
+2. Planejar objetivos, dependências, riscos e critérios de aceite.
+3. Listar tarefas executáveis e ordenadas.
+4. Executar cada tarefa com alterações mínimas, reutilização e testes.
+5. Auditar arquitetura, funcionalidade, segurança, acessibilidade e documentação conforme escopo.
+6. Se houver falha, retornar à etapa necessária, reimplementar e repetir verificações.
+7. Registrar evidências, decisões, pendências e próximo passo. Só declarar concluído o que foi validado.
+
+## Regras transversais
+- Preferir componentes existentes; evitar duplicação, dependências e abstrações desnecessárias.
+- Preservar aparência, navegação, compatibilidade e funcionalidades não abrangidas pelo pedido.
+- Manter versões e cache coerentes quando houver alteração funcional; mudanças apenas em instruções não exigem versão do aplicativo.
+- Nunca expor segredos, dados privados ou credenciais; não tratar perfil demonstrativo como autenticação.
+- Não alterar outras branches, infraestrutura ou hospedagem sem autorização.
+- Conferir diff e estado final; registrar testes não executados e bloqueios. Não inventar resultados.
+- Instruções locais complementam estas regras; não podem contrariar segurança, fase ou escopo.
