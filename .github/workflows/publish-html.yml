@@ -48,6 +48,8 @@ jobs:
           test -s _site/eletro-silvania/index.html
           mkdir -p _site/base
           cp base-source/index.html base-source/theme.css base-source/theme.js _site/base/
+          cp -R base-source/pages _site/base/pages
+          test -s _site/base/pages/pages.jsx
           test -s _site/base/index.html
           touch _site/.nojekyll
           test -s _site/index.html
