@@ -14,7 +14,7 @@ Plataforma modular de interface reutilizável. Versão definida em `configuracoe
 ## Rotas
 | Rota hash | Página |
 |---|---|
-| vazio ou #publico/home | home.jsx |
+| #desenvolvimento (alias #publico/home) | home.jsx |
 | #publico/landing | landing.jsx |
 | #publico/login | login.jsx |
 | #publico/cadastro | cadastro.jsx |
@@ -25,7 +25,7 @@ Plataforma modular de interface reutilizável. Versão definida em `configuracoe
 | #perfil/administracao | administracao.jsx |
 | #perfil/administracao/configuracoes | configuracoes.jsx |
 
-O roteador está em `componentes/paginas.jsx`. Novas páginas devem ser registradas no carregamento HTML e no registro BasePageComponents; novos perfis são definidos em configuracoes.js. Janelas são geridas em componentes/janelas.jsx.
+O registro único de hashes está em `componentes/rotas.js`; o renderizador está em `componentes/paginas.jsx`. URLs vazias ou inválidas são normalizadas para a entrada do ambiente. Rotas demonstrativas privadas são bloqueadas na interface em produção, sem substituir autorização real. Novas páginas devem ser registradas no carregamento HTML e no registro BasePageComponents; novos perfis são definidos em configuracoes.js. Janelas são geridas em componentes/janelas.jsx.
 
 ## Ambiente
 `.env` contém exclusivamente APP_ENV=development (configuração pública, nunca inserir segredos nesse arquivo versionado). APP_ENV do processo tem precedência. `ambiente.js` gera somente a fase pública; GitHub Pages gera ambiente-publico.js durante publicação e server.js serve a configuração localmente. Em production, entrada login demonstrativo e rotas privadas bloqueadas na interface; não há autenticação real. Não liberar produção real.
