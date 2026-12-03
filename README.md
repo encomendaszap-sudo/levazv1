@@ -1,19 +1,33 @@
 # Dotas Sistema Base
 
-Base de interface para novos projetos. Inclui seletor de perfis demonstrativo, navegação, painel de Administração, Configurações e janelas reutilizáveis.
+Plataforma modular de interface reutilizável. Versão definida em `configuracoes.js`.
 
-## Abrir
+## Arquitetura
+- React 19 e Babel Standalone, sem etapa de build.
+- `configuracoes.js`: identidade, versão, tema inicial, perfis e modo demonstrativo.
+- `componentes/`: nove componentes compartilhados.
+- `paginas/`: telas independentes.
+- `theme.css` e `theme.js`: tokens visuais e preferências.
+- `manifest.webmanifest`: metadados PWA; instalação e offline não garantidos.
+- `server.js`: servidor estático local e GET /api/health.
 
-Execute `node server.js` e abra [http://127.0.0.1:3000](http://127.0.0.1:3000). Também é possível hospedar `index.html`, `theme.css` e `theme.js` juntos em qualquer hospedagem estática.
+## Rotas
+| Rota hash | Página |
+|---|---|
+| #acesso ou vazio | acesso.jsx |
+| #perfil/usuario | usuario.jsx |
+| #perfil/operacao | operacao.jsx |
+| #perfil/gestao | gestao.jsx |
+| #perfil/administracao | administracao.jsx |
+| #perfil/administracao/configuracoes | configuracoes.jsx |
 
-## Personalizar
+O roteador está em `componentes/paginas.jsx`. Novas páginas devem ser registradas no carregamento HTML e no registro BasePageComponents; novos perfis são definidos em configuracoes.js. Janelas são geridas em componentes/janelas.jsx.
 
-| Ajuste | Onde editar |
-| --- | --- |
-| Nome, subtítulo, versão, tema inicial e perfis | Objeto `app-config` em `index.html` |
-| Preferências de cada projeto | Troque o `storageNamespace` em `app-config` |
-| Cores e tipografia | Variáveis no início de `theme.css` e o link da fonte em `index.html` |
-| Novas telas | Adicione a tela e sua rota no script de `index.html` |
-| Novas janelas | Monte os itens em `windowModel` e use o componente `ModalWindow` |
+## Autenticação
+A seleção de perfis é demonstrativa, sem credenciais, sessão autenticada ou autorização real. Não usar como controle de acesso a dados privados.
 
-A seleção do perfil é uma navegação de demonstração. Autenticação, permissões e funcionalidades de negócio entram quando o projeto derivado precisar delas. O servidor apenas entrega os arquivos da interface e responde a `/api/health`.
+## Execução local
+`node server.js` e abra http://127.0.0.1:3000. React, Babel e fontes dependem de acesso à internet.
+
+## Hospedagem
+
