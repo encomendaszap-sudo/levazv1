@@ -88,7 +88,15 @@
     </section>
   </template>
 
-  <script type="text/babel" data-type="module" data-presets="react" src="./pages/pages.jsx"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas/elementos.jsx"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas/acesso.jsx"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas/configuracoes.jsx"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas/vendas.jsx"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas/expedicao.jsx"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas/deposito.jsx"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas/entregador.jsx"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas/administracao.jsx"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas/mobilidade.jsx"></script>
   <script type="text/babel" data-type="module" data-presets="react">
     import React from 'react';
     import { flushSync } from 'react-dom';
@@ -139,12 +147,13 @@
     };
     window.BasePages = {
       render(host, profile, settings) {
-        const {AccessPage, ProfilePage, SettingsPage} = window.BasePageComponents;
+        const {AccessPage, SettingsPage} = window.BasePageComponents;
+        const ProfilePage = profile && window.BasePageComponents[profile.id];
         pageRoot ??= createRoot(host);
         flushSync(() => pageRoot.render(settings ? <SettingsPage item={profile}/> : profile ? <ProfilePage item={profile}/> : <AccessPage/>));
       }
     };
-    const notifyReady = () => { if (window.BasePageComponents) window.dispatchEvent(new Event('base-react-ready')); };
+    const notifyReady = () => { if (window.BasePageUI && ['AccessPage','SettingsPage',...config.profiles.map(p=>p.id)].every(key=>window.BasePageComponents?.[key])) window.dispatchEvent(new Event('base-react-ready')); };
     window.addEventListener('base-pages-ready', notifyReady);
     notifyReady();
   </script>
@@ -194,7 +203,7 @@
         const [, id, section] = /^#perfil\/([^/]+)(?:\/([^/]+))?$/.exec(location.hash) || [];
         const profile = config.profiles.find(item => encodeURIComponent(item.id) === id);
         const settings = section === 'configuracoes' && profile?.admin;
-        if (!window.BasePages || !window.BasePageComponents) return;
+        if (!window.BasePages || !window.BasePageUI || !['AccessPage','SettingsPage',...config.profiles.map(p=>p.id)].every(key=>window.BasePageComponents?.[key])) return;
         window.BasePages.render(shell, profile, settings);
         shell.classList.remove('page-enter');
         if (!focusHeading) return;
