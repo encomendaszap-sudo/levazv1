@@ -1,22 +1,5 @@
 import React from 'react';
-const config = JSON.parse(document.getElementById('app-config').textContent);
-const profileRoute = item => '#perfil/' + encodeURIComponent(item.id);
-function Icon({name}) { return <svg className="icon" viewBox="0 0 24 24" aria-hidden="true"><use href={'#icon-' + name}/></svg>; }
-    function Intro({title, description}) {
-      return <header className="intro"><p className="eyebrow">{config.subtitle}</p><h1 tabIndex={-1}>{title}</h1><p className="intro-description" hidden={!description}>{description}</p></header>;
-    }
-    function Tile({title, detail, glyph, href, action}) {
-      const body = <><span className="tile-icon"><Icon name={glyph}/></span><strong>{title}</strong><span className="tile-detail" hidden={!detail}>{detail}</span><Icon name="next"/></>;
-      return href ? <a className="tile" href={href}>{body}</a> : <button type="button" className="tile" data-open-window={action}>{body}</button>;
-    }
-    function Tiles({items}) { return <div className="tile-grid">{items.map(item => <Tile key={item.title} {...item}/>)}</div>; }
-    function Toolbar({href,label}) {
-      return <nav className="toolbar" aria-label="Navegação"><a href={href} className="nav-button"><Icon name="back"/>{label}</a><button className="icon-button" type="button" data-open-window="quick" aria-label="Configurações rápidas"><Icon name="settings"/></button></nav>;
-    }
-
-window.BasePageUI = { Intro, Tiles, Toolbar };
-window.dispatchEvent(new Event('base-pages-ready'));
-
+const config=JSON.parse(document.getElementById('app-config').textContent);
 import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 let pageRoot;
@@ -28,6 +11,25 @@ let pageRoot;
         flushSync(() => pageRoot.render(settings ? <SettingsPage item={profile}/> : profile ? <ProfilePage item={profile}/> : <AccessPage/>));
       }
     };
-    const notifyReady = () => { if (window.BasePageUI && ['AccessPage','SettingsPage',...config.profiles.map(p=>p.id)].every(key=>window.BasePageComponents?.[key])) window.dispatchEvent(new Event('base-react-ready')); };
-    window.addEventListener('base-pages-ready', notifyReady);
-    notifyReady();
+const shell=document.getElementById('roleShell'), dialog=document.getElementById('app-dialog');
+      function renderPage(focusHeading) {
+        if (dialog.open) dialog.close();
+        const [, id, section] = /^#perfil\/([^/]+)(?:\/([^/]+))?$/.exec(location.hash) || [];
+        const profile = config.profiles.find(item => encodeURIComponent(item.id) === id);
+        const settings = section === 'configuracoes' && profile?.admin;
+        if (!window.BasePages || !window.BasePageUI || !['AccessPage','SettingsPage',...config.profiles.map(p=>p.id)].every(key=>window.BasePageComponents?.[key])) return;
+        window.BasePages.render(shell, profile, settings);
+        shell.classList.remove('page-enter');
+        if (!focusHeading) return;
+        requestAnimationFrame(() => {
+          shell.classList.add('page-enter');
+          shell.querySelector('h1')?.focus({ preventScroll: true });
+        });
+      }
+
+
+const ready=()=>window.BaseIcon && window.BaseButton && window.BaseWindows && window.BaseWindowItem && ['Intro','Tiles','Toolbar'].every(k=>window.BasePageUI?.[k]) && ['AccessPage','SettingsPage',...config.profiles.map(p=>p.id)].every(k=>window.BasePageComponents?.[k]);
+function notifyReady(){if(ready()) renderPage(false);}
+window.addEventListener('base-pages-ready',notifyReady);
+window.addEventListener('hashchange',()=>{if(ready())renderPage(true);});
+notifyReady();
