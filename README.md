@@ -5,7 +5,7 @@ Plataforma modular de interface reutilizável. Versão definida em `configuracoe
 ## Arquitetura
 - React 19 e Babel Standalone, sem etapa de build.
 - `configuracoes.js`: identidade, versão, tema inicial, perfis e modo demonstrativo.
-- `componentes/`: nove componentes compartilhados.
+- `componentes/`: dez componentes compartilhados.
 - `paginas/`: telas independentes.
 - `theme.css` e `theme.js`: tokens visuais e preferências.
 - `manifest.webmanifest`: metadados PWA; instalação e offline não garantidos.
@@ -14,7 +14,11 @@ Plataforma modular de interface reutilizável. Versão definida em `configuracoe
 ## Rotas
 | Rota hash | Página |
 |---|---|
-| #acesso ou vazio | acesso.jsx |
+| vazio ou #publico/home | home.jsx |
+| #publico/landing | landing.jsx |
+| #publico/login | login.jsx |
+| #publico/cadastro | cadastro.jsx |
+| #acesso | acesso.jsx |
 | #perfil/usuario | usuario.jsx |
 | #perfil/operacao | operacao.jsx |
 | #perfil/gestao | gestao.jsx |
@@ -22,6 +26,9 @@ Plataforma modular de interface reutilizável. Versão definida em `configuracoe
 | #perfil/administracao/configuracoes | configuracoes.jsx |
 
 O roteador está em `componentes/paginas.jsx`. Novas páginas devem ser registradas no carregamento HTML e no registro BasePageComponents; novos perfis são definidos em configuracoes.js. Janelas são geridas em componentes/janelas.jsx.
+
+## Desenvolvimento
+O botão flutuante global em `componentes/desenvolvimento.jsx` permite arrastar, navegar pelas páginas públicas e perfis demonstrativos privados, recarregar e restaurar posição. A fase atual é `development`. Login e cadastro são páginas reservadas, sem coleta de dados. Produção não está implementada; ocultar o botão não protege rotas.
 
 ## Autenticação
 A seleção de perfis é demonstrativa, sem credenciais, sessão autenticada ou autorização real. Não usar como controle de acesso a dados privados.
