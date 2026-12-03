@@ -1,39 +1,17 @@
 'use strict';
-
-const http = require('node:http');
-const { readFileSync } = require('node:fs');
-const { join } = require('node:path');
-
-const html = { type: 'text/html', body: readFileSync(join(__dirname, 'index.html')) };
-const pages = new Map([
-  ['/', html],
-  ['/index.html', html],
-  ['/theme.css', { type: 'text/css', body: readFileSync(join(__dirname, 'theme.css')) }],
-  ['/theme.js', { type: 'text/javascript', body: readFileSync(join(__dirname, 'theme.js')) }],
-  ['/api/health', { type: 'application/json', body: '{"status":"ok"}' }]
-]);
-
-const server = http.createServer((request, response) => {
-  response.setHeader('X-Content-Type-Options', 'nosniff');
-  if (request.method !== 'GET' && request.method !== 'HEAD') {
-    response.writeHead(405, { Allow: 'GET, HEAD' }).end();
-    return;
-  }
-
-  const path = request.url.split('?', 1)[0];
-  const page = pages.get(path);
-  if (!page) {
-    response.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' }).end(
-      request.method === 'HEAD' ? undefined : 'Página não encontrada.'
-    );
-    return;
-  }
-  response.writeHead(200, {
-    'Content-Type': page.type + '; charset=utf-8',
-    'Cache-Control': 'no-cache'
-  }).end(request.method === 'HEAD' ? undefined : page.body);
+const http=require('node:http');
+const fs=require('node:fs');
+const path=require('node:path');
+const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.jsx':'text/javascript','.webmanifest':'application/manifest+json','.svg':'image/svg+xml'};
+const allowed=/^(?:index\.html|theme\.(?:css|js)|configuracoes\.js|manifest\.webmanifest|icone\.svg|(?:paginas|componentes)\/[a-z]+\.jsx)$/;
+const server=http.createServer((req,res)=>{
+res.setHeader('X-Content-Type-Options','nosniff');
+if(!['GET','HEAD'].includes(req.method))return res.writeHead(405,{Allow:'GET, HEAD'}).end();
+const send=(status,type,body)=>res.writeHead(status,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-cache'}).end(req.method==='HEAD'?undefined:body);
+const url=req.url.split('?')[0];
+if(url==='/api/health')return send(200,'application/json','{"status":"ok"}');
+const file=url==='/'?'index.html':url.slice(1);
+if(!allowed.test(file))return send(404,'text/plain','Página não encontrada.');
+try{return send(200,types[path.extname(file)],fs.readFileSync(path.join(__dirname,file)));}catch{return send(404,'text/plain','Página não encontrada.');}
 });
-
-const port = Number(process.env.PORT || 3000);
-const host = process.env.HOST || '127.0.0.1';
-server.listen(port, host, () => console.log('Base disponível na porta ' + server.address().port));
+server.listen(Number(process.env.PORT||3000),process.env.HOST||'127.0.0.1',()=>console.log('Dotas Sistema Base disponível na porta '+server.address().port));
