@@ -4,11 +4,13 @@ const fs=require('node:fs');
 const path=require('node:path');
 const types={'.html':'text/html','.css':'text/css','.js':'text/javascript','.jsx':'text/javascript','.webmanifest':'application/manifest+json','.svg':'image/svg+xml'};
 const allowed=/^(?:index\.html|theme\.(?:css|js)|configuracoes\.js|manifest\.webmanifest|icone\.svg|(?:paginas|componentes)\/[a-z]+\.jsx)$/;
+const environment=require('./ambiente.js').script();
 const server=http.createServer((req,res)=>{
 res.setHeader('X-Content-Type-Options','nosniff');
 if(!['GET','HEAD'].includes(req.method))return res.writeHead(405,{Allow:'GET, HEAD'}).end();
 const send=(status,type,body)=>res.writeHead(status,{'Content-Type':type+'; charset=utf-8','Cache-Control':'no-cache'}).end(req.method==='HEAD'?undefined:body);
 const url=req.url.split('?')[0];
+if(url==='/ambiente-publico.js')return send(200,'text/javascript',environment);
 if(url==='/api/health')return send(200,'application/json','{"status":"ok"}');
 const file=url==='/'?'index.html':url.slice(1);
 if(!allowed.test(file))return send(404,'text/plain','Página não encontrada.');
