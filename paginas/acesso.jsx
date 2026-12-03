@@ -1,6 +1,6 @@
 import React from 'react';
 const config = window.DotasConfig;
-const profileRoute = item => '#perfil/' + encodeURIComponent(item.id);
+const profileRoute = item => window.DotasRoutes.profile(item.id);
     function AccessPage() {
 const {Intro, Tiles, Toolbar} = window.BasePageUI;
 
