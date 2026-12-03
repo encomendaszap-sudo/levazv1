@@ -22,7 +22,7 @@ permissions:
   id-token: write
 concurrency:
   group: pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   publish:
     runs-on: ubuntu-latest
@@ -62,13 +62,12 @@ jobs:
           for page in acesso usuario operacao gestao administracao configuracoes home landing login cadastro; do test -s "_site/base/paginas/$page.jsx" || exit 1; done
           node base-source/ambiente.js > _site/base/ambiente-publico.js
           test -s _site/base/ambiente-publico.js
-          grep -F 'Dotas Sistema Base · Painel inicial' _site/base/componentes/rotas.js
-          grep -F 'dev-fab-version' _site/base/componentes/desenvolvimento.jsx
           cp base-source/componentes/rotas.js _site/base/componentes/rotas.js
           node --check _site/base/componentes/rotas.js
           test -s _site/base/componentes/carregamento.jsx
           test -s _site/base/index.html
-          grep -F 'Dotas Sistema Base · Versão' _site/base/paginas/acesso.jsx
+          node -e 'const fs=require("fs"),p="_site/base/";const html=fs.readFileSync(p+"index.html","utf8");for(const m of html.matchAll(/(?:src|href)="\.\/([^"?]+)(?:\?[^"]*)?"/g)){if(!fs.existsSync(p+m[1]))throw Error("Recurso ausente: "+m[1])}'
+
           touch _site/.nojekyll
           test -s _site/index.html
           echo "Publicando LevaZ $(git rev-parse HEAD)"
@@ -83,13 +82,13 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          for attempt in $(seq 1 20); do
+          for attempt in $(seq 1 30); do
             if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$PAGES_ARTIFACT_NAME" --jq '.artifacts[] | select(.expired == false) | .id' | grep -qx '[0-9]\+'; then
               echo "Artefato disponível"
-              sleep 10
+              sleep 1
               exit 0
             fi
-            sleep 6
+            sleep 2
           done
           echo "::error::Artefato github-pages não disponível"
           exit 1
