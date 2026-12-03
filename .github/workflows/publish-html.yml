@@ -61,6 +61,8 @@ jobs:
           for page in acesso usuario operacao gestao administracao configuracoes; do test -s "_site/base/paginas/$page.jsx" || exit 1; done
           node base-source/ambiente.js > _site/base/ambiente-publico.js
           test -s _site/base/ambiente-publico.js
+          cp base-source/componentes/rotas.js _site/base/componentes/rotas.js
+          node --check _site/base/componentes/rotas.js
           test -s _site/base/index.html
           touch _site/.nojekyll
           test -s _site/index.html
