@@ -1,8 +1,8 @@
-name: Base - Solicitar publicação
+name: Levaz - Publicar HTML
 on:
   workflow_dispatch:
   push:
-    branches: [Base]
+    branches: [main, Base, eletro-silvania]
     paths:
       - index.html
       - theme.css
@@ -17,11 +17,87 @@ on:
       - .github/workflows/publish-html.yml
 permissions:
   contents: read
+  actions: read
+  pages: write
+  id-token: write
 concurrency:
-  group: base-publication-signal
+  group: pages
   cancel-in-progress: true
 jobs:
-  request:
+  publish:
     runs-on: ubuntu-latest
+    env:
+      PAGES_ARTIFACT_NAME: github-pages-${{ github.run_id }}-${{ github.run_attempt }}
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - run: echo "Base revision $GITHUB_SHA ready for central publication"
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          ref: main
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          ref: eletro-silvania
+          path: eletro-source
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+          ref: Base
+          path: base-source
+      - uses: actions/configure-pages@v5
+      - name: Preparar HTML
+        run: |
+          mkdir -p _site
+          cp index.html theme.css theme.js _site/
+          test -s _site/theme.css
+          test -s _site/theme.js
+          mkdir -p _site/eletro-silvania
+          cp eletro-source/index.html eletro-source/theme.css eletro-source/theme.js _site/eletro-silvania/
+          test -s _site/eletro-silvania/index.html
+          mkdir -p _site/base
+          cp base-source/index.html base-source/theme.css base-source/theme.js base-source/configuracoes.js base-source/manifest.webmanifest base-source/icone.svg _site/base/
+          mkdir -p _site/base/componentes _site/base/paginas
+          cp base-source/componentes/*.jsx _site/base/componentes/
+          cp base-source/paginas/*.jsx _site/base/paginas/
+          node base-source/ambiente.js > _site/base/ambiente-publico.js
+          test -s _site/base/ambiente-publico.js
+          cp base-source/componentes/rotas.js _site/base/componentes/rotas.js
+          node --check _site/base/componentes/rotas.js
+          test -s _site/base/componentes/carregamento.jsx
+          test -s _site/base/index.html
+          grep -q 'id="dev-version"' _site/base/index.html
+          grep -q 'id="dev-version-label"' _site/base/index.html
+          node -e 'const fs=require("fs"),p="_site/base/";const html=fs.readFileSync(p+"index.html","utf8");for(const m of html.matchAll(/(?:src|href)="\.\/([^"?]+)(?:\?[^"]*)?"/g)){if(!fs.existsSync(p+m[1]))throw Error("Recurso ausente: "+m[1])}'
+
+          touch _site/.nojekyll
+          test -s _site/index.html
+          echo "Publicando LevaZ $(git rev-parse HEAD)"
+          echo "Publicando Eletro Silvânia $(git -C eletro-source rev-parse HEAD)"
+          echo "Publicando Base $(git -C base-source rev-parse HEAD)"
+          grep -n '"version"' _site/base/configuracoes.js || true
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          name: ${{ env.PAGES_ARTIFACT_NAME }}
+          path: _site
+      - name: Aguardar disponibilidade do artefato
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 60); do
+            if gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts?name=$PAGES_ARTIFACT_NAME" --jq '.artifacts[] | select(.expired == false) | .id' | grep -qx '[0-9]\+'; then
+              echo "Artefato disponível"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "::error::Artefato github-pages não disponível"
+          exit 1
+      - uses: actions/deploy-pages@v4
+        id: deployment
+        with:
+          artifact_name: ${{ env.PAGES_ARTIFACT_NAME }}
