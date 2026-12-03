@@ -4,7 +4,7 @@ import {createRoot} from 'react-dom/client';
 const routes=window.DotasRoutes;
 const shell=document.getElementById('roleShell'),dialog=document.getElementById('app-dialog');
 let root,activeKey,loadingTimer;
-const ready=()=>window.BaseIcon&&window.BaseButton&&window.BaseWindows&&window.BaseWindowItem&&['Intro','Tiles','Toolbar'].every(k=>window.BasePageUI?.[k]);
+const ready=()=>window.BaseIcon&&window.BaseButton&&window.BaseWindows&&window.BaseWindowItem&&['Intro','Tiles','Toolbar','ProfileLayout'].every(k=>window.BasePageUI?.[k]);
 function renderPage(focusHeading){
  const route=routes.resolve(location.hash);
  if(location.hash!==route.hash)history.replaceState(history.state,'',route.hash);

@@ -6,4 +6,9 @@ const config = window.DotasConfig;
 
 (window.BasePageUI ??= {}).Intro = Intro;
 
+function ProfileLayout({item,children}) {
+ const {Toolbar}=window.BasePageUI;
+ return <><Toolbar href={window.DotasRoutes.href('AccessPage')} label="Trocar perfil"/><Intro title={item.title} description={config.name}/>{children ?? <p className="empty">Nenhuma ferramenta configurada neste perfil.</p>}</>;
+}
+window.BasePageUI.ProfileLayout=ProfileLayout;
 window.dispatchEvent(new Event('base-pages-ready'));

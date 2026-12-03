@@ -6,7 +6,7 @@ window.DotasPreview = Object.freeze({set(mode){if(realPhase!=="development")retu
 window.DotasConfig = Object.freeze({
   "name": "Dotas Sistema Base",
   "subtitle": "Plataforma modular",
-  "version": "1.0.369",
+  "version": "1.0.370",
   "storageNamespace": "dotas.base",
   "defaultTheme": "light",
   "profiles": [
