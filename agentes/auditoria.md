@@ -17,7 +17,7 @@ Leia ../AGENTS.md e AGENTS.md desta pasta. Verifique requisitos autorizados cont
 | Integração | Arquivos carregados, rotas e perfis coerentes, servidor local, manifesto e caminhos relativos |
 | Interface | Navegação, janelas, tema claro/escuro/sistema, estados vazios, responsividade, foco e teclado |
 | Segurança | Segredos, dados privados, validação, autorização conforme fase, dependências externas |
-| Documentação | README, rotas, instruções, versão e estado real coerentes |
+| Documentação | Durante desenvolvimento, respeitar congelamento; conferir coerência final somente no encerramento autorizado |
 | Publicação | Quando autorizada: workflow, artefato, commit publicado e funcionamento da URL |
 
 Audite cada tarefa após execução e faça auditoria integrada ao final. Se um item não se aplicar, justifique; não marque como aprovado automaticamente.
@@ -75,3 +75,6 @@ Encaminhar achados ao organizador/desenvolvedor, reabrir tarefas, corrigir no es
 - Comandos executados, resultados e testes não executados.
 - Decisão final, pendências, responsável pela próxima etapa e necessidade de reauditoria.
 - Declarar se a revisão foi independente ou autoauditoria.
+
+## Congelamento documental durante desenvolvimento
+Política vigente: documentação congelada até autorização explícita do responsável para finalizar a versão. Não editar README.md, EVOLUCAO.md, cronogramas, históricos, relatórios persistentes ou demais documentos durante alterações intermediárias. Planejamento, progresso, decisões e evidências ficam nas mensagens de passagem e commits técnicos, sem atualizar arquivos documentais. O documentador permanece inativo; não acioná-lo a cada tarefa, auditoria, publicação ou incremento técnico de versão. Ao receber autorização explícita de encerramento, consolidar a documentação uma única vez com base no código e commit final, identificar a versão fixa aprovada e registrar limitações reais. Não criar release, tag ou mudar ambiente sem autorização. Esta política prevalece sobre instruções anteriores de atualização contínua. Alterações nas próprias regras dos agentes somente mediante pedido explícito.
