@@ -73,6 +73,7 @@ jobs:
           test -s _site/base/componentes/carregamento.jsx
           test -s _site/base/index.html
           grep -q 'id="dev-version"' _site/base/index.html
+          grep -q 'id="dev-version-label"' _site/base/index.html
           node -e 'const fs=require("fs"),p="_site/base/";const html=fs.readFileSync(p+"index.html","utf8");for(const m of html.matchAll(/(?:src|href)="\.\/([^"?]+)(?:\?[^"]*)?"/g)){if(!fs.existsSync(p+m[1]))throw Error("Recurso ausente: "+m[1])}'
 
           touch _site/.nojekyll
