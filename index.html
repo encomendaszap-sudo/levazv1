@@ -9,7 +9,7 @@
     {
       "name": "Eletro Silvânia",
       "subtitle": "Logística de entregas",
-      "version": "1.0.350",
+      "version": "1.0.351",
       "storageNamespace": "eletro-silvania.base",
       "defaultTheme": "light",
       "profiles": [
@@ -39,23 +39,7 @@
   <script defer src="https://cdn.jsdelivr.net/npm/@babel/standalone@7.28.5/babel.min.js"></script>
 </head>
 <body>
-  <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-    <defs>
-      <symbol id="icon-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.4 11h11.3l2-8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></symbol>
-      <symbol id="icon-route" viewBox="0 0 24 24"><circle cx="6" cy="5" r="2"/><circle cx="18" cy="19" r="2"/><path d="M8 5h8a3.5 3.5 0 0 1 0 7H8a3.5 3.5 0 0 0 0 7h8"/></symbol>
-      <symbol id="icon-box" viewBox="0 0 24 24"><path d="m3 7 9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10M7.5 5l9 4"/></symbol>
-      <symbol id="icon-truck" viewBox="0 0 24 24"><path d="M3 6h11v11H3zM14 10h4l3 4v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="18" cy="18" r="2"/></symbol>
-      <symbol id="icon-users" viewBox="0 0 24 24"><circle cx="9" cy="7" r="3"/><path d="M3 20v-2a5 5 0 0 1 5-5h2a5 5 0 0 1 5 5v2M16 4a3 3 0 0 1 0 6m5 10v-2a5 5 0 0 0-4-5"/></symbol>
-      <symbol id="icon-mobile" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/></symbol>
-      <symbol id="icon-back" viewBox="0 0 24 24"><path d="M19 12H5m7-7-7 7 7 7"/></symbol>
-      <symbol id="icon-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
-      <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
-      <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16M8 4v4m8 2v4m-7 2v4"/></symbol>
-      <symbol id="icon-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19m0-14-1.5 1.5m-11 11L5 19"/></symbol>
-      <symbol id="icon-moon" viewBox="0 0 24 24"><path d="M20 15a8.5 8.5 0 0 1-11-11 8.5 8.5 0 1 0 11 11z"/></symbol>
-      <symbol id="icon-screen" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-4 0h8"/></symbol>
-    </defs>
-  </svg>
+
 
   <main id="roleShell" class="shell" aria-label="Eletro Silvânia">
     <header class="intro">
@@ -72,276 +56,25 @@
     <div id="window-host"></div>
   </dialog>
 
-  <template id="window-template">
-    <section class="window">
-      <header class="window-header" data-window-drag>
-        <span class="window-grip" aria-hidden="true"></span>
-        <h2 id="window-title"></h2>
-        <button type="button" class="icon-button" data-window-close aria-label="Fechar janela">
-          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#icon-close"></use></svg>
-        </button>
-      </header>
-      <div class="window-body">
-        <p class="window-description"></p>
-        <ul class="window-list"></ul>
-      </div>
-    </section>
-  </template>
 
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas.jsx?v=1.0.350"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/acesso.jsx?v=1.0.350"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/configuracoes.jsx?v=1.0.350"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/vendas.jsx?v=1.0.350"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/expedicao.jsx?v=1.0.350"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/deposito.jsx?v=1.0.350"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/entregador.jsx?v=1.0.350"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/administracao.jsx?v=1.0.350"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/mobilidade.jsx?v=1.0.350"></script>
-  <script type="text/babel" data-type="module" data-presets="react">
-    import React from 'react';
-    import { flushSync } from 'react-dom';
-    import { createRoot } from 'react-dom/client';
 
-    function Icon({ name }) {
-      return <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
-        <use href={'#icon-' + name} />
-      </svg>;
-    }
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/icones.jsx?v=1.0.351"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/cabecalhos.jsx?v=1.0.351"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/cards.jsx?v=1.0.351"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/botoes.jsx?v=1.0.351"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/menus.jsx?v=1.0.351"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/listas.jsx?v=1.0.351"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/tema.jsx?v=1.0.351"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/janelas.jsx?v=1.0.351"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas.jsx?v=1.0.351"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/acesso.jsx?v=1.0.351"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/configuracoes.jsx?v=1.0.351"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/vendas.jsx?v=1.0.351"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/expedicao.jsx?v=1.0.351"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/deposito.jsx?v=1.0.351"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/entregador.jsx?v=1.0.351"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/administracao.jsx?v=1.0.351"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/mobilidade.jsx?v=1.0.351"></script>
 
-    function WindowItem({ item }) {
-      const body = <>
-        <span className="tile-icon"><Icon name={item.icon} /></span>
-        <span><strong>{item.label}</strong>{item.detail && <small>{item.detail}</small>}</span>
-      </>;
-      return <li>
-        {item.action
-          ? <button type="button" className="window-item" data-window-action={item.action}
-              aria-pressed={item.pressed}>{body}</button>
-          : <div className="window-item">{body}</div>}
-      </li>;
-    }
-
-    function ModalWindow({ model }) {
-      return <section className="window">
-        <header className="window-header" data-window-drag="">
-          <span className="window-grip" aria-hidden="true" />
-          <h2 id="window-title">{model.title}</h2>
-          <button type="button" className="icon-button" data-window-close="" aria-label="Fechar janela">
-            <Icon name="close" />
-          </button>
-        </header>
-        <div className="window-body">
-          {model.description && <p className="window-description">{model.description}</p>}
-          <ul className="window-list">{model.items.map(item => <WindowItem key={item.label} item={item} />)}</ul>
-        </div>
-      </section>;
-    }
-
-    let root;
-    window.BaseWindows = {
-      render(host, model) {
-        root ??= createRoot(host);
-        flushSync(() => root.render(<ModalWindow model={model} />));
-      }
-    };
-  </script>
-
-  <script>
-    (() => {
-      'use strict';
-
-      const config = JSON.parse(document.getElementById('app-config').textContent);
-      const shell = document.getElementById('roleShell');
-      const dialog = document.getElementById('app-dialog');
-      const windowHost = document.getElementById('window-host');
-      const theme = window.LevaZTheme;
-      const themeOptions = [
-        { value: 'light', label: 'Claro', icon: 'sun' },
-        { value: 'dark', label: 'Escuro', icon: 'moon' },
-        { value: 'system', label: 'Automático', icon: 'screen' }
-      ];
-      let trigger;
-      let currentWindow;
-      let drag;
-
-      document.title = config.name;
-      shell.setAttribute('aria-label', config.name);
-
-      function template(id) {
-        return document.getElementById(id).content.firstElementChild.cloneNode(true);
-      }
-
-      function icon(name) {
-        const element = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-        const use = document.createElementNS(element.namespaceURI, 'use');
-        element.setAttribute('viewBox', '0 0 24 24');
-        element.setAttribute('class', 'icon');
-        element.setAttribute('aria-hidden', 'true');
-        use.setAttribute('href', '#icon-' + name);
-        element.append(use);
-        return element;
-      }
-
-      function profileRoute(item) {
-        return '#perfil/' + encodeURIComponent(item.id);
-      }
-
-      function renderPage(focusHeading) {
-        if (dialog.open) dialog.close();
-        const [, id, section] = /^#perfil\/([^/]+)(?:\/([^/]+))?$/.exec(location.hash) || [];
-        const profile = config.profiles.find(item => encodeURIComponent(item.id) === id);
-        const settings = section === 'configuracoes' && profile?.admin;
-        if (!window.BasePages || !window.BasePageUI || !['AccessPage','SettingsPage',...config.profiles.map(p=>p.id)].every(key=>window.BasePageComponents?.[key])) return;
-        window.BasePages.render(shell, profile, settings);
-        shell.classList.remove('page-enter');
-        if (!focusHeading) return;
-        requestAnimationFrame(() => {
-          shell.classList.add('page-enter');
-          shell.querySelector('h1')?.focus({ preventScroll: true });
-        });
-      }
-
-      function windowModel(name) {
-        if (name === 'theme') {
-          return { title: 'Aparência', items: themeOptions.map(item => ({
-            ...item, action: 'theme-' + item.value, pressed: item.value === theme.getPreference()
-          })) };
-        }
-        if (name === 'profiles') {
-          return { title: 'Perfis de acesso', description: 'Perfis disponíveis no seletor da interface.',
-            fullscreen: true, items: config.profiles.map(item => ({ label: item.title, icon: item.icon })) };
-        }
-        if (name === 'about') {
-          return { title: 'Sobre o aplicativo', items: [{ label: config.name, detail: 'Versão ' + config.version, icon: 'screen' }] };
-        }
-        return { title: 'Configurações rápidas', items: [
-          { label: 'Aparência', icon: 'sun', action: 'open-theme' },
-          { label: 'Trocar perfil', icon: 'users', action: 'select-profile' }
-        ] };
-      }
-
-      function renderWindowFallback(model) {
-        const body = template('window-template');
-        body.querySelector('#window-title').textContent = model.title;
-        const description = body.querySelector('.window-description');
-        description.textContent = model.description || '';
-        description.hidden = !model.description;
-        const list = body.querySelector('.window-list');
-        for (const item of model.items) {
-          const row = document.createElement('li');
-          const cell = document.createElement(item.action ? 'button' : 'div');
-          cell.className = 'window-item';
-          if (item.action) {
-            cell.type = 'button';
-            cell.dataset.windowAction = item.action;
-          }
-          if (item.pressed !== undefined) cell.setAttribute('aria-pressed', String(item.pressed));
-          const iconHolder = document.createElement('span');
-          iconHolder.className = 'tile-icon';
-          iconHolder.append(icon(item.icon));
-          const copy = document.createElement('span');
-          const label = document.createElement('strong');
-          label.textContent = item.label;
-          copy.append(label);
-          if (item.detail) {
-            const detail = document.createElement('small');
-            detail.textContent = item.detail;
-            copy.append(detail);
-          }
-          cell.append(iconHolder, copy);
-          row.append(cell);
-          list.append(row);
-        }
-        windowHost.replaceChildren(body);
-      }
-
-      function openWindow(name, source) {
-        const model = windowModel(name);
-        currentWindow = name;
-        if (source) trigger = source;
-        dialog.classList.toggle('window-full', Boolean(model.fullscreen));
-        if (window.BaseWindows) {
-          window.BaseWindows.render(windowHost, model);
-          dialog.dataset.windowRenderer = 'react';
-        } else {
-          renderWindowFallback(model);
-          dialog.dataset.windowRenderer = 'html';
-        }
-        if (!dialog.open) dialog.showModal();
-        windowHost.querySelector('[data-window-close]').focus();
-      }
-
-      shell.addEventListener('click', event => {
-        const opener = event.target.closest('[data-open-window]');
-        if (opener) openWindow(opener.dataset.openWindow, opener);
-      });
-
-      dialog.addEventListener('click', event => {
-        if (event.target === dialog) {
-          const bounds = dialog.getBoundingClientRect();
-          if (event.clientX < bounds.left || event.clientX > bounds.right ||
-              event.clientY < bounds.top || event.clientY > bounds.bottom) dialog.close();
-          return;
-        }
-        if (event.target.closest('[data-window-close]')) {
-          dialog.close();
-          return;
-        }
-
-        const button = event.target.closest('[data-window-action]');
-        if (!button) return;
-        const action = button.dataset.windowAction;
-        if (action === 'open-theme') {
-          openWindow('theme');
-        } else if (action === 'select-profile') {
-          dialog.close();
-          location.hash = 'acesso';
-        } else if (currentWindow === 'theme') {
-          const option = themeOptions.find(item => action === 'theme-' + item.value);
-          if (!option) return;
-          theme.set(option.value);
-          for (const choice of windowHost.querySelectorAll('[aria-pressed]')) {
-            choice.setAttribute('aria-pressed', String(choice === button));
-          }
-        }
-      });
-
-      dialog.addEventListener('pointerdown', event => {
-        if (!event.isPrimary || event.button !== 0 || !event.target.closest('[data-window-drag]') ||
-            event.target.closest('button')) return;
-        drag = { id: event.pointerId, top: event.clientY };
-        dialog.setPointerCapture(event.pointerId);
-        dialog.classList.add('window-dragging');
-      });
-
-      dialog.addEventListener('pointermove', event => {
-        if (drag?.id !== event.pointerId) return;
-        dialog.style.setProperty('--window-offset', Math.max(0, event.clientY - drag.top) + 'px');
-      });
-
-      function resetDrag() {
-        drag = undefined;
-        dialog.classList.remove('window-dragging');
-        dialog.style.removeProperty('--window-offset');
-      }
-
-      dialog.addEventListener('pointerup', event => {
-        if (drag?.id !== event.pointerId) return;
-        const dismiss = event.clientY - drag.top > 65;
-        resetDrag();
-        if (dismiss) dialog.close();
-      });
-      dialog.addEventListener('pointercancel', resetDrag);
-      dialog.addEventListener('lostpointercapture', resetDrag);
-      dialog.addEventListener('close', () => {
-        resetDrag();
-        if (!dialog.open && trigger?.isConnected) trigger.focus();
-      });
-
-      window.addEventListener('base-react-ready', () => renderPage(false));
-      window.addEventListener('hashchange', () => renderPage(true));
-      renderPage(false);
-    })();
-  </script>
 </body>
 </html>
