@@ -6,7 +6,7 @@ Referência: auditoria v1.0.369. Ambiente de desenvolvimento. Sem migração ou 
 |---|---|---|---|
 | E01-T01 | Alinhar documentação e regras | Revisão estática realizada | Fluxos e limites coerentes com código |
 | E01-T02 | Padronizar componentes e CSS | Em auditoria | Sem regressões de interface |
-| E02-T01 | Validar três modos de ambiente | Pendente | Rotas e controles corretos nos três modos |
+| E02-T01 | Validar três modos de ambiente | Em auditoria | Rotas e controles corretos nos três modos |
 | E03-T01 | Automatizar versionamento | Pendente | Versões coerentes e verificáveis |
 | E04-T01 | Testes automatizados | Pendente | Rotas, ambientes e recursos verificados |
 | E05-T01 | Migração de repositório | Aguardando autorização | Destino e publicação aprovados |
@@ -18,3 +18,5 @@ Ciclo por tarefa: planejamento, organização, execução, auditoria, correção
 - v1.0.370: layout compartilhado dos quatro perfis, mantendo arquivos independentes. Validação visual pendente; CSS ainda em revisão.
 
 - v1.0.371: removidas regras do menu antigo e declarações CSS redundantes; validação visual pendente.
+
+- v1.0.372: transição de prévia valida modo, limpa a sessão ao sair e atualiza hash antes de recarregar. Testes automatizados adicionados; execução pendente.
