@@ -1,8 +1,12 @@
 // Fonte única da configuração interna do aplicativo.
+const realPhase = window.DotasEnvironment?.phase === "development" ? "development" : "production";
+let previewProduction = false;
+if(realPhase === "development"){try{previewProduction=sessionStorage.getItem("dotas.base.preview")==="production"}catch{}}
+window.DotasPreview = Object.freeze({set(mode){if(realPhase!=="development")return;try{sessionStorage.setItem("dotas.base.preview",mode)}catch{return}const url=new URL(location.href);url.hash=mode==="production"?"#publico/landing":"#desenvolvimento";location.replace(url.href);location.reload()}});
 window.DotasConfig = Object.freeze({
   "name": "Dotas Sistema Base",
   "subtitle": "Plataforma modular",
-  "version": "1.0.367",
+  "version": "1.0.368",
   "storageNamespace": "dotas.base",
   "defaultTheme": "light",
   "profiles": [
@@ -32,7 +36,9 @@ window.DotasConfig = Object.freeze({
     "mode": "demo",
     "enforced": false
   },
-  "phase": window.DotasEnvironment?.phase === "development" ? "development" : "production",
+  "realPhase": realPhase,
+  "previewProduction": previewProduction,
+  "phase": realPhase === "development" && !previewProduction ? "development" : "production",
   "publicPages": [
     {
       "id": "home",
