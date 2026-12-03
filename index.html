@@ -1,32 +1,18 @@
 <!doctype html>
-<html lang="pt-BR" data-levaz-theme="light">
+<html lang="pt-BR" data-dotas-theme="light">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#142D50">
   <title>Dotas Sistema Base</title>
-  <script type="application/json" id="app-config">
-    {
-      "name": "Dotas Sistema Base",
-      "subtitle": "Sistema Base",
-      "version": "1.0.352",
-      "storageNamespace": "dotas.base",
-      "defaultTheme": "light",
-      "profiles": [
-        { "id": "vendas", "title": "Vendas e pedidos", "icon": "cart" },
-        { "id": "expedicao", "title": "Expedição", "icon": "route" },
-        { "id": "deposito", "title": "Depósito", "icon": "box" },
-        { "id": "entregador", "title": "Entregador", "icon": "truck" },
-        { "id": "administracao", "title": "Administração", "icon": "users", "admin": true },
-        { "id": "mobilidade", "title": "Mobilidade e sincronização", "icon": "mobile" }
-      ]
-    }
-  </script>
+  <script src="./configuracoes.js?v=1.0.353"></script>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icone.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
-  <link rel="stylesheet" href="./theme.css?v=1.0.352">
-  <script src="./theme.js?v=1.0.352"></script>
+  <link rel="stylesheet" href="./theme.css?v=1.0.353">
+  <script src="./theme.js?v=1.0.353"></script>
   <script type="importmap">
     {
       "imports": {
@@ -43,9 +29,9 @@
 
   <main id="roleShell" class="shell" aria-label="Dotas Sistema Base">
     <header class="intro">
-      <p class="eyebrow">Sistema Base</p>
+      <p class="eyebrow">Plataforma modular</p>
       <h1>Dotas Sistema Base</h1>
-      <p>Escolha seu perfil de acesso</p>
+      <p>Escolha seu perfil demonstrativo</p>
     </header>
     <noscript>Ative o JavaScript para escolher um perfil.</noscript>
   </main>
@@ -58,23 +44,21 @@
 
 
 
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/icones.jsx?v=1.0.352"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/cabecalhos.jsx?v=1.0.352"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/cards.jsx?v=1.0.352"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/botoes.jsx?v=1.0.352"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/menus.jsx?v=1.0.352"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/listas.jsx?v=1.0.352"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/tema.jsx?v=1.0.352"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/janelas.jsx?v=1.0.352"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas.jsx?v=1.0.352"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/acesso.jsx?v=1.0.352"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/configuracoes.jsx?v=1.0.352"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/vendas.jsx?v=1.0.352"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/expedicao.jsx?v=1.0.352"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/deposito.jsx?v=1.0.352"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/entregador.jsx?v=1.0.352"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/administracao.jsx?v=1.0.352"></script>
-  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/mobilidade.jsx?v=1.0.352"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/icones.jsx?v=1.0.353"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/cabecalhos.jsx?v=1.0.353"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/cards.jsx?v=1.0.353"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/botoes.jsx?v=1.0.353"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/menus.jsx?v=1.0.353"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/listas.jsx?v=1.0.353"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/tema.jsx?v=1.0.353"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/janelas.jsx?v=1.0.353"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./componentes/paginas.jsx?v=1.0.353"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/acesso.jsx?v=1.0.353"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/configuracoes.jsx?v=1.0.353"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/administracao.jsx?v=1.0.353"></script>
 
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/usuario.jsx?v=1.0.353"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/operacao.jsx?v=1.0.353"></script>
+  <script type="text/babel" data-type="module" data-presets="react" src="./paginas/gestao.jsx?v=1.0.353"></script>
 </body>
 </html>
