@@ -41,7 +41,8 @@
     message.className='empty';message.setAttribute('role','alert');
     const p=document.createElement('p');p.textContent='Não foi possível carregar a página. Verifique a conexão e tente novamente.';
     const b=document.createElement('button');b.type='button';b.className='nav-button';b.textContent='Tentar novamente';b.onclick=()=>location.reload();
-    message.append(p,b);shell.replaceChildren(message);
+    message.append(p,b);message.style.cssText='position:fixed;inset:16px;z-index:800;height:max-content;margin:auto;max-width:420px';document.body.appendChild(message);
+    const observer=new MutationObserver(()=>{if(shell.getAttribute('aria-busy')==='false'){message.remove();observer.disconnect();}});observer.observe(shell,{attributes:true,attributeFilter:['aria-busy']});
   },15000);
   </script>
 
