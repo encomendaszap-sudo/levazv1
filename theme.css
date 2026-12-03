@@ -214,3 +214,5 @@ button.window-item:is(:hover,[aria-pressed="true"]) { background: var(--accent-b
   .page-enter { animation: none; }
   #app-dialog { transition: none; }
 }
+
+.dev-fab{position:fixed;z-index:900;width:48px;height:48px;border:1px solid var(--line);border-radius:50%;background:var(--brand-navy);color:white;font-weight:800;box-shadow:0 4px 14px #0004;touch-action:none;cursor:grab;user-select:none}.dev-fab:active{cursor:grabbing}.dev-panel{position:fixed;z-index:899;width:min(268px,calc(100vw - 16px));max-height: min(48dvh,420px);overflow:auto;display:grid;gap:5px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface);color:var(--text);box-shadow:0 8px 24px #0003}.dev-panel small{color:var(--muted);font-weight:700;margin-top:8px}.dev-panel a,.dev-panel button{display:block;text-align:left;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:var(--surface);color:var(--text);cursor:pointer}.dev-panel a:hover,.dev-panel button:hover{background:var(--accent-bg)}
