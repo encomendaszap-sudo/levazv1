@@ -1,6 +1,0 @@
-v22.23.5
-curl: (7) Failed to connect to 127.0.0.1 port 3000 after 0 ms: Could not connect to server
-{"status":"ok","database":"sqlite","migration":2}
-{"id":"01f7f2ca-d88f-491c-a414-c6d3b4d4aaf3"}
-[{"id":"01f7f2ca-d88f-491c-a414-c6d3b4d4aaf3","name":"Teste","created_at":"2026-12-01 10:02:54"}]
-exit_code=0 run_id=46622607906

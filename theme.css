@@ -1,297 +1,216 @@
-/* LEVAZ.THEME — tokens semânticos; integração incremental */
-:root,[data-levaz-theme="dark"]{
- --theme-bg:#080f1e;--theme-surface:#1e293b;--theme-raised:#0f172a;
- --theme-text:#f8fafc;--theme-muted:#94a3b8;--theme-border:#475569;
- --theme-accent:#38bdf8;--theme-on-accent:#082f49;
- --theme-success:#34d399;--theme-warning:#fbbf24;--theme-danger:#fca5a5;
- --theme-pickup:#0284c7;--theme-delivery:#059669;--theme-exchange:#d97706;
- --theme-map-style:dark_all;
+:root {
+  --font-body: Inter, system-ui, sans-serif;
+  --brand-navy: #142D50;
+  --brand-primary: #2454B8;
+  --brand-highlight: #B52C39;
+  --brand-page: #F3F5F8;
+  --brand-surface: #FFFFFF;
+  --brand-text: #263345;
+  --page: var(--brand-page);
+  --surface: var(--brand-surface);
+  --text: var(--brand-text);
+  --muted: #4A5A70;
+  --line: #DCE3ED;
+  --accent: var(--brand-primary);
+  --accent-bg: #EAF0FC;
+  --backdrop: rgb(10 22 40 / 60%);
+  color-scheme: light;
 }
-[data-levaz-theme="light"]{
- --theme-bg:#f1f5f9;--theme-surface:#ffffff;--theme-raised:#f8fafc;
- --theme-text:#0f172a;--theme-muted:#475569;--theme-border:#cbd5e1;
- --theme-accent:#0369a1;--theme-on-accent:#ffffff;
- --theme-success:#047857;--theme-warning:#92400e;--theme-danger:#b91c1c;
- --theme-map-style:light_all;
+
+[data-levaz-theme="dark"] {
+  --page: #0F1929;
+  --surface: #18263C;
+  --text: #F3F5F8;
+  --muted: #BCC9DC;
+  --line: #354660;
+  --accent: #AFC7FF;
+  --accent-bg: #243E69;
+  --backdrop: rgb(3 8 17 / 75%);
+  color-scheme: dark;
 }
 
-/* Etapa 2A — acesso e estruturas comuns; somente modo claro */
-[data-levaz-theme="light"]{color-scheme:light;--levaz-color-bg:var(--theme-bg);--levaz-color-text:var(--theme-text);--levaz-color-muted:var(--theme-muted);--levaz-surface-glass:var(--theme-surface);--levaz-surface-hover:#e2e8f0;--levaz-color-scroll:var(--theme-border)}
-[data-levaz-theme="light"] #roleShell{background:var(--theme-bg);color:var(--theme-text)}
-[data-levaz-theme="light"] #roleShell :is(p,small),[data-levaz-theme="light"] #quickSettings strong{color:var(--theme-muted)}
-[data-levaz-theme="light"] #roleShell :is(.role-card,.driver-info),[data-levaz-theme="light"] #roleShell button:not(.role-primary){background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
-[data-levaz-theme="light"] #roleShell button[data-role], [data-levaz-theme="light"] #roleShell button[data-module]{background:var(--theme-surface);border-color:var(--theme-border);color:var(--theme-text)}
-[data-levaz-theme="light"] #roleShell .role-tile-icon{background:#e0f2fe;color:#075985}
-[data-levaz-theme="light"] #roleShell button.role-primary{background:#0369a1;color:white}
-[data-levaz-theme="light"] #roleShell .driver-vehicles button[aria-pressed=true]{background:#d1fae5;border-color:#047857;color:#065f46}
-[data-levaz-theme="light"] #roleShell .driver-slide-label{color:white}
-[data-levaz-theme="light"] #quickSettings{background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border);box-shadow:0 8px 24px #0f172a26}
-[data-levaz-theme="light"] #quickSettings button{background:var(--theme-raised);color:var(--theme-text)}
-[data-levaz-theme="light"] #quickSettings button[data-quick="offline"]{color:var(--theme-danger)}
-[data-levaz-theme="light"] #modalOverlay:has(.theme-settings) #modalBox{background:var(--theme-surface);border-color:var(--theme-border);color:var(--theme-text)}
-[data-levaz-theme="light"] #modalBox:has(.theme-settings) #modalHeading{color:var(--theme-text)}
-[data-levaz-theme="light"] #modalBox:has(.theme-settings) .rpg-btn-dark{background:var(--theme-raised);color:var(--theme-text);border-color:var(--theme-border)}
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 400 15px/1.45 var(--font-body);
+}
+button { font: inherit; }
+button, a { -webkit-tap-highlight-color: transparent; }
+a { color: inherit; text-decoration: none; }
+:is(a,button):focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+h1:focus { outline: none; }
 
-/* Etapa 2B — perfil, ganhos, pedidos do motorista e menu */
-[data-levaz-theme="light"] #modalOverlay #modalBox:has(:is(.social-profile,.social-edit,.earnings-page,#driverOrdersView,.driver-panel)){background:var(--theme-bg);color:var(--theme-text);border-color:var(--theme-border)}
-[data-levaz-theme="light"] #modalBox:has(:is(.social-profile,.social-edit,.earnings-page,#driverOrdersView,.driver-panel)) #modalHeading{color:var(--theme-text)}
-[data-levaz-theme="light"] #modalBox:has(:is(.social-profile,.social-edit,.earnings-page,#driverOrdersView,.driver-panel)) .rpg-btn-dark{background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
-[data-levaz-theme="light"] :is(.social-profile,.social-edit,.earnings-page,.driver-panel,#driverOrdersView){color:var(--theme-text)}
-[data-levaz-theme="light"] :is(.social-role,.social-bio,.social-stats small,.earnings-total small,.earnings-total span,.earnings-stats small,.earnings-item small,.earnings-note,.driver-order-item small){color:var(--theme-muted)}
-[data-levaz-theme="light"] :is(.social-section,.social-stats,.earnings-stats div,.driver-order-item,.order-selection-bar){background:var(--theme-surface);border-color:var(--theme-border);color:var(--theme-text)}
-[data-levaz-theme="light"] .social-avatar{border-color:var(--theme-bg);background:var(--theme-raised)}
-[data-levaz-theme="light"] .social-edit :is(input,textarea){background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
-[data-levaz-theme="light"] .social-edit button[data-profile-back]{background:var(--theme-raised);color:var(--theme-text);border:1px solid var(--theme-border)}
-[data-levaz-theme="light"] .driver-panel h2{color:var(--theme-text)}
-[data-levaz-theme="light"] .driver-panel button{background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
-[data-levaz-theme="light"] .driver-panel .driver-offline-action{background:#fee2e2;color:var(--theme-danger);border-color:#fca5a5}
-[data-levaz-theme="light"] :is(.driver-panel,#roleShell) .driver-vehicles button[data-driver-vehicle][aria-pressed=true]{background:#d1fae5;color:#065f46;border-color:#047857}
-[data-levaz-theme="light"] .driver-vehicles button[data-driver-vehicle][aria-pressed=true] svg{color:#047857}
-[data-levaz-theme="light"] :is(.earnings-week button,.earnings-item-icon,.earnings-bar-track){background:#e2e8f0;color:var(--theme-text)}
-[data-levaz-theme="light"] :is(.earnings-chart,.earnings-item){border-color:var(--theme-border)}
-[data-levaz-theme="light"] .earnings-chart button{color:var(--theme-muted)}
-[data-levaz-theme="light"] .earnings-chart button[aria-pressed=true] small,.earnings-item b{color:var(--theme-success)}
-[data-levaz-theme="light"] .earnings-all{color:var(--theme-accent)}
-[data-levaz-theme="light"] #driverOrdersView .driver-orders-tabs button{background:var(--theme-surface);color:var(--theme-text);border:1px solid var(--theme-border)}
-[data-levaz-theme="light"] #driverOrdersView .driver-orders-tabs button.selected{background:#e0f2fe;color:#075985;border-color:#0284c7}
-[data-levaz-theme="light"] #driverOrdersView .driver-order-item.order-selected{background:#e0f2fe;border-color:#0284c7}
-[data-levaz-theme="light"] #driverOrdersView .offer-city{color:var(--theme-muted)}
-[data-levaz-theme="light"] .order-selection-head{color:var(--theme-text)}
-[data-levaz-theme="light"] .order-selection-bar button{background:var(--theme-raised);color:var(--theme-text)}
-[data-levaz-theme="light"] .order-selection-bar .selection-sheet-grip{background:transparent}
-[data-levaz-theme="light"] .selection-action[data-kind=transfer]{background:#e0f2fe;color:#075985}
-[data-levaz-theme="light"] .selection-action[data-kind=leave]{background:#fef3c7;color:#92400e}
-[data-levaz-theme="light"] .selection-action[data-kind=done]{background:#d1fae5;color:#065f46}
+.icon {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.icon-library { position: absolute; width: 0; height: 0; overflow: hidden; }
 
-/* Etapa 2C — cliente, acompanhamento e administração */
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"]{background:var(--theme-bg);color:var(--theme-text);border-color:var(--theme-border)}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] #modalHeading{color:var(--theme-text)}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] .rpg-btn-dark{background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] :is(input,textarea,select){background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] :is(input,textarea)::placeholder{color:var(--theme-muted)}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] :is(.cargo-field label,.order-card-head,.order-price,.track-summary h3,.track-section h3,.track-section summary,.track-stop,.track-info){color:var(--theme-text)}
-[data-levaz-theme="light"] :is(.cargo-help,.cargo-field label small,.cargo-vehicle-info small,.cargo-vehicle-info>span,.order-card-head p,.track-muted,.track-summary small,.track-stop small,.track-info small,.tracking-addresses p,.tracking-panel p){color:var(--theme-muted)}
-[data-levaz-theme="light"] .cargo-field label small.required{color:var(--theme-warning)}
-[data-levaz-theme="light"] :is(.cargo-vehicle,.cargo-chips button,.tracking-sheet,.tracking-panel,.track-section,.order-list-card){background:var(--theme-surface);border-color:var(--theme-border);color:var(--theme-text)}
-[data-levaz-theme="light"] :is(.cargo-vehicle[aria-pressed=true],.cargo-chips button[aria-pressed=true]){background:#e0f2fe;color:#075985;border-color:#0284c7}
-[data-levaz-theme="light"] :is(.cargo-vehicle-icon,.order-card-icon){background:#e0f2fe;color:#075985}
-[data-levaz-theme="light"] :is(.cargo-vehicle-price,.track-price,.tracking-total>strong){color:var(--theme-success)}
-[data-levaz-theme="light"] :is(.tracking-status,.track-status-icon){background:#fef3c7;color:var(--theme-warning);border-color:#fcd34d}
-[data-levaz-theme="light"] :is(.tracking-timeline,.track-grip-button){color:var(--theme-muted)}
-[data-levaz-theme="light"] .tracking-timeline .current{color:var(--theme-warning)}
-[data-levaz-theme="light"] :is(.track-stop+.track-stop,.track-info+.track-info){border-color:var(--theme-border)}
-[data-levaz-theme="light"] :is(.track-info svg,.track-section h3 svg,.track-section summary svg,.cargo-field label svg){color:var(--theme-accent)}
-[data-levaz-theme="light"] .tracking-letter{color:white}
-[data-levaz-theme="light"] #roleShell :is(.admin-overview,.settings-list){background:var(--theme-surface);border-color:var(--theme-border);color:var(--theme-text)}
-[data-levaz-theme="light"] #roleShell .admin-metrics>div{background:var(--theme-raised)}
-[data-levaz-theme="light"] #roleShell .admin-metrics b{color:var(--theme-accent)}
-[data-levaz-theme="light"] #roleShell .admin-metrics>div:last-child b{color:var(--theme-warning)}
-[data-levaz-theme="light"] #roleShell :is(.admin-metrics span,.admin-footer,.admin-menu-group .admin-menu-title,.admin-menu-title small){color:var(--theme-muted)}
-[data-levaz-theme="light"] #roleShell :is(.admin-footer b,.admin-footer strong,.admin-menu-title){color:var(--theme-text)}
-[data-levaz-theme="light"] #roleShell .settings-group h2{color:var(--theme-accent)}
-[data-levaz-theme="light"] #roleShell :is(.settings-list button+button,.settings-option+.settings-option,.admin-footer){border-color:var(--theme-border)}
-[data-levaz-theme="light"] #roleShell :is(input,textarea,select){background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] .dense-orders-content .order-stage-group .dense-order.order-list-card{--surface:var(--theme-surface);color:var(--theme-text)}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] .order-stage-group .dense-order .dense-head .order-price{color:var(--theme-text)}
+.shell {
+  width: min(100%, 940px);
+  margin-inline: auto;
+  padding: clamp(16px, 4vw, 40px) clamp(12px, 4vw, 30px) max(24px, env(safe-area-inset-bottom));
+  display: grid;
+  gap: 16px;
+}
 
-/* Etapa 2D — Pix, busca e utilitários neutros em diálogos migrados */
-[data-levaz-theme="light"] #modalBox:has(:is(.pix-card,.driver-destination)){background:var(--theme-bg);color:var(--theme-text);border-color:var(--theme-border)}
-[data-levaz-theme="light"] #modalBox:has(:is(.pix-card,.driver-destination)) #modalHeading{color:var(--theme-text)}
-[data-levaz-theme="light"] .pix-card{background:#f0fdfa;color:#134e4a;border-color:#0d9488}
-[data-levaz-theme="light"] .pix-card.pix-paid{background:#f0fdf4;color:#14532d;border-color:#16a34a}
-[data-levaz-theme="light"] .pix-total{color:var(--theme-success)}
-[data-levaz-theme="light"] .pix-placeholder{color:var(--theme-muted);border-color:var(--theme-border)}
-[data-levaz-theme="light"] .pix-test{color:#115e59}
-[data-levaz-theme="light"] .destination-search{background:var(--theme-bg)}
-[data-levaz-theme="light"] .destination-search input{background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
-[data-levaz-theme="light"] .destination-search button{background:var(--theme-surface);color:var(--theme-accent);border-color:var(--theme-border)}
-[data-levaz-theme="light"] .destination-row{border-color:var(--theme-border)}
-[data-levaz-theme="light"] .destination-choice{color:var(--theme-text)}
-[data-levaz-theme="light"] .destination-choice small{color:var(--theme-muted)}
-[data-levaz-theme="light"] .destination-choice :is(svg,b){color:var(--theme-accent)}
-[data-levaz-theme="light"] .destination-favorite{color:var(--theme-warning)}
-[data-levaz-theme="light"] .destination-choice:active{background:#e0f2fe}
-[data-levaz-theme="light"] #modalContent .levaz-address-field{background:var(--theme-surface);border-color:var(--theme-border)}
-[data-levaz-theme="light"] #modalContent .levaz-address-row.active .levaz-address-field{background:var(--theme-raised)}
-[data-levaz-theme="light"] #modalContent .levaz-address-row{--address-accent:#0369a1}
-[data-levaz-theme="light"] #modalContent .levaz-address-row[data-address-field="dest"]{--address-accent:#047857}
-[data-levaz-theme="light"] #modalContent .levaz-address-row[data-address-field="third"]{--address-accent:#92400e}
-[data-levaz-theme="light"] .levaz-address-list h3{color:var(--theme-muted)}
-[data-levaz-theme="light"] .orders-filter-menu button{color:var(--theme-text)}
-[data-levaz-theme="light"] .orders-filter-menu button[aria-pressed=true]{color:white;background:#075985}
-[data-levaz-theme="light"] #modalFilterMenu{background:var(--theme-surface);border-color:var(--theme-border)}
-/* Somente utilitários neutros em áreas migradas; preservar superfícies semânticas coloridas. */
-[data-levaz-theme="light"] #modalBox:is([data-theme-area="client"],:has(.pix-card),:has(.driver-destination)) :is(.bg-slate-900,.bg-slate-800,.bg-slate-950,.bg-gray-900,.bg-gray-800){background:var(--theme-surface);color:var(--theme-text)}
-[data-levaz-theme="light"] #modalBox:is([data-theme-area="client"],:has(.pix-card),:has(.driver-destination)) :is(.text-slate-300,.text-slate-400,.text-gray-300,.text-gray-400){color:var(--theme-muted)}
-[data-levaz-theme="light"] #modalBox:is([data-theme-area="client"],:has(.pix-card),:has(.driver-destination)) :is(.border-slate-700,.border-slate-600,.border-gray-700){border-color:var(--theme-border)}
+.intro {
+  display: grid;
+  gap: 7px;
+  padding: clamp(17px, 4vw, 28px);
+  background: var(--brand-navy);
+  color: var(--brand-surface);
+  border-inline-start: 5px solid var(--brand-highlight);
+  border-radius: 14px;
+}
+.intro :is(h1,p) { margin: 0; }
+.intro h1 { font-size: clamp(25px, 4vw, 36px); line-height: 1.15; }
+.intro .eyebrow { color: #DBE7FF; font-size: 12px; font-weight: 650; }
+.note { margin: 0; color: var(--muted); font-size: 13px; }
 
-/* Etapa 3A — controles do mapa; geometria preservada */
-[data-levaz-theme="light"] :is(#driverBottomNav,#clientBottomNav,#driverNavigationPanel,#driverDestinationButton,#gpsFollowButton,#driverStopNavButton){background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
-[data-levaz-theme="light"] #driverStopNavButton{color:var(--theme-danger)}
-[data-levaz-theme="light"] #driverDestinationButton{color:var(--theme-accent)}
-[data-levaz-theme="light"] #driverNavigationPanel :is(.nav-destination strong,.nav-client,.nav-address,[data-nav-distance],[data-nav-arrival],.nav-arrival-label){color:var(--theme-text)}
-[data-levaz-theme="light"] #driverNavigationPanel .nav-order-chips>span{color:var(--theme-accent)}
-[data-levaz-theme="light"] #driverNavigationPanel [data-nav-time]{color:var(--theme-success)}
-[data-levaz-theme="light"] #driverNavigationPanel .nav-whatsapp[aria-disabled=true]{background:var(--theme-raised);color:var(--theme-muted);border-color:var(--theme-border)}
-[data-levaz-theme="light"] :is(#driverBottomNav,#clientBottomNav) .nav-item-btn{color:var(--theme-muted)}
-[data-levaz-theme="light"] :is(#driverBottomNav,#clientBottomNav) .nav-item-btn:is(.active,.has-accepted-orders,[aria-current=page]){color:var(--theme-accent)}
+.tile-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
 
-/* Etapa 3B — ofertas e marcadores DOM, sem alterar câmera ou eventos */
-[data-levaz-theme="light"] #driverOfferCard{background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border);box-shadow:0 8px 30px #0f172a33}
-[data-levaz-theme="light"] #driverOfferCard :is(.offer-head span,.offer-head button,.offer-customer,.accepted-city-summary,#offerMetrics>div,.driver-group-row){background:var(--theme-raised);color:var(--theme-text);border-color:var(--theme-border)}
-[data-levaz-theme="light"] #driverOfferCard :is(.offer-stop,.offer-customer){border-color:var(--theme-border)}
-[data-levaz-theme="light"] #driverOfferCard :is(small,.offer-city,.offer-closing,.accepted-stop-address,.offer-countdown-label,#offerMetrics,.driver-group-row>span:nth-last-child(2)>strong:nth-of-type(2)){color:var(--theme-muted)}
-[data-levaz-theme="light"] #driverOfferCard .offer-customer-icon{background:#e0f2fe;color:#075985}
-[data-levaz-theme="light"] #driverOfferCard .offer-countdown-track{background:#cbd5e1}
-[data-levaz-theme="light"] #driverOfferCard .offer-countdown-track i{background:#047857}
-[data-levaz-theme="light"] #driverOfferCard .offer-countdown.urgent i{background:#b91c1c}
-[data-levaz-theme="light"] #driverOfferCard [data-interest]{background:#047857;color:#fff}
-[data-levaz-theme="light"] #driverOfferCard :is(.offer-stop b,.offer-mini-stops b){color:#fff;background:#0369a1}
-[data-levaz-theme="light"] #driverOfferCard :is(.offer-stop:nth-of-type(3) b,.offer-mini-stops>div+div b){background:#047857}
-[data-levaz-theme="light"] .driverPickupMarker{background:var(--theme-surface);color:var(--theme-text);box-shadow:0 3px 10px #0f172a40}
-[data-levaz-theme="light"] .driverPickupMarker :is(.pickup-copy strong,[data-marker-client]){color:var(--theme-text)}
-[data-levaz-theme="light"] .driverPickupMarker :is(.pickup-copy small,.group-location-note){color:var(--theme-muted)}
-[data-levaz-theme="light"] .driverPickupMarker .marker-chips>span{background:var(--theme-raised);color:var(--theme-text);border-color:var(--theme-border)}
-[data-levaz-theme="light"] .driverPickupMarker .pickup-pin{color:#fff;background:#0369a1}
-[data-levaz-theme="light"] .driverPickupMarker.delivery-marker .pickup-pin{background:#047857}
-[data-levaz-theme="light"] .driverPickupMarker.grouped-marker .group-stack-icon{background:#475569;color:#fff}
-[data-levaz-theme="light"] .grouped-marker .group-badge{border-color:var(--theme-surface)}
-[data-levaz-theme="light"] :is(.driverPickupMarker,#driverOfferCard) .group-C{background:#0369a1;color:#fff}
-[data-levaz-theme="light"] :is(.driverPickupMarker,#driverOfferCard) .group-T{background:#92400e;color:#fff}
-[data-levaz-theme="light"] :is(.driverPickupMarker,#driverOfferCard) .group-E{background:#047857;color:#fff}
-[data-levaz-theme="light"] .grouped-marker .group-arrow{background:#e2e8f0;color:var(--theme-text)}
-[data-levaz-theme="light"] .completed-pickup-marker{color:#475569;text-shadow:0 1px 3px #fff;opacity:1}
-[data-levaz-theme="light"] #driverBottomNav .driver-accepted-badge{box-shadow:0 0 0 2px var(--theme-surface)}
-[data-levaz-theme="light"] :is(.driverPickupMarker,#driverOfferCard button):focus-visible{outline:2px solid var(--theme-accent);outline-offset:2px}
+.tile {
+  position: relative;
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: 7px;
+  min-width: 0;
+  min-height: 105px;
+  padding: 12px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  text-align: start;
+  cursor: pointer;
+}
+.tile strong { line-height: 1.25; padding-inline-end: 9px; overflow-wrap: anywhere; }
+.tile-detail { font-size: 13px; color: var(--muted); }
+.tile > .icon { position: absolute; inset: 12px 10px auto auto; color: var(--accent); width: 17px; }
+.tile:hover { border-color: var(--accent); }
+.tile-icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  background: var(--accent-bg);
+  color: var(--accent);
+}
 
-/* Etapa 3B — créditos e HUD */
-#mapAttribution{position:fixed;z-index:28;left:4px;top:calc(58px + env(safe-area-inset-top,0px));padding:3px 6px;border-radius:4px;background:var(--theme-surface);color:var(--theme-text);font:10px/1.3 system-ui,sans-serif;box-shadow:0 1px 4px #0003}
-#mapAttribution a{color:inherit;text-decoration:underline}
-[data-levaz-theme="light"] :is(#levazVersion,#hudProfileAvatar,#gameToast,#activeQuestBadge){background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
-[data-levaz-theme="light"] #gpsFollowButton svg{color:var(--theme-accent)}
-[data-levaz-theme="light"] #driverNavigationPanel :is(.nav-stats,.nav-order-actions){border-color:var(--theme-border)}
-[data-levaz-theme="light"] #driverNavigationPanel :is(.nav-stats small,[data-nav-status]){color:var(--theme-muted)}
+.toolbar { display: flex; justify-content: space-between; gap: 8px; }
+.nav-button, .icon-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  gap: 6px;
+  padding-inline: 12px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  color: var(--accent);
+  cursor: pointer;
+}
+.icon-button { width: 44px; padding: 0; }
+.empty {
+  margin: 0;
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--muted);
+}
+.page-enter { animation: page-enter 160ms ease-out both; }
+@keyframes page-enter { from { opacity: .5; transform: translateX(8px); } }
 
-/* Etapa 3B — legenda de acompanhamento nos dois temas */
-.tracking-map-caption{color:var(--theme-text);flex-wrap:wrap;justify-content:flex-start;align-items:center;gap:4px}
-.tracking-map-caption>*{background:var(--theme-surface);color:var(--theme-text);border:1px solid var(--theme-border)}
-.tracking-map-caption a{text-decoration:underline}
+#app-dialog {
+  width: min(calc(100% - 24px), 500px);
+  max-width: none;
+  max-height: min(84dvh, 650px);
+  margin: auto;
+  padding: 0;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: var(--text);
+  transform: translateY(var(--window-offset, 0px));
+  transition: transform 160ms ease-out;
+}
+#app-dialog::backdrop { background: var(--backdrop); }
+#app-dialog.window-full { width: min(calc(100% - 24px), 680px); }
+#app-dialog.window-dragging { transition: none; }
+.window { display: flex; flex-direction: column; }
+.window-header {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 6px 10px;
+  padding: 8px 14px 9px;
+  border-bottom: 1px solid var(--line);
+  background: var(--surface);
+  touch-action: none;
+}
+.window-grip {
+  grid-column: 1/-1;
+  justify-self: center;
+  width: 36px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--line);
+}
+.window-header h2 { margin: 0; font-size: 18px; }
+.window-body { padding: 14px; }
+.window-description { margin: 0 0 12px; color: var(--muted); }
+.window-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 7px; }
+.window-item {
+  display: flex;
+  align-items: center;
+  text-align: start;
+  gap: 10px;
+  width: 100%;
+  min-height: 48px;
+  padding: 7px 9px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+}
+.window-item .tile-icon { flex: none; }
+.window-item small { display: block; color: var(--muted); }
+button.window-item { cursor: pointer; }
+button.window-item:is(:hover,[aria-pressed="true"]) { background: var(--accent-bg); border-color: var(--accent); }
 
-/* Etapa 4 — auditoria de superfícies e cabeçalhos */
-[data-levaz-theme="light"] #modalOverlay #modalBox{background:var(--theme-bg);color:var(--theme-text);border-color:var(--theme-border)}
-[data-levaz-theme="light"] #modalOverlay #modalDragHeader{background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
-[data-levaz-theme="light"] #modalBox :is(#modalHeading,#modalEmoji){color:var(--theme-text)}
-[data-levaz-theme="light"] #modalOverlay #modalEmoji{background:var(--theme-raised)}
-[data-levaz-theme="light"] #modalHandle>span{background:#94a3b8}
-[data-levaz-theme="light"] #modalBox .rpg-btn-dark{background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
-[data-levaz-theme="light"] #driverEarningsBadge{background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
-[data-levaz-theme="light"] #driverEarningsBadge :is(.earnings-count,.earnings-currency){color:var(--theme-success);border-color:var(--theme-border)}
-[data-levaz-theme="light"] #driverOrdersView :is(.driver-orders-tabs,.driver-orders-footer){background:var(--theme-bg);border-color:var(--theme-border)}
-[data-levaz-theme="light"] #driverOrdersView .driver-order-copy>span{color:var(--theme-text)}
-[data-levaz-theme="light"] #driverOrdersView .driver-order-copy>.offer-city{color:var(--theme-accent)}
-[data-levaz-theme="light"] #driverBottomNav .driver-order-counts{background:var(--theme-surface);border-color:var(--theme-border)}
-[data-levaz-theme="light"] #modalContent .lz-stage{--accent:#475569;--card:#f1f5f9}
-[data-levaz-theme="light"] #modalContent .lz-stage:is(.stage-complete,.stage-final){--accent:#166534;--card:#dcfce7}
-[data-levaz-theme="light"] #modalContent .lz-stage.stage-moving{--accent:#075985;--card:#e0f2fe}
-[data-levaz-theme="light"] #modalContent .lz-stage:is(.stage-collected,.stage-pickup){--accent:#6d28d9;--card:#ede9fe}
-[data-levaz-theme="light"] #modalContent .lz-stage:is(.stage-assigned,.stage-waiting){--accent:#155e75;--card:#cffafe}
-[data-levaz-theme="light"] #modalContent .lz-stage:is(.stage-approved,.stage-approval){--accent:#854d0e;--card:#fef9c3}
-[data-levaz-theme="light"] #modalContent .lz-stage.stage-payment{--accent:#9a3412;--card:#ffedd5}
-[data-levaz-theme="light"] #modalContent .lz-stage:is(.stage-return,.stage-interrupted){--accent:#9f1239;--card:#ffe4e6}
-[data-levaz-theme="light"] #modalContent .lz-order-card{color:var(--theme-text)}
-[data-levaz-theme="light"] #modalContent .lz-chip{background:#fff!important;color:#334155}
-[data-levaz-theme="light"] #modalContent .lz-chip.lz-paid{color:#166534}
-[data-levaz-theme="light"] #modalContent .lz-chip.lz-pending{color:#9a3412}
-[data-levaz-theme="light"] #modalContent :is(.levaz-address-dot,.address-input-line .address-search){background:var(--theme-raised)}
-[data-levaz-theme="light"] .tracking-layout .tracking-preview{background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
-[data-levaz-theme="light"] .driver-release-body{background:var(--theme-surface);color:var(--theme-text);border-color:var(--theme-border)}
-[data-levaz-theme="light"] .driver-release-body p{color:var(--theme-muted)}
-[data-levaz-theme="light"] .driver-release-body :is(.release-reason,textarea){background:var(--theme-raised);color:var(--theme-text);border-color:var(--theme-border)}
-[data-levaz-theme="light"] .driver-release-body .release-reason[aria-pressed=true]{background:#fee2e2;color:#991b1b;border-color:#dc2626}
-[data-levaz-theme="light"] .driver-release-actions button:not([data-confirm]){background:var(--theme-raised);color:var(--theme-text)}
-[data-levaz-theme="light"] .accepted-release{color:#b91c1c}
-[data-levaz-theme="light"] #offerMetrics>div strong{color:var(--theme-accent)}
-
-/* Etapa 4 — fluxo cliente: cinco etapas e resultados dinâmicos */
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] #modalBottom{background:var(--theme-surface);border-top:1px solid var(--theme-border);color:var(--theme-text)}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] :is(.levaz-cargo,.cargo-vehicle-info,.track-scroll,.lz-place-lines strong){color:var(--theme-text)}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] .lz-place-lines small{color:var(--theme-muted)}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] :is(.text-white,.text-slate-100,.text-slate-200):not(.rpg-btn):not(.tracking-letter){color:var(--theme-text)}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] [class~="text-white/90"]{color:var(--theme-muted)}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] :is([class~="bg-slate-800/75"],[class~="bg-slate-950/70"],[class~="bg-slate-900/80"],.bg-slate-950,.bg-slate-900,.bg-slate-800){background:var(--theme-surface);color:var(--theme-text)}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] :is(.border-slate-800,[class~="border-slate-700/70"]){border-color:var(--theme-border)}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] :is(.text-sky-300,.text-sky-400){color:var(--theme-accent)}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] .text-emerald-400{color:var(--theme-success)}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] .text-amber-400{color:var(--theme-warning)}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] [data-service-type]{--service-bg:#e0f2fe;--service-fg:#075985;--service-border:#7dd3fc;background:var(--service-bg);border-color:var(--service-border);color:var(--service-fg)}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] [data-service-type="Entrega"]{--service-bg:#dcfce7;--service-fg:#166534;--service-border:#86efac}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] [data-service-type="Troca"]{--service-bg:#fef3c7;--service-fg:#92400e;--service-border:#fcd34d}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] [data-service-type]>span:first-child{background:#fff;color:var(--service-fg)}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] [data-service-type] .text-white{color:var(--service-fg)}
-[data-levaz-theme="light"] #flowAddressHistory .bg-sky-950{background:#e0f2fe;color:#075985}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] .levaz-address-field input{background:transparent;color:var(--theme-text)}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] .cargo-radio{border-color:#64748b}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] .cargo-vehicle[aria-pressed=true] .cargo-radio{background:#0369a1;color:white;border-color:#0369a1}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"] .rpg-btn-cyan{color:white;background:#0369a1}
-
-/* Cliente — endereços compactos, ambos os temas */
-#modalOverlay.levaz-fullscreen #modalBox[data-theme-area="client"]:has(.levaz-address-route) #modalDragHeader{min-height:48px;padding:4px 12px;gap:8px}
-#modalBox[data-theme-area="client"]:has(.levaz-address-route) #modalHeading{font-size:15px;line-height:1.3}
-#modalBox[data-theme-area="client"]:has(.levaz-address-route) #modalHandle{display:none}
-#modalBox[data-theme-area="client"]:has(.levaz-address-route) #modalContent{padding:8px 12px;min-height:0}
-#modalBox[data-theme-area="client"] .levaz-address-route{display:grid;gap:6px}
-#modalBox[data-theme-area="client"] .levaz-address-row{gap:8px;align-items:center}
-#modalBox[data-theme-area="client"] .levaz-address-dot{width:25px;height:25px;font-size:11px;margin:0;flex:none}
-#modalBox[data-theme-area="client"] .levaz-address-field{padding:5px 8px;border-radius:10px}
-#modalBox[data-theme-area="client"] .levaz-address-field label{font-size:11px;line-height:14px}
-#modalBox[data-theme-area="client"] .address-input-line{gap:2px;min-height:34px}
-#modalBox[data-theme-area="client"] .address-input-line input{font-size:16px;line-height:22px;min-width:0}
-#modalBox[data-theme-area="client"] .address-input-line button{width:40px;height:40px;min-height:40px;box-shadow:none}
-#modalBox[data-theme-area="client"] .levaz-address-list h3{font-size:12px;margin:12px 0 4px}
-#modalBox[data-theme-area="client"] .levaz-address-list .levaz-compact-result{min-height:44px;padding:4px 0;gap:8px}
-#modalBox[data-theme-area="client"] .levaz-compact-result>span:first-child{width:32px;height:32px}
-#modalBox[data-theme-area="client"] .levaz-compact-result .text-sm{font-size:14px;line-height:19px}
-#modalBox[data-theme-area="client"] .levaz-compact-result .text-xs{font-size:11px;line-height:15px}
-#modalBox[data-theme-area="client"]:has(.levaz-address-route) #modalBottom{padding:8px 12px;flex-shrink:0}
-#modalBox[data-theme-area="client"]:has(.levaz-address-route) #modalBottom .rpg-btn{min-height:44px;padding:8px 12px;font-size:14px;box-shadow:none;border-radius:10px}
-body:has(#modalOverlay.levaz-fullscreen:not(.hidden) #modalBox[data-theme-area="client"]) :is(#roleSwitch,#quickSettings){visibility:hidden;pointer-events:none}
-
-/* Cliente — acabamento visual da segunda etapa */
-#modalBox[data-theme-area="client"]:has(.levaz-address-route){--address-panel:var(--theme-bg);--address-header:#172b40;--address-header-text:#e0f2fe;--address-active:#17354a;--address-list-surface:var(--theme-surface)}
-[data-levaz-theme="light"] #modalBox[data-theme-area="client"]:has(.levaz-address-route){--address-panel:#f4f8fb;--address-header:#e0f2fe;--address-header-text:#075985;--address-active:#f0f9ff}
-#modalOverlay.levaz-fullscreen #modalBox[data-theme-area="client"]:has(.levaz-address-route) #modalDragHeader{background:var(--address-header);color:var(--address-header-text);border-bottom:1px solid var(--theme-border)}
-#modalBox[data-theme-area="client"]:has(.levaz-address-route) #modalHeading{color:var(--address-header-text)}
-#modalBox[data-theme-area="client"]:has(.levaz-address-route) #modalContent{background:var(--address-panel)}
-#modalBox[data-theme-area="client"] .levaz-address-route{padding:4px 0 8px}
-#modalBox[data-theme-area="client"] .levaz-address-field{background:var(--theme-surface);border-color:var(--theme-border)}
-#modalBox[data-theme-area="client"] .levaz-address-row.active .levaz-address-field{background:var(--address-active);border-color:var(--address-accent)}
-#modalBox[data-theme-area="client"] .levaz-address-list{background:var(--address-list-surface);border:1px solid var(--theme-border);border-radius:12px;padding:4px 10px 8px}
-#modalBox[data-theme-area="client"] .levaz-address-list h3{color:var(--theme-muted);font-weight:700}
-#modalBox[data-theme-area="client"] .levaz-address-list .levaz-compact-result{border-color:var(--theme-border)}
-#modalBox[data-theme-area="client"] .levaz-address-list>div{border-color:var(--theme-border)}
-#modalBox[data-theme-area="client"] .levaz-address-list button:focus-visible{outline:2px solid var(--theme-accent);outline-offset:-2px;border-radius:6px}
-#modalBox[data-theme-area="client"]:has(.levaz-address-route) #modalBottom{background:var(--theme-surface);border-top:1px solid var(--theme-border)}
-
-/* Cliente — campos compactos e cabeçalho opaco durante rolagem */
-#modalBox[data-theme-area="client"] #modalContent .levaz-address-top{position:sticky;top:0;z-index:12;background:var(--address-panel,var(--theme-bg));padding:4px 0 8px;box-shadow:0 5px 0 var(--address-panel,var(--theme-bg));isolation:isolate}
-#modalBox[data-theme-area="client"] .levaz-address-route{gap:5px;padding:0}
-#modalBox[data-theme-area="client"] .levaz-address-field{padding:3px 6px 2px;border-radius:8px}
-#modalBox[data-theme-area="client"] .levaz-address-field label{font-size:10px;line-height:12px}
-#modalBox[data-theme-area="client"] .address-input-line{min-height:30px;gap:1px}
-#modalBox[data-theme-area="client"] .address-input-line input{font-size:16px;line-height:20px;padding:0 2px}
-#modalBox[data-theme-area="client"] .address-input-line button{width:34px;height:32px;min-height:32px;border-radius:7px}
-#modalBox[data-theme-area="client"] .levaz-address-dot{width:23px;height:23px;font-size:10px}
-
-#roleShell .admin-registry-form{display:grid;gap:10px}
-#roleShell .admin-price-row{display:grid;grid-template-columns:36px minmax(0,1fr) 100px;align-items:center;gap:8px}
-#roleShell .admin-price-row small{display:block;color:var(--theme-muted);font-size:11px}
-#roleShell .admin-price-row input{width:100%;min-width:0;padding:9px 6px;border:1px solid var(--theme-border);border-radius:8px;background:var(--theme-raised);color:var(--theme-text);font-size:16px;text-align:right}
-
-#roleShell .pricing-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:8px 0}
-#roleShell .pricing-tabs button{padding:10px 4px;font-size:12px;background:var(--theme-surface);color:var(--theme-text);border:1px solid var(--theme-border);border-radius:8px}
-#roleShell .pricing-tabs button[aria-pressed=true]{background:#0369a1;color:white;border-color:#0369a1}
-#roleShell .pricing-form{display:grid;gap:10px}
-#roleShell .pricing-form label{display:grid;gap:4px;font-size:13px;color:var(--theme-text)}
-#roleShell .pricing-form :is(input,select){width:100%;min-width:0;padding:9px;border:1px solid var(--theme-border);border-radius:8px;background:var(--theme-raised);color:var(--theme-text);font-size:16px}
-#roleShell .pricing-line{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--theme-border);font-size:13px}
-#roleShell .pricing-total{font-size:16px;color:var(--theme-accent);border:0}
+@media (min-width: 690px) {
+  .tile-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  #app-dialog {
+    margin-block: auto max(8px, env(safe-area-inset-bottom));
+  }
+  #app-dialog.window-full { min-height: 60dvh; }
+}
+@media (max-width: 340px) {
+  .tile-grid { grid-template-columns: 1fr; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page-enter { animation: none; }
+  #app-dialog { transition: none; }
+}

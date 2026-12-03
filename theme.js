@@ -1,23 +1,40 @@
-/* LEVAZ.THEME — independente das regras de negócio */
-(function(){
- 'use strict';
- const key='eletro-silvania.theme.preference.v1',valid=['light','dark','system'];
- const media=window.matchMedia('(prefers-color-scheme: dark)');
- let preference='light';
- try{const saved=localStorage.getItem(key);if(valid.includes(saved))preference=saved;}catch(_){}
- const resolved=()=>preference==='system'?(media.matches?'dark':'light'):preference;
- function apply(){
-  const theme=resolved();
-  document.documentElement.dataset.levazTheme=theme;
-  window.dispatchEvent(new CustomEvent('levaz:themechange',{detail:{preference,theme}}));
- }
- function set(value){
-  if(!valid.includes(value))return false;
-  preference=value;try{localStorage.setItem(key,value);}catch(_){}
-  apply();return true;
- }
- function changed(){if(preference==='system')apply();}
- if(media.addEventListener)media.addEventListener('change',changed);else if(media.addListener)media.addListener(changed);
- window.LevaZTheme=Object.freeze({getPreference:()=>preference,getTheme:resolved,set,token:name=>getComputedStyle(document.documentElement).getPropertyValue('--theme-'+name).trim()});
- apply();
+(() => {
+  'use strict';
+
+  const config = JSON.parse(document.getElementById('app-config').textContent);
+  const key = config.storageNamespace + '.theme';
+  const valid = ['light', 'dark', 'system'];
+  const media = window.matchMedia('(prefers-color-scheme: dark)');
+  let preference = valid.includes(config.defaultTheme) ? config.defaultTheme : 'light';
+
+  try {
+    const saved = localStorage.getItem(key);
+    if (valid.includes(saved)) preference = saved;
+  } catch {
+    // The current page can keep its preference when browser storage is disabled.
+  }
+
+  function resolved() {
+    return preference === 'system' ? (media.matches ? 'dark' : 'light') : preference;
+  }
+
+  function apply() {
+    document.documentElement.dataset.levazTheme = resolved();
+    document.querySelector('meta[name="theme-color"]').content = getComputedStyle(document.documentElement)
+      .getPropertyValue('--brand-navy').trim() || '#142D50';
+  }
+
+  function set(value) {
+    if (!valid.includes(value)) return false;
+    preference = value;
+    try { localStorage.setItem(key, value); } catch {}
+    apply();
+    return true;
+  }
+
+  media.addEventListener('change', () => {
+    if (preference === 'system') apply();
+  });
+  window.LevaZTheme = Object.freeze({ getPreference: () => preference, getTheme: resolved, set });
+  apply();
 })();
