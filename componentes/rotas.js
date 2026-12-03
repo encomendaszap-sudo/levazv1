@@ -7,10 +7,10 @@
  ...config.profiles.map(p=>({hash:'#perfil/'+encodeURIComponent(p.id),key:p.id,title:p.title,icon:p.icon,group:'private',private:true,profile:p})),
  ...config.profiles.filter(p=>p.admin).map(p=>({hash:'#perfil/'+encodeURIComponent(p.id)+'/configuracoes',key:'SettingsPage',title:'Configurações',icon:'settings',group:'private',private:true,profile:p}))
  ];
- const pageVersions={'public:home':'1.0.364','public:landing':'1.0.364','public:login':'1.0.364','public:cadastro':'1.0.364',AccessPage:'1.0.364',usuario:'1.0.364',operacao:'1.0.364',gestao:'1.0.364',administracao:'1.0.364',SettingsPage:'1.0.364'};
+ const pageVersions={'public:home':'1.0.364','public:landing':'1.0.367','public:login':'1.0.367','public:cadastro':'1.0.364',AccessPage:'1.0.364',usuario:'1.0.364',operacao:'1.0.364',gestao:'1.0.364',administracao:'1.0.364',SettingsPage:'1.0.364'};
  routes.forEach(r=>{r.version=pageVersions[r.key]||'1.0.0'});
  const byKey=key=>routes.find(r=>r.key===key);
- const fallback=()=>byKey(config.phase==='development'?'public:home':'public:login');
+ const fallback=()=>byKey(config.phase==='development'?'public:home':'public:landing');
  function resolve(hash){const normalized=hash.replace(/^#\//,'#').replace(/\/$/,'');const route=routes.find(r=>r.hash===normalized||r.aliases?.includes(normalized));return route&&(!route.private||config.phase==='development')?route:fallback()}
  window.DotasRoutes=Object.freeze({routes,resolve,href:key=>byKey(key)?.hash||fallback().hash,profile:id=>byKey(id)?.hash||fallback().hash});
 })();
