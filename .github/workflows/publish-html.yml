@@ -7,6 +7,9 @@ on:
       - index.html
       - theme.css
       - theme.js
+      - configuracoes.js
+      - manifest.webmanifest
+      - icone.svg
       - 'paginas/**'
       - 'componentes/**'
       - .github/workflows/publish-html.yml
@@ -49,11 +52,11 @@ jobs:
           cp eletro-source/index.html eletro-source/theme.css eletro-source/theme.js _site/eletro-silvania/
           test -s _site/eletro-silvania/index.html
           mkdir -p _site/base
-          cp base-source/index.html base-source/theme.css base-source/theme.js _site/base/
+          cp base-source/index.html base-source/theme.css base-source/theme.js base-source/configuracoes.js base-source/manifest.webmanifest base-source/icone.svg _site/base/
           cp -R base-source/componentes _site/base/componentes
           cp -R base-source/paginas _site/base/paginas
           for component in paginas janelas icones botoes cards cabecalhos menus listas tema; do test -s "_site/base/componentes/$component.jsx" || exit 1; done
-          for page in acesso vendas expedicao deposito entregador administracao mobilidade configuracoes; do test -s "_site/base/paginas/$page.jsx" || exit 1; done
+          for page in acesso usuario operacao gestao administracao configuracoes; do test -s "_site/base/paginas/$page.jsx" || exit 1; done
           test -s _site/base/index.html
           grep -F 'Dotas Sistema Base · Versão' _site/base/paginas/acesso.jsx
           touch _site/.nojekyll
@@ -61,7 +64,7 @@ jobs:
           echo "Publicando LevaZ $(git rev-parse HEAD)"
           echo "Publicando Eletro Silvânia $(git -C eletro-source rev-parse HEAD)"
           echo "Publicando Base $(git -C base-source rev-parse HEAD)"
-          grep -n '"version"' _site/base/index.html || true
+          grep -n '"version"' _site/base/configuracoes.js || true
       - uses: actions/upload-pages-artifact@v3
         with:
           name: ${{ env.PAGES_ARTIFACT_NAME }}
