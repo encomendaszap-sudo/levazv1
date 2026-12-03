@@ -1,11 +1,11 @@
 (function(){
  const config=window.DotasConfig;
  const routes=[
- {hash:'#desenvolvimento',key:'public:home',title:'Dotas Sistema Base · Painel inicial',group:'development',private:true,aliases:['#publico/home','#home']},
- ...config.publicPages.filter(p=>p.id!=='home').map(p=>({hash:'#publico/'+p.id,key:'public:'+p.id,title:p.title,group:'public',aliases:['#'+p.id]})),
- {hash:'#acesso',key:'AccessPage',title:'Seletor de perfis',group:'private',private:true,aliases:['#privado']},
- ...config.profiles.map(p=>({hash:'#perfil/'+encodeURIComponent(p.id),key:p.id,title:p.title,group:'private',private:true,profile:p})),
- ...config.profiles.filter(p=>p.admin).map(p=>({hash:'#perfil/'+encodeURIComponent(p.id)+'/configuracoes',key:'SettingsPage',title:'Configurações',group:'private',private:true,profile:p}))
+ {hash:'#desenvolvimento',key:'public:home',title:'Dotas Sistema Base · Painel inicial',group:'development',icon:'screen',private:true,aliases:['#publico/home','#home']},
+ ...config.publicPages.filter(p=>p.id!=='home').map(p=>({hash:'#publico/'+p.id,key:'public:'+p.id,title:p.title,group:'public',icon:p.icon,aliases:['#'+p.id]})),
+ {hash:'#acesso',key:'AccessPage',title:'Seletor de perfis',icon:'users',group:'private',private:true,aliases:['#privado']},
+ ...config.profiles.map(p=>({hash:'#perfil/'+encodeURIComponent(p.id),key:p.id,title:p.title,icon:p.icon,group:'private',private:true,profile:p})),
+ ...config.profiles.filter(p=>p.admin).map(p=>({hash:'#perfil/'+encodeURIComponent(p.id)+'/configuracoes',key:'SettingsPage',title:'Configurações',icon:'settings',group:'private',private:true,profile:p}))
  ];
  const byKey=key=>routes.find(r=>r.key===key);
  const fallback=()=>byKey(config.phase==='development'?'public:home':'public:login');
